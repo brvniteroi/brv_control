@@ -555,7 +555,22 @@ Cada linha é um técnico e cada barra é uma atividade, na cor da situação.
 - Hoje, a bolinha ao lado do nome do técnico indica se o app dele está online (verde) ou não (cinza). Passe o mouse para ver há quanto tempo.
 > Na atividade concluída, arrastar corrige o horário real de início e término. Atividade a caminho ou em execução não pode ser passada para outro técnico.
 `,
-    veja: ['agendar', 'remarcar'],
+    veja: ['agendar', 'remarcar', 'previsao-tempo'],
+  },
+  {
+    id: 'previsao-tempo',
+    titulo: 'Previsão do tempo na Linha do Tempo',
+    secao: 'Agenda dos técnicos',
+    telas: ['linha-do-tempo'],
+    palavras: 'tempo clima chuva previsao temperatura sol nublado open-meteo instalacao',
+    texto: `
+Logo abaixo dos horários, a faixa **Tempo · Niterói** mostra a previsão hora a hora do dia que está aberto: ícone, temperatura e chance de chuva.
+- O fundo da hora fica **azul claro** quando a chance de chuva passa de 30% e **azul mais forte** acima de 60%. Bom para decidir instalação e serviço em área externa.
+- Passe o mouse numa hora para ver a descrição, a temperatura, a chance de chuva e os milímetros previstos.
+- A previsão vai até **16 dias** à frente. Para dias mais distantes, ou sem internet, a faixa não aparece.
+- É uma previsão só, para Niterói (vale para São Gonçalo e a região). Atualiza sozinha a cada 30 minutos.
+- Os dados vêm do Open-Meteo, um serviço gratuito. Aparece só no escritório, não no app dos técnicos.
+`,
   },
   {
     id: 'remarcar',

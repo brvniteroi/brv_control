@@ -9,6 +9,7 @@ import { dataLocal, formatarHora, minutosDoDia, podeMover, podeTrocarTecnico } f
 import { COR_STATUS_ATIVIDADE as COR_STATUS } from '../../utils/ordens';
 import { COLUNA_TECNICOS_PX, type JanelaTempo } from './janela';
 import type { EspecArrasto, PreviaArrasto } from './useArrasto';
+import FaixaClima from './FaixaClima';
 
 const ALTURA_LINHA_PX = 64;
 const ID_OUTROS = '__outros';
@@ -209,30 +210,33 @@ export default function GradeTempo({
   return (
     <div ref={scrollerRef} className="relative min-h-0 flex-1 overflow-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
       <div className="relative" style={{ width: COLUNA_TECNICOS_PX + larguraTotal, minWidth: '100%' }}>
-        {/* Régua de horas */}
-        <div className="sticky top-0 z-30 flex border-b border-slate-200 bg-slate-50">
-          <div
-            className="sticky left-0 z-40 shrink-0 border-r border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500"
-            style={{ width: COLUNA_TECNICOS_PX }}
-          >
-            Técnicos
+        {/* Régua de horas e, embaixo, o tempo hora a hora (presos no topo juntos) */}
+        <div className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50">
+          <div className="flex">
+            <div
+              className="sticky left-0 z-40 shrink-0 border-r border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500"
+              style={{ width: COLUNA_TECNICOS_PX }}
+            >
+              Técnicos
+            </div>
+            <div className="flex" style={{ width: larguraTotal }}>
+              {horas.map((h) => (
+                <div
+                  key={h}
+                  className="flex shrink-0 border-l border-slate-200 text-xs font-semibold text-slate-500 first:border-l-0"
+                  style={{ width: pxPorHora }}
+                >
+                  <span className="flex-1 px-1.5 py-2">{String(h).padStart(2, '0')}:00</span>
+                  {meiaHora && (
+                    <span className="flex-1 border-l border-slate-100 px-1.5 py-2 font-medium text-slate-400">
+                      {String(h).padStart(2, '0')}:30
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="flex" style={{ width: larguraTotal }}>
-            {horas.map((h) => (
-              <div
-                key={h}
-                className="flex shrink-0 border-l border-slate-200 text-xs font-semibold text-slate-500 first:border-l-0"
-                style={{ width: pxPorHora }}
-              >
-                <span className="flex-1 px-1.5 py-2">{String(h).padStart(2, '0')}:00</span>
-                {meiaHora && (
-                  <span className="flex-1 border-l border-slate-100 px-1.5 py-2 font-medium text-slate-400">
-                    {String(h).padStart(2, '0')}:30
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
+          <FaixaClima dia={dia} horas={horas} pxPorHora={pxPorHora} />
         </div>
 
         {/* Linhas dos técnicos */}

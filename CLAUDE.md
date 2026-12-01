@@ -533,6 +533,8 @@ o histórico de vendas do SicWeb (tem lucro) continua só admin.
 **Data da virada do SicWeb: 10/01/2027** (mudada em 2026-11-27), sujeita à resposta do contador (ver `docs/financeiro.md`).
 **Falta:** o usuário testar, ligar os menus (`MOSTRAR_MENU_VENDAS`/`MOSTRAR_MENU_FINANCEIRO`) e os recebimentos dos técnicos (com a pergunta no app de campo).
 
+**Previsão do tempo na Linha do Tempo (2026-11-30, pedido do usuário; só escritório, não vai para o app de campo):** Open-Meteo (gratuito, sem chave, CC BY 4.0: o link "Open-Meteo" na faixa é a atribuição). Ponto fixo em Niterói (decisão do usuário); `services/clima.ts` (`climaDoDia`, cache de 30 min; dia além de 16 dias ou sem internet = null) e `components/linhaDoTempo/FaixaClima.tsx` (abaixo da régua, presa no topo: ícone, temperatura e chance de chuva por hora; fundo azul >= 30% e mais forte >= 60%; dica com descrição e mm). Sem migration. Ajuda F1: `previsao-tempo`. Dashboard e Calendário foram oferecidos e o usuário escolheu só a Linha do Tempo.
+
 Ditado por voz (2026-11-19, pedido do usuário): `components/comum/DitadoVoz.tsx`, montado em `Layout.tsx` e `CampoLayout.tsx`, põe um microfone no canto de qualquer `<textarea>` em foco (Web Speech API, pt-BR; texto entra no cursor; `data-sem-voz` desliga num campo; some se o navegador não suporta, ex. WebView do APK). Páginas públicas não têm. Ajuda F1: tópico `ditado-voz`.
 
 Usuários: admin criado; Adriana Lobo (Diretora Administrativa, papel `admin`: acesso a tudo, inclusive dados pessoais dos funcionários; criada em 2026-11-01, cargo corrigido em 2026-11-08).

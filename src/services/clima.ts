@@ -107,41 +107,10 @@ export interface MesClima {
   dias: number;
 }
 
-type RespostaHistorico = {
-  daily?: { time: string[]; temperature_2m_max: (number | null)[]; precipitation_sum: (number | null)[] };
-};
+type DiasHistorico = { time: string[]; temperature_2m_max: (number | null)[]; precipitation_sum: (number | null)[] };
 
-const CHAVE_HISTORICO = 'brv:clima-mensal:v1';
-
-/**
- * Tempo de Niterói mês a mês entre `inicio` e `fim` (`AAAA-MM-DD`). Guarda o resultado no navegador por um dia
- * (a consulta de 16 anos leva alguns segundos). Lança erro se o Open-Meteo não responder.
- */
-export async function climaMensal(inicio: string, fim: string): Promise<MesClima[]> {
-  const hoje = new Date().toLocaleDateString('sv-SE');
-  try {
-    const guardado = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) ?? 'null') as
-      | { gerado: string; inicio: string; fim: string; meses: MesClima[] }
-      | null;
-    if (guardado && guardado.gerado === hoje && guardado.inicio === inicio && guardado.fim === fim) return guardado.meses;
-  } catch {
-    // navegador sem armazenamento: só busca de novo
-  }
-
-  const url = new URL('https://archive-api.open-meteo.com/v1/archive');
-  url.search = new URLSearchParams({
-    latitude: String(LOCAL_CLIMA.latitude),
-    longitude: String(LOCAL_CLIMA.longitude),
-    daily: 'temperature_2m_max,precipitation_sum',
-    timezone: 'America/Sao_Paulo',
-    start_date: inicio,
-    end_date: fim,
-  }).toString();
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error('O histórico do tempo (Open-Meteo) não respondeu.');
-  const d = ((await resp.json()) as RespostaHistorico).daily;
-  if (!d?.time?.length) throw new Error('O histórico do tempo (Open-Meteo) veio vazio.');
-
+/** Resumo mês a mês dos dias recebidos. */
+function resumirMeses(d: DiasHistorico): MesClima[] {
   const porMes = new Map<number, { somaMax: number; diasMax: number; diasCalor: number; chuva: number }>();
   d.time.forEach((t, i) => {
     const chave = Number(t.slice(0, 4)) * 100 + Number(t.slice(5, 7));
@@ -155,7 +124,7 @@ export async function climaMensal(inicio: string, fim: string): Promise<MesClima
     m.chuva += d.precipitation_sum[i] ?? 0;
     porMes.set(chave, m);
   });
-  const meses: MesClima[] = [...porMes.entries()]
+  return [...porMes.entries()]
     .filter(([, m]) => m.diasMax > 0)
     .map(([chave, m]) => ({
       ano: Math.floor(chave / 100),
@@ -165,11 +134,123 @@ export async function climaMensal(inicio: string, fim: string): Promise<MesClima
       chuvaMm: m.chuva,
       dias: m.diasMax,
     }));
+}
 
-  try {
-    localStorage.setItem(CHAVE_HISTORICO, JSON.stringify({ gerado: hoje, inicio, fim, meses }));
-  } catch {
-    // sem armazenamento: tudo bem, na próxima visita busca de novo
+/**
+ * Um trecho do histórico (`inicio` a `fim`, `AAAA-MM-DD`). O Open-Meteo às vezes responde 200 com um texto de erro em vez de
+ * JSON ("Unexpected error while streaming data: fileModifiedOrPrevalidationFailed", visto em 2026-11-30): acontece com as
+ * semanas mais recentes, que ainda estão sendo reprocessadas. Por isso o texto é conferido antes, o trecho tenta 3 vezes e o
+ * trecho recente vem da API de previsão.
+ */
+async function buscarTrecho(inicio: string, fim: string, recente: boolean): Promise<MesClima[]> {
+  // As semanas recentes vêm da API de previsão (que também devolve até 92 dias passados, rápida e estável);
+  // o arquivo histórico (ERA5) fica com os períodos fechados.
+  const url = new URL(recente ? 'https://api.open-meteo.com/v1/forecast' : 'https://archive-api.open-meteo.com/v1/archive');
+  url.search = new URLSearchParams({
+    latitude: String(LOCAL_CLIMA.latitude),
+    longitude: String(LOCAL_CLIMA.longitude),
+    daily: 'temperature_2m_max,precipitation_sum',
+    timezone: 'America/Sao_Paulo',
+    start_date: inicio,
+    end_date: fim,
+  }).toString();
+  let ultimoErro: unknown = null;
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      const resp = await fetch(url);
+      const texto = await resp.text();
+      if (!resp.ok || !texto.startsWith('{"latitude"')) throw new Error(texto.slice(0, 120));
+      const d = (JSON.parse(texto) as { daily?: DiasHistorico }).daily;
+      if (!d?.time?.length) throw new Error('resposta vazia');
+      return resumirMeses(d);
+    } catch (e) {
+      ultimoErro = e;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   }
-  return meses;
+  throw ultimoErro;
+}
+
+/** Último dia do mês `mes` (1 a 12; 0 = dezembro do ano anterior) em `AAAA-MM-DD`. */
+function fimDoMes(ano: number, mes: number): string {
+  return new Date(ano, mes, 0).toLocaleDateString('sv-SE');
+}
+
+export interface HistoricoClima {
+  meses: MesClima[];
+  /** Períodos que o Open-Meteo não entregou (ex.: "2014", "out a nov/2026"): a tela mostra o resto e avisa. */
+  semDados: string[];
+}
+
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/**
+ * Tempo de Niterói mês a mês, de janeiro de `anoInicial` até o dia `fim` (`AAAA-MM-DD`). Um pedido por ano (até 4 de cada
+ * vez); o ano de `fim` é dividido em duas partes: até o fim do mês retrasado (estável) e do mês passado até `fim` (as semanas
+ * que o Open-Meteo ainda reprocessa). Trechos fechados ficam guardados no navegador para sempre; o trecho recente, só no dia.
+ */
+export async function climaMensal(anoInicial: number, fim: string): Promise<HistoricoClima> {
+  const hoje = new Date().toLocaleDateString('sv-SE');
+  const anoFim = Number(fim.slice(0, 4));
+  const mesFim = Number(fim.slice(5, 7));
+
+  type Trecho = { inicio: string; fim: string; chave: string; rotulo: string; recente: boolean };
+  const trechos: Trecho[] = [];
+  for (let ano = anoInicial; ano < anoFim; ano++) {
+    trechos.push({ inicio: `${ano}-01-01`, fim: `${ano}-12-31`, chave: `brv:clima:v2:${ano}`, rotulo: String(ano), recente: false });
+  }
+  const corte = mesFim > 2 ? fimDoMes(anoFim, mesFim - 2) : null;
+  if (corte) {
+    trechos.push({ inicio: `${anoFim}-01-01`, fim: corte, chave: `brv:clima:v2:${anoFim}-ate-${corte}`, rotulo: `${anoFim} até ${MESES_CURTOS[mesFim - 3]}`, recente: false });
+  }
+  const inicioRecente = corte ? `${anoFim}-${String(mesFim - 1).padStart(2, '0')}-01` : `${anoFim}-01-01`;
+  trechos.push({
+    inicio: inicioRecente,
+    fim,
+    chave: 'brv:clima:v2:recente',
+    rotulo: `${MESES_CURTOS[Number(inicioRecente.slice(5, 7)) - 1]} a ${MESES_CURTOS[mesFim - 1]}/${anoFim}`,
+    recente: true,
+  });
+
+  const resultado = new Map<Trecho, MesClima[]>();
+  const faltam: Trecho[] = [];
+  for (const t of trechos) {
+    try {
+      const guardado = JSON.parse(localStorage.getItem(t.chave) ?? 'null') as
+        | { gerado: string; inicio: string; fim: string; meses: MesClima[] }
+        | null;
+      if (guardado && guardado.inicio === t.inicio && guardado.fim === t.fim && (!t.recente || guardado.gerado === hoje)) {
+        resultado.set(t, guardado.meses);
+        continue;
+      }
+    } catch {
+      // navegador sem armazenamento: busca de novo
+    }
+    faltam.push(t);
+  }
+
+  const semDados: Trecho[] = [];
+  for (let i = 0; i < faltam.length; i += 4) {
+    await Promise.all(
+      faltam.slice(i, i + 4).map(async (t) => {
+        try {
+          const meses = await buscarTrecho(t.inicio, t.fim, t.recente);
+          resultado.set(t, meses);
+          try {
+            localStorage.setItem(t.chave, JSON.stringify({ gerado: hoje, inicio: t.inicio, fim: t.fim, meses }));
+          } catch {
+            // sem armazenamento: na próxima visita busca de novo
+          }
+        } catch {
+          semDados.push(t);
+        }
+      }),
+    );
+  }
+
+  if (resultado.size === 0) throw new Error('O histórico do tempo (Open-Meteo) não respondeu. Tente de novo mais tarde.');
+  return {
+    meses: trechos.flatMap((t) => resultado.get(t) ?? []),
+    semDados: trechos.filter((t) => semDados.includes(t)).map((t) => t.rotulo),
+  };
 }

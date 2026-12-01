@@ -45,6 +45,7 @@ interface CalorVendasProps {
  */
 export default function CalorVendas({ meses, ultimoDia }: CalorVendasProps) {
   const [clima, setClima] = useState<MesClima[] | null>(null);
+  const [semDados, setSemDados] = useState<string[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const mesAtual = Number(ultimoDia.slice(5, 7));
   const anoAtual = Number(ultimoDia.slice(0, 4));
@@ -53,8 +54,12 @@ export default function CalorVendas({ meses, ultimoDia }: CalorVendasProps) {
   useEffect(() => {
     let ativo = true;
     const fim = ultimoDia < ontem() ? ultimoDia : ontem();
-    climaMensal(`${ANO_INICIAL}-01-01`, fim)
-      .then((c) => ativo && setClima(c))
+    climaMensal(ANO_INICIAL, fim)
+      .then((h) => {
+        if (!ativo) return;
+        setClima(h.meses);
+        setSemDados(h.semDados);
+      })
       .catch((e: unknown) => ativo && setErro(e instanceof Error ? e.message : 'Não foi possível carregar o histórico do tempo.'));
     return () => {
       ativo = false;
@@ -147,7 +152,14 @@ export default function CalorVendas({ meses, ultimoDia }: CalorVendasProps) {
           <Loader2 size={14} className="animate-spin" /> Buscando o histórico do tempo...
         </div>
       ) : (
-        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <>
+          {semDados.length > 0 && (
+            <p className="mt-3 text-[11px] text-amber-700">
+              O Open-Meteo não entregou o tempo de {semDados.join(', ')}: esse período fica sem temperatura. Recarregue a página
+              mais tarde para tentar de novo.
+            </p>
+          )}
+          <div className="mt-3 grid gap-4 lg:grid-cols-2">
           <div className="overflow-x-auto">
             <table className="w-full text-xs tabular-nums">
               <caption className="pb-1.5 text-left text-xs font-semibold text-slate-700">Por faixa de calor</caption>
@@ -220,7 +232,8 @@ export default function CalorVendas({ meses, ultimoDia }: CalorVendasProps) {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
       )}
       <p className="mt-3 text-[11px] text-slate-500">
         O tempo vem de um modelo meteorológico (Open-Meteo, reanálise ERA5), não de um termômetro de rua: serve para comparar meses e

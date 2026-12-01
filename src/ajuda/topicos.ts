@@ -1189,7 +1189,7 @@ No **Relatório de vendas**, a seção **Calor e vendas** cruza as vendas com o 
 - Verde = acima da média do ano; vermelho = abaixo.
 - O mês em andamento fica de fora das contas, porque está incompleto.
 ! O tempo vem de um modelo meteorológico (Open-Meteo), não de um termômetro de rua: serve para comparar meses e anos, mas pode diferir alguns graus do que a rua marcou.
-- O histórico do tempo é guardado no navegador por um dia; na primeira vez do dia leva alguns segundos para aparecer.
+- O histórico do tempo fica guardado no navegador: na primeira vez leva alguns segundos; depois só as semanas mais recentes são buscadas de novo, uma vez por dia. Se o Open-Meteo falhar num período, aparece um aviso e o resto continua.
 `,
   },
   {

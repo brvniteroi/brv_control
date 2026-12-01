@@ -1174,7 +1174,23 @@ Em **Relatórios > Vendas** (só administrador). Soma as vendas do **SicWeb ante
 ! Em **Produtos e serviços**, **Sem classificação** são itens de produtos apagados do cadastro do SicWeb.
 - O relatório mostra o que foi **vendido**, não o dinheiro recebido nem o lucro.
 `,
-    veja: ['vendas-sicweb'],
+    veja: ['vendas-sicweb', 'calor-vendas'],
+  },
+  {
+    id: 'calor-vendas',
+    titulo: 'Calor e vendas (temperatura x faturamento)',
+    secao: 'Relatórios',
+    telas: ['relatorio-vendas'],
+    palavras: 'calor temperatura clima tempo verao chuva vendas faturamento estacao dezembro open-meteo',
+    texto: `
+No **Relatório de vendas**, a seção **Calor e vendas** cruza as vendas com o histórico do tempo em Niterói (desde 2011).
+- **Por faixa de calor**: agrupa os meses pela média das temperaturas máximas e mostra quanto eles venderam acima ou abaixo da **média mensal do próprio ano**. Comparar com a média do ano tira o efeito do crescimento da loja.
+- **O mesmo mês em cada ano**: escolha o mês (por exemplo, Dezembro) e veja, ano a ano, a máxima média, os **dias com 32 °C ou mais**, a chuva, o faturamento, o número de vendas e a comparação com a média daquele ano.
+- Verde = acima da média do ano; vermelho = abaixo.
+- O mês em andamento fica de fora das contas, porque está incompleto.
+! O tempo vem de um modelo meteorológico (Open-Meteo), não de um termômetro de rua: serve para comparar meses e anos, mas pode diferir alguns graus do que a rua marcou.
+- O histórico do tempo é guardado no navegador por um dia; na primeira vez do dia leva alguns segundos para aparecer.
+`,
   },
   {
     id: 'relatorio-produtos',

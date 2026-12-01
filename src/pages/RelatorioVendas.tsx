@@ -3,6 +3,7 @@ import { Download, Loader2 } from 'lucide-react';
 import { CartaoNumero } from '../components/relatorios/ComponentesRelatorio';
 import GraficoVendasAno from '../components/relatorios/GraficoVendasAno';
 import DetalheVendasAno from '../components/relatorios/DetalheVendasAno';
+import CalorVendas from '../components/relatorios/CalorVendas';
 import { relatorioMensal, type RelatorioMensal } from '../services/relatorioVendas';
 import { AVISO_DO_ANO, NOME_MEDIDA, csvMensal, diaBr, reais, resumirPorAno, valorDoMes, type Medida } from '../utils/relatorioVendas';
 
@@ -199,6 +200,8 @@ export default function RelatorioVendas() {
         </div>
         <p className="mt-2 text-[11px] text-slate-500">* 2008 e 2009 não têm valores no SicWeb; 2010 está incompleto. Esses anos não entram nas variações.</p>
       </section>
+
+      <CalorVendas meses={dados.meses} ultimoDia={dados.ultimo_dia} />
 
       <DetalheVendasAno anos={anos.filter((a) => !a.aviso).map((a) => a.ano).reverse()} ultimoDia={dados.ultimo_dia} />
     </div>

@@ -8,12 +8,16 @@ import {
   Lock,
   Plus,
   RefreshCw,
+  Route,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import AreaTrabalho from '../components/linhaDoTempo/AreaTrabalho';
 import NovaAtividadeModal from '../components/linhaDoTempo/NovaAtividadeModal';
+import AvisoRoteiroAplicado from '../components/linhaDoTempo/AvisoRoteiroAplicado';
+import RoteiroModal from '../components/linhaDoTempo/RoteiroModal';
+import { ROTEIRIZACAO_DISPONIVEL } from '../services/roteirizacao';
 import OrdemDetalhes from '../components/ordens/OrdemDetalhes';
 import { useAuth } from '../contexts/useAuth';
 import { useLinhaDoTempo } from '../hooks/useLinhaDoTempo';
@@ -63,6 +67,8 @@ function LinhaDoTempoEscritorio() {
   const [filtroAberto, setFiltroAberto] = useState(false);
   const [mostrarCanceladas, setMostrarCanceladas] = useState(false);
   const [novaAberta, setNovaAberta] = useState(false);
+  const [roteiroAberto, setRoteiroAberto] = useState(false);
+  const [versaoRoteiro, setVersaoRoteiro] = useState(0);
   const [ordemAberta, setOrdemAberta] = useState<string | null>(null);
   const [agora, setAgora] = useState(() => new Date());
 
@@ -86,7 +92,7 @@ function LinhaDoTempoEscritorio() {
 
   // Atalhos: ← → mudam o dia, T volta para hoje
   useEffect(() => {
-    if (ordemAberta || novaAberta) return;
+    if (ordemAberta || novaAberta || roteiroAberto) return;
     const aoTecla = (e: KeyboardEvent) => {
       const alvo = e.target as HTMLElement;
       if (alvo.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -96,9 +102,10 @@ function LinhaDoTempoEscritorio() {
     };
     window.addEventListener('keydown', aoTecla);
     return () => window.removeEventListener('keydown', aoTecla);
-  }, [ordemAberta, novaAberta]);
+  }, [ordemAberta, novaAberta, roteiroAberto]);
 
   const ehHoje = dia === dataLocal(agora);
+  const podeRoteirizar = ROTEIRIZACAO_DISPONIVEL && dia >= dataLocal(agora);
   const agoraMin = ehHoje ? agora.getHours() * 60 + agora.getMinutes() : null;
 
   const tecnicosVisiveis = useMemo(
@@ -198,11 +205,18 @@ function LinhaDoTempoEscritorio() {
           <button type="button" onClick={t.recarregar} disabled={t.carregando} className={BOTAO}>
             {t.carregando ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Atualizar
           </button>
+          {podeRoteirizar && (
+            <button type="button" onClick={() => setRoteiroAberto(true)} disabled={t.carregando} className={BOTAO}>
+              <Route size={14} /> Sugerir roteiro
+            </button>
+          )}
           <button type="button" onClick={() => setNovaAberta(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700">
             <Plus size={14} /> Nova atividade
           </button>
         </div>
       </div>
+
+      {ROTEIRIZACAO_DISPONIVEL && <AvisoRoteiroAplicado key={`${dia}:${versaoRoteiro}`} dia={dia} aoDesfeito={t.recarregar} />}
 
       {t.erroAcao && (
         <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
@@ -291,6 +305,20 @@ function LinhaDoTempoEscritorio() {
           aoFechar={() => setNovaAberta(false)}
           aoSalvo={() => {
             setNovaAberta(false);
+            t.recarregar();
+          }}
+        />
+      )}
+
+      {roteiroAberto && (
+        <RoteiroModal
+          dia={dia}
+          tecnicos={t.tecnicos}
+          atividades={t.atividades}
+          aoFechar={() => setRoteiroAberto(false)}
+          aoAplicado={() => {
+            setRoteiroAberto(false);
+            setVersaoRoteiro((v) => v + 1);
             t.recarregar();
           }}
         />

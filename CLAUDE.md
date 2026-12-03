@@ -548,6 +548,14 @@ o histórico de vendas do SicWeb (tem lucro) continua só admin.
 
 **Bloqueio de período do técnico na Linha do Tempo (2026-12-02, pedido do usuário):** caixinha embaixo do nome do técnico (Disponível / Bloq. manhã / Bloq. tarde / Bloq. dia; manhã = até 12h, tarde = a partir das 12h, horário de Niterói); faixa riscada de vermelho no período. Migration `20261202100000_bloqueio_tecnico.sql` (**aplicada e verificada em 2026-12-02**: TUDO CERTO; tabela conferida no banco): `technician_blocks` (um por técnico e dia; escrita só por `bloqueio_definir`, que recusa dia passado e período com atividade agendada/a caminho/em execução, listando as OS), trigger `tasks_respeita_bloqueio` (atividade **agendada** não entra no período: criar, mover, trocar de técnico ou reativar; mudar só o título passa; scripts com service_role não são barrados). Tela: `useBloqueios.ts`, `GradeTempo.tsx`, `listarBloqueiosDoDia`/`definirBloqueio` em `services/linhaDoTempo.ts` (publicada em 2026-12-02). Ajuda F1: `bloquear-periodo`.
 
+**Roteirização "Sugerir roteiro" na Linha do Tempo (2026-12-03, pedido do usuário; EM TESTE e REVERSÍVEL, detalhes em `docs/roteirizacao.md`):**
+reorganiza as atividades agendadas do dia entre os técnicos para rodar menos de carro; mostra antes x depois, só grava com "Aplicar" (RPC `roteiro_aplicar`,
+tudo ou nada, recusa se a agenda mudou) e o aviso azul tem "Desfazer roteiro" (`roteiro_desfazer`). Otimizador próprio no navegador (`utils/roteirizacao.ts`, testado
+com dados inventados: 370 -> 244 min); do OpenRouteService só a matriz de tempos pela Edge Function `roteiro-tempos` (segredo `ORS_KEY`; sem ela, estimativa em linha reta
+com aviso), porque o otimizador do ORS grátis aceita só 3 técnicos. Ponto de saída/jornada por técnico em `roteiro_tecnicos` (sem linha = loja, 08:00-18:00).
+Migration `20261203110000_roteirizacao.sql` + verificação `supabase/verificacao/roteirizacao.sql` (**ainda NÃO aplicada**; escrita no PC de casa, sem ensaio no banco);
+remoção em `supabase/reverter/remover_roteirizacao.sql`. Tela atrás de `ROTEIRIZACAO_DISPONIVEL` (`services/roteirizacao.ts`, hoje `false`). Ajuda F1: `sugerir-roteiro`.
+
 Ditado por voz (2026-11-19, pedido do usuário): `components/comum/DitadoVoz.tsx`, montado em `Layout.tsx` e `CampoLayout.tsx`, põe um microfone no canto de qualquer `<textarea>` em foco (Web Speech API, pt-BR; texto entra no cursor; `data-sem-voz` desliga num campo; some se o navegador não suporta, ex. WebView do APK). Páginas públicas não têm. Ajuda F1: tópico `ditado-voz`.
 
 Usuários: admin criado; Adriana Lobo (Diretora Administrativa, papel `admin`: acesso a tudo, inclusive dados pessoais dos funcionários; criada em 2026-11-01, cargo corrigido em 2026-11-08).

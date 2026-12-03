@@ -576,6 +576,30 @@ Use quando o técnico não pode atender num período (médico, folga, serviço i
     veja: ['linha-do-tempo', 'remarcar'],
   },
   {
+    id: 'sugerir-roteiro',
+    titulo: 'Sugerir roteiro (menos tempo de carro)',
+    secao: 'Agenda dos técnicos',
+    telas: ['linha-do-tempo'],
+    palavras: 'roteiro rota roteirizacao otimizar deslocamento carro transito distancia ordem distribuir tecnicos desfazer',
+    texto: `
+Reorganiza as atividades **agendadas** de um dia entre os técnicos para eles rodarem menos de carro. Nada muda até você aplicar, e dá para desfazer.
+1. Na **Linha do Tempo**, abra o dia (hoje ou um dia futuro) e clique em **Sugerir roteiro**.
+2. Escolha quanto o **horário marcado** pode mudar: manter os horários (só troca o técnico), até 1 hora antes ou depois, no mesmo período (manhã ou tarde) ou qualquer horário da jornada.
+3. Marque se pode **passar atividade de um técnico para outro**.
+4. Para cada técnico: **Participa**, **Não mexer** (a agenda dele fica como está) ou **Fora hoje** (as atividades dele vão para quem participa).
+5. No lápis ao lado do técnico, ajuste **de onde ele sai** (em branco = a loja) e a **jornada** (padrão 08:00 às 18:00).
+6. Clique em **Calcular roteiro**. Aparece o tempo de carro de hoje e o da sugestão, e cada técnico com a nova ordem. O que muda fica **em amarelo**, com o horário e o técnico de antes.
+7. Se gostar, **Aplicar** e confirme. Se não, **Fechar sem aplicar**.
+- Depois de aplicar, um aviso azul no topo da Linha do Tempo mostra o roteiro com o botão **Desfazer roteiro**: as atividades voltam ao técnico e horário de antes. A que foi mexida depois do roteiro fica como está.
+- **Hoje**: atividade a caminho, em execução, concluída ou impedida não muda; o cálculo começa de agora, de onde o técnico está. Os técnicos recebem o aviso das atividades de hoje que mudarem.
+- Atividade com endereço **sem localização no mapa** fica no horário marcado (aparece em "Ficam como estão"). Para entrar no cálculo, salve de novo o endereço no cadastro do cliente.
+- O bloqueio de manhã, tarde ou dia do técnico é respeitado.
+- Confirme com o cliente quando o horário mudar bastante.
+- Se aparecer "Tempos estimados em linha reta", o serviço de mapas não respondeu: a sugestão é só uma orientação.
+`,
+    veja: ['linha-do-tempo', 'bloquear-periodo', 'remarcar'],
+  },
+  {
     id: 'previsao-tempo',
     titulo: 'Previsão do tempo na Linha do Tempo',
     secao: 'Agenda dos técnicos',

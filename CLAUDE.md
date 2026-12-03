@@ -360,7 +360,7 @@ O valor fica em `board_orders.quote_amount` (a saída já sugere esse valor) e a
 Agora o técnico registra na atividade (cartão "Levar para a loja", botão **Retirar placa eletrônica**, `components/campo/RetirarPlaca.tsx`, só online, mesmo critério do
 "Recolher equipamento": atividade a caminho/em execução/concluída): tipo, marca e modelo, código da placa, defeito, código de erro, o que foi junto e fotos. Etapa nova
 `em_transito` (primeira coluna do quadro das Placas, laranja, cartão "Com <técnico>"): a placa nasce nela com número próprio, ligada à OS e ao cliente; só sai para
-`entrada` (seta "Chegou na loja") e ninguém volta para ela. Banco: migration `20261203100000_placas_retirada_campo.sql` (**ainda NÃO aplicada**; ensaio com ROLLBACK passou;
+`entrada` (seta "Chegou na loja") e ninguém volta para ela. Banco: migration `20261203100000_placas_retirada_campo.sql` (**aplicada e verificada em 2026-12-03**;
 verificação `supabase/verificacao/placas_retirada_campo.sql`): CHECK do status, `board_orders_preenche` (flag `board.retirada_campo`) e `board_orders_regras` refeitas,
 funções `placa_retirar`, `placas_da_atividade` e `placa_retirada_foto` (técnico só pelas funções; foto só enquanto Em trânsito). Ajuda F1: `placas-retirada-campo`.
 Sem APK novo.

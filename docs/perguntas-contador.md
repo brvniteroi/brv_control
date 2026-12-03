@@ -91,3 +91,116 @@ Uma venda nossa costuma ter produtos e mão de obra juntos.
 - Quem calcula a alíquota efetiva todo mês e até que dia envia?
 - **29:** a virada passou para **10/01/2027** (decisão da BRV em 27/11/2026). Há problema em trocar no meio do mês? Entre 01/01 e a virada as notas ainda saem pelo SicWeb e pelo Emissor Nacional.
 - Há problema em, depois da virada, redigitar no SicWeb as vendas que precisam de NFC-e, só para emitir a nota?
+
+---
+
+## LISTA FINAL para enviar ao contador (02/12/2026)
+
+Depois de ler o PGDAS-D de 10/2026 (`docs/130_EXT_102026.pdf`) saíram da lista: **3** (o ISS vai para Niterói), **8** (mercadorias declaradas sem ST/monofásica),
+**2** (já respondida: alíquota efetiva do mês; sem retenção de ISS) e a parte de ISS da **4**. A **6** virou uma confirmação. Numeração nova abaixo.
+Cada pergunta diz **por que precisamos** e **onde a resposta entra no sistema**.
+
+### Urgentes (valem a partir de 01/01/2027, antes da virada de 10/01)
+
+**1. IBS/CBS nas notas de 2027.** Como não optamos pelo regime regular (IBS/CBS ficam dentro do DAS), o que deve ir preenchido na NFC-e, NF-e e NFS-e a partir de 01/01/2027 (CST, cClassTrib, valores ou zero)? Em que dia isso passa a ser exigido para o Simples?
+- *Por quê:* de 01/01 a 10/01 as notas ainda saem pelo SicWeb; precisamos dizer ao suporte dele o que configurar.
+- *No sistema:* campos fiscais do item/nota no Control (CST e classificação) e a regra que bloqueia a emissão sem eles.
+
+**2. NF-e ou NFC-e?** O Ajuste SINIEF 23/26 obriga NF-e nas vendas de varejo em que o comprador aproveita crédito de ICMS. Hoje emitimos NFC-e no balcão para PF e PJ. Venda de CSOSN 102 para empresa pode continuar em NFC-e? Quando a NF-e é obrigatória (entrega, valor, outro estado)?
+- *Por quê:* define o tipo de nota de cada venda.
+- *No sistema:* a venda escolhe o documento pelo cliente (PF/PJ), entrega e valor; sem a regra o vendedor teria de adivinhar.
+
+**3. Certificado digital: RESOLVIDO (02/12/2026).** A BRV já tem o arquivo A1 (.pfx) e a senha; não precisa perguntar ao contador.
+- *Falta só:* conferir a validade (`certutil -dump <arquivo>`; esperado 01/09/2027) e, na hora de emitir pelo Control, enviar o arquivo direto ao painel do provedor (nunca para projeto, banco ou e-mail). O aviso de vencimento entra no Dashboard.
+
+**4. Alíquota efetiva do Simples (NFS-e): RESOLVIDO (02/12/2026).** A Romac calcula e envia no início de cada mês; não precisa perguntar.
+- *Por quê:* o emissor exige a alíquota efetiva na nota (12/2026 = 7,97%).
+- *No sistema:* cadastro "alíquota do mês" no Financeiro; a NFS-e do mês fica bloqueada até ele ser informado. Alguém da BRV digita o valor que a Romac mandar, no início do mês.
+
+### NFS-e (notas de serviço)
+
+**5. Códigos dos serviços que faltam.** Já temos instalação (14.06.01) e manutenção/visita (14.01.01). Faltam: elétrica ou tubulação cobradas sozinhas; aluguel de andaime; conserto de placa eletrônica (inclusive de parceiro); troca de suporte sem instalar o aparelho; elaboração do plano PMOC cobrada à parte.
+- *Por quê:* cada serviço do catálogo precisa de um código.
+- *No sistema:* hoje `catalog_items.service_code` é um campo livre; viram três campos (código de tributação nacional, NBS e indicador da operação) por serviço. Serviço sem código não emite.
+
+**6. Retenção de outros tributos** (além do ISS) quando o cliente é empresa: existe? Como identificar?
+- *Por quê:* a nota para empresa pode exigir informar retenção.
+- *No sistema:* marcação no cadastro do cliente PJ e campo de retenção na NFS-e.
+
+### NFC-e e NF-e (notas de produto)
+
+**7. Confirmação:** todos os produtos ficam em **CSOSN 102 e CFOP 5.102**, sem substituição tributária nem CEST (como o PGDAS-D indica)?
+- *Por quê:* evita erro em massa nos 720 produtos.
+- *No sistema:* valor padrão do catálogo; produto fora do padrão precisaria de CSOSN/CEST próprios.
+
+**8. Revisão da lista de produtos.** Mandamos a planilha: 160 produtos ativos estão sem NCM ou sem CSOSN. Podem revisar?
+- *Por quê:* nota com NCM errado ou vazio é rejeitada.
+- *No sistema:* o catálogo é corrigido uma vez e a emissão bloqueia item sem NCM.
+
+**9. Venda para empresa de outro estado ou para quem não é consumidor final:** CFOP e diferencial de alíquota.
+- *Por quê:* a regra muda CFOP e impostos.
+- *No sistema:* cliente de outro estado usaria outro CFOP; precisamos saber se o caso existe.
+
+### Produto e serviço no mesmo trabalho
+
+**10. Peça e serviço na mesma venda.** A peça vai em nota de venda e o serviço em NFS-e. A peça pode ser NFC-e (balcão, pessoa física) ou tem de ser NF-e? Em **preço fechado** (ex.: carga de gás com serviço), como dividir o valor entre as duas notas?
+- *Por quê:* o sistema vai emitir as duas notas de uma venda só.
+- *No sistema:* a venda separa itens de produto e de serviço em duas notas; o preço fechado precisa de uma regra de divisão.
+
+**11. Sinal.** Recebemos sinal antes do serviço: emite nota no sinal ou só na conclusão?
+- *Por quê:* define quando a nota sai.
+- *No sistema:* o sinal é um pagamento da venda; a nota sairia nele ou só na venda concluída.
+
+**12. Material de consumo** usado no serviço e não cobrado: precisa de baixa ou documento?
+- *Por quê:* afeta a baixa de estoque.
+- *No sistema:* a baixa de estoque nas vendas ainda não existe; define se haverá "uso interno".
+
+### Equipamento do cliente, garantia e devolução
+
+**13. Oficina e placas.** Equipamento ou placa do cliente que vem para nossa bancada e volta: precisa de nota de remessa e retorno? Quem emite, para PF e PJ?
+- *Por quê:* hoje só emitimos nota do serviço.
+- *No sistema:* Oficina e Placas teriam um documento de remessa/retorno na entrada e na entrega.
+
+**14. Transporte** de equipamento e material no carro até o cliente: precisa de documento?
+- *Por quê:* regra de trânsito de mercadoria.
+- *No sistema:* se precisar, a OS de campo gera o documento ao sair.
+
+**15. Garantia.** Troca de peça em garantia (nossa ou do fabricante): qual nota e CFOP?
+- *Por quê:* o retorno em garantia volta sem cobrança e a peça sai do estoque.
+- *No sistema:* o retorno em garantia (Placas e OS) precisa de um tipo de operação sem cobrança.
+
+**16. Devolução** depois do prazo de cancelamento da nota: qual o procedimento?
+- *Por quê:* hoje o Control cancela a venda inteira com estorno.
+- *No sistema:* depois do prazo, "Cancelar venda" teria de virar "Devolver" com nota de devolução.
+
+### Emissão pelo sistema novo
+
+**17. CSC da NFC-e (Sefaz-RJ):** o atual serve ou geramos outro?
+**18. Provedor de emissão:** têm preferência ou restrição (Focus NFe ou outro)?
+- *Por quê:* provedor e CSC são a base da emissão.
+- *No sistema:* configuração do provedor; o CSC fica só no cofre dele.
+
+**19. Série e numeração:** série nova para NFC-e, NF-e e NFS-e, ou continuar a atual?
+- *Por quê:* evita número repetido entre SicWeb e Control.
+- *No sistema:* a numeração fica no provedor.
+
+**20. Rascunhos parados** no portal da NFS-e (3/09, 8/09, 27/10 e 18/11): impedem algo?
+- *Por quê:* pendência pode atrapalhar a emissão nova.
+
+### O que a contabilidade recebe
+
+**21. XML:** como querem receber (e-mail, pasta, acesso ao provedor) e com que frequência?
+- *Por quê:* XML não vai para o banco (regra de espaço).
+- *No sistema:* o provedor guarda; o Control guarda número, situação e link; a entrega segue a resposta.
+
+**22. Relatório mensal e financeiro:** quais colunas e formato (Excel, PDF)? Precisam também de caixa, bancos e cartões ou só das notas?
+- *Por quê:* a conciliação do Simples depende do que vocês usam.
+- *No sistema:* o fechamento mensal (vendido, com nota, sem nota) sai no formato pedido; Visão geral e Movimentos já têm o financeiro.
+
+**23. SicWeb:** há algo para guardar ou exportar antes de desligar (XML antigos, inventário, livros)? Por quanto tempo?
+- *Por quê:* o SicWeb deixa de ser usado em 10/01/2027.
+- *No sistema:* o histórico de vendas já foi importado; XML e livros precisam de cópia à parte.
+
+**24. Virada em 10/01/2027** (meio do mês): há problema? Entre 01/01 e a virada as notas saem pelo SicWeb e pelo Emissor Nacional. Depois da virada, **redigitar** no SicWeb as vendas só para emitir a NFC-e é aceitável?
+- *Por quê:* fixa o calendário de dezembro.
+- *No sistema:* a data decide a função `virada_sicweb()` e o relatório de vendas.

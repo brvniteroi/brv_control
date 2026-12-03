@@ -22,7 +22,7 @@ import {
  * Liga/desliga o botão "Sugerir roteiro" e o aviso de roteiro aplicado na Linha do Tempo.
  * Desligar (false) esconde tudo sem mexer no banco; para remover de vez, ver docs/roteirizacao.md.
  */
-export const ROTEIRIZACAO_DISPONIVEL = false;
+export const ROTEIRIZACAO_DISPONIVEL = true;
 
 /** Endereço da loja: ponto de saída padrão de quem não tem outro cadastrado. */
 const LOJA = {

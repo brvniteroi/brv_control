@@ -161,3 +161,36 @@ export async function agendarAtividade(
   if (!data) throw new Error('O técnico mudou a situação desta atividade enquanto você arrastava. Atualize a tela.');
   return data as Task;
 }
+
+// ============================================================================
+// Bloqueio de período do técnico (2026-12-02; migration 20261202100000_bloqueio_tecnico.sql)
+// ============================================================================
+
+/** Manhã = 00:00 a 12:00; tarde = 12:00 a 24:00; dia = o dia todo (horário de Niterói). */
+export type PeriodoBloqueio = 'manha' | 'tarde' | 'dia';
+
+/** Minutos do dia cobertos por cada período (para pintar a faixa na grade). */
+export const MINUTOS_BLOQUEIO: Record<PeriodoBloqueio, [number, number]> = {
+  manha: [0, 720],
+  tarde: [720, 1440],
+  dia: [0, 1440],
+};
+
+export const ROTULO_BLOQUEIO: Record<PeriodoBloqueio, string> = {
+  manha: 'Manhã bloqueada',
+  tarde: 'Tarde bloqueada',
+  dia: 'Dia bloqueado',
+};
+
+/** Bloqueios do dia por técnico (id do funcionário -> período). */
+export async function listarBloqueiosDoDia(dia: string): Promise<Record<string, PeriodoBloqueio>> {
+  const { data, error } = await supabase.from('technician_blocks').select('employee_id, period').eq('day', dia);
+  if (error) throw new Error(error.message);
+  return Object.fromEntries((data ?? []).map((b) => [b.employee_id as string, b.period as PeriodoBloqueio]));
+}
+
+/** Bloqueia o período (ou libera, com `null`). O banco recusa se houver atividade em aberto no período. */
+export async function definirBloqueio(employeeId: string, dia: string, periodo: PeriodoBloqueio | null): Promise<void> {
+  const { error } = await supabase.rpc('bloqueio_definir', { p_employee: employeeId, p_dia: dia, p_periodo: periodo });
+  if (error) throw new Error(error.message);
+}

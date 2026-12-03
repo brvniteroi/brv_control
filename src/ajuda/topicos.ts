@@ -555,7 +555,25 @@ Cada linha é um técnico e cada barra é uma atividade, na cor da situação.
 - Hoje, a bolinha ao lado do nome do técnico indica se o app dele está online (verde) ou não (cinza). Passe o mouse para ver há quanto tempo.
 > Na atividade concluída, arrastar corrige o horário real de início e término. Atividade a caminho ou em execução não pode ser passada para outro técnico.
 `,
-    veja: ['agendar', 'remarcar', 'previsao-tempo'],
+    veja: ['agendar', 'remarcar', 'bloquear-periodo', 'previsao-tempo'],
+  },
+  {
+    id: 'bloquear-periodo',
+    titulo: 'Bloquear a manhã, a tarde ou o dia de um técnico',
+    secao: 'Agenda dos técnicos',
+    telas: ['linha-do-tempo'],
+    palavras: 'bloquear bloqueio manha tarde folga indisponivel medico dentista periodo tecnico ausente',
+    texto: `
+Use quando o técnico não pode atender num período (médico, folga, serviço interno).
+1. Na **Linha do Tempo**, abra o dia.
+2. Na caixinha embaixo do nome do técnico, escolha **Bloq. manhã** (até 12h), **Bloq. tarde** (a partir das 12h) ou **Bloq. dia**.
+3. O período fica riscado de vermelho na linha dele.
+- Com o período bloqueado, ninguém consegue agendar o técnico ali: nem em **Nova atividade**, nem arrastando, nem passando de outro técnico. Aparece o aviso do bloqueio.
+- Para liberar, volte a caixinha para **Disponível**.
+- Só dá para bloquear um período **sem atividade em aberto**. Se houver, o aviso diz quais OS: mova ou cancele antes.
+- Dias que já passaram não podem ser bloqueados.
+`,
+    veja: ['linha-do-tempo', 'remarcar'],
   },
   {
     id: 'previsao-tempo',

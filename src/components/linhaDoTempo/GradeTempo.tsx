@@ -10,6 +10,8 @@ import { COR_STATUS_ATIVIDADE as COR_STATUS } from '../../utils/ordens';
 import { COLUNA_TECNICOS_PX, type JanelaTempo } from './janela';
 import type { EspecArrasto, PreviaArrasto } from './useArrasto';
 import FaixaClima from './FaixaClima';
+import { useBloqueios } from './useBloqueios';
+import { MINUTOS_BLOQUEIO, ROTULO_BLOQUEIO, type PeriodoBloqueio } from '../../services/linhaDoTempo';
 
 const ALTURA_LINHA_PX = 64;
 const ID_OUTROS = '__outros';
@@ -171,6 +173,9 @@ export default function GradeTempo({
     return () => clearInterval(timer);
   }, []);
   const ehHoje = dia === dataLocal();
+  const diaPassado = dia < dataLocal();
+  // Manhã, tarde ou dia todo bloqueado por técnico (o banco impede agendar no período)
+  const { bloqueios, mudar: mudarBloqueio, salvando: salvandoBloqueio } = useBloqueios(dia);
   const larguraTotal = (janela.fimMin - janela.inicioMin) * pxPorMin;
   const horas = Array.from({ length: (janela.fimMin - janela.inicioMin) / 60 }, (_, i) => janela.inicioMin / 60 + i);
 
@@ -261,7 +266,29 @@ export default function GradeTempo({
                     <span className="truncate">{t.name}</span>
                     {ehHoje && !t.somenteLeitura && <BolinhaOnline visto={presencas[t.id]} agora={agora} />}
                   </div>
-                  <div className="truncate text-[11px] text-slate-500">{resumoTecnico(t.atividades)}</div>
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    {!t.somenteLeitura && (
+                      <select
+                        value={bloqueios[t.id] ?? ''}
+                        disabled={diaPassado || salvandoBloqueio === t.id}
+                        onChange={async (e) => {
+                          const erro = await mudarBloqueio(t.id, (e.target.value || null) as PeriodoBloqueio | null);
+                          if (erro) window.alert(erro);
+                        }}
+                        aria-label={`Bloquear período de ${t.name}`}
+                        title={diaPassado ? 'Dia que já passou' : 'Bloquear a manhã, a tarde ou o dia todo deste técnico'}
+                        className={`shrink-0 rounded border px-0.5 text-[11px] focus:border-blue-500 focus:outline-none disabled:opacity-60 ${
+                          bloqueios[t.id] ? 'border-rose-300 bg-rose-50 font-semibold text-rose-700' : 'border-slate-200 bg-white text-slate-600'
+                        }`}
+                      >
+                        <option value="">Disponível</option>
+                        <option value="manha">Bloq. manhã</option>
+                        <option value="tarde">Bloq. tarde</option>
+                        <option value="dia">Bloq. dia</option>
+                      </select>
+                    )}
+                    <span className="truncate text-[11px] text-slate-500">{resumoTecnico(t.atividades)}</span>
+                  </div>
                 </div>
               </div>
 
@@ -270,6 +297,27 @@ export default function GradeTempo({
                 className={`relative shrink-0 ${previa && previa.employeeId === t.id ? 'bg-blue-50/60' : ''}`}
                 style={{ width: larguraTotal, ...fundoHoras }}
               >
+                {/* Período bloqueado: faixa riscada, ninguém agenda ali (o banco recusa) */}
+                {bloqueios[t.id] &&
+                  (() => {
+                    const [ini, fim] = MINUTOS_BLOQUEIO[bloqueios[t.id]];
+                    const de = Math.max(ini, janela.inicioMin);
+                    const ate = Math.min(fim, janela.fimMin);
+                    if (ate <= de) return null;
+                    return (
+                      <div
+                        className="pointer-events-none absolute inset-y-0 flex items-center justify-center border-x border-rose-200 text-[11px] font-semibold text-rose-700/80"
+                        style={{
+                          left: (de - janela.inicioMin) * pxPorMin,
+                          width: (ate - de) * pxPorMin,
+                          backgroundImage: 'repeating-linear-gradient(135deg, rgba(244,63,94,0.10) 0 6px, rgba(255,255,255,0.6) 6px 12px)',
+                        }}
+                      >
+                        {ROTULO_BLOQUEIO[bloqueios[t.id]]}
+                      </div>
+                    );
+                  })()}
+
                 {/* Tempo livre entre duas atividades do mesmo técnico */}
                 {ativas.slice(1).map((a, i) => {
                   const fimAnterior = Math.min(1440, minutosDoDia(ativas[i].scheduled_end!, dia));

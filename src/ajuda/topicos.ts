@@ -944,10 +944,11 @@ Com o item em **Pronto**, abra-o e veja a parte **Devolução**:
 O menu **Placas** cuida das placas eletrônicas de ar-condicionado que chegam ao laboratório, quase sempre de **instaladores parceiros**.
 Cada placa tem um número próprio com a data de entrada, por exemplo **OS-101126-001** (dia 10/11/26, primeira do dia). Esse número não é o da OS do BRV Control: só placas retiradas pela equipe de campo têm também uma OS do Control.
 ## As etapas
-1. **Entrada / Triagem**: a placa chegou; confira, registre e imprima o comprovante.
-2. **Diagnóstico / Orçamento**: análise na bancada e orçamento para o cliente.
-3. **Em Reparo / Aguardando Peça**: a placa está na bancada, inclusive quando espera uma peça (o teste no simulador faz parte desta etapa).
-4. **Pronto para Entrega**.
+1. **Em trânsito (retirada em campo)**: o técnico tirou a placa no cliente e registrou pelo app (**Retirar placa eletrônica**); ela ainda está com ele, a caminho da loja. O cartão mostra **Com <técnico>**.
+2. **Entrada / Triagem**: a placa chegou; confira, registre e imprima o comprovante.
+3. **Diagnóstico / Orçamento**: análise na bancada e orçamento para o cliente.
+4. **Em Reparo / Aguardando Peça**: a placa está na bancada, inclusive quando espera uma peça (o teste no simulador faz parte desta etapa).
+5. **Pronto para Entrega**.
 Depois de **Entregue / Faturado** ou **Sem Conserto / Devolvido**, a placa vai para a aba **Finalizadas**.
 - Arraste o cartão para outra coluna, use as setas ← → do cartão ou abra a placa. No celular, mostra uma coluna por vez.
 - No computador, para ver as colunas que ficam à direita, **segure o botão do mouse num espaço vazio do quadro** (fora dos cartões) e **arraste para o lado**: o quadro anda junto, como uma mãozinha. A barra de rolagem de baixo também funciona.
@@ -961,7 +962,24 @@ Testou em bancada e a placa **não tem defeito**? Abra a placa (ainda em **Entra
 A placa vai **direto para Pronto**, sem orçamento e sem aprovação do cliente, e o WhatsApp abre com a mensagem: a placa não apresentou defeito, o valor da avaliação e que já pode ser retirada. O cartão ganha o selo **Sem defeito** e o valor fica como sugestão ao registrar a saída. Se a aba do WhatsApp não abrir, use **Reenviar mensagem pelo WhatsApp** na própria placa. Para voltar atrás (achou defeito depois), mova a placa de volta para **Diagnóstico**: a marca some e o orçamento normal volta a valer.
 > Tudo o que muda fica no **Histórico** da placa (quem fez, quando e o que mudou). Ninguém apaga o histórico.
 `,
-    veja: ['placas-nova-entrada', 'placas-orcamento', 'placas-finalizar'],
+    veja: ['placas-retirada-campo', 'placas-nova-entrada', 'placas-orcamento', 'placas-finalizar'],
+  },
+  {
+    id: 'placas-retirada-campo',
+    titulo: 'Placa retirada pelo técnico (Em trânsito)',
+    secao: 'Placas',
+    telas: ['placas', 'placa'],
+    palavras: 'em transito retirada campo tecnico app chegou chegada confirmar retirar placa caminho loja',
+    texto: `
+Quando o técnico tira uma placa eletrônica no cliente, ele registra no app, na atividade: **Retirar placa eletrônica** (marca e modelo do aparelho, código da placa, defeito, código de erro, o que foi junto e fotos).
+- A placa aparece na hora na coluna **Em trânsito**, já com o número próprio (OS-DDMMAA-NNN), ligada à OS e ao cliente da atividade. O cartão mostra **Com <técnico>**.
+- **Não cadastre de novo** em **Nova placa**: quando a placa chegar à loja, confira e clique na seta **Chegou na loja** do cartão (ou arraste para **Entrada / Triagem**). Daí em diante segue o fluxo normal.
+- De **Em trânsito** a placa só vai para **Entrada**. Nenhuma placa volta para **Em trânsito**.
+- Registrada por engano? Abra a placa e cancele a entrada, com o motivo.
+- Os dias da placa (e o selo **Encalhada**) contam desde a retirada: placa esquecida no carro aparece no quadro.
+> O técnico só anexa fotos enquanto a placa está **Em trânsito**. Depois, as fotos são do laboratório.
+`,
+    veja: ['placas-como-funciona', 'placas-nova-entrada'],
   },
   {
     id: 'placas-nova-entrada',
@@ -973,7 +991,7 @@ A placa vai **direto para Pronto**, sem orçamento e sem aprovação do cliente,
 1. Em **Placas**, clique em **Nova placa**.
 2. Escolha a origem:
 - **Balcão / portador**: o parceiro trouxe a placa. Escolha o **Cliente de placas**; se ainda não existe, clique em **Novo cliente** e **Salvar e selecionar cliente**.
-- **Retirada pela equipe de campo**: digite o **Número da OS no BRV Control** e clique em **Buscar OS**. O cliente, o endereço e o relato do técnico vêm da OS. Se já existe placa nessa OS, aparece um aviso.
+- **Retirada pela equipe de campo**: digite o **Número da OS no BRV Control** e clique em **Buscar OS**. O cliente, o endereço e o relato do técnico vêm da OS. Se já existe placa nessa OS, aparece um aviso. Se o técnico já registrou a retirada pelo app, a placa está na coluna **Em trânsito**: não cadastre de novo, só confirme a chegada.
 3. Preencha **Tipo de equipamento**, **Marca / modelo**, **Código da placa (part number)**, **Defeito reclamado** e, se souber, o **Código de erro**.
 4. Em **Periféricos / acessórios entregues junto** anote o que veio com a placa (sensores, display, chicote, motor).
 5. Marque **Sem defeito aparente** se foi deixada só para teste. Marque **Retorno em garantia** e escolha a **Placa original entregue** se for garantia.

@@ -783,7 +783,7 @@ export default function NovaPlacaModal({
                         <strong className="font-mono">
                           {osEncontrada.existing_board_numbers.join(', ')}
                         </strong>
-                        . Prossiga apenas se esta OS tiver uma segunda placa diferente (ex.: evaporadora + condensadora).
+                        . Se o técnico registrou a retirada pelo app, ela está na coluna Em trânsito: confirme a chegada lá em vez de cadastrar de novo. Prossiga apenas se esta OS tiver uma segunda placa diferente (ex.: evaporadora + condensadora).
                       </p>
                     </div>
                   </div>

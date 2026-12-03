@@ -65,7 +65,7 @@ export default function RecolherEquipamento({ taskId, osNumero, equipamentosDaOs
       {aviso && <p className="mb-2 rounded-lg bg-green-50 px-2.5 py-2 text-xs font-medium text-green-800">{aviso}</p>}
 
       {!podeRecolher ? (
-        <p className="text-xs text-slate-500">Inicie o atendimento para registrar um equipamento levado para a oficina.</p>
+        <p className="text-xs text-slate-500">Inicie o atendimento para registrar um equipamento ou uma placa levados para a loja.</p>
       ) : !online ? (
         <p className="text-xs text-slate-500">Registrar a retirada precisa de internet. Registre quando tiver sinal.</p>
       ) : (
@@ -331,7 +331,7 @@ function FormularioRetirada({
   );
 }
 
-function Miniatura({ arquivo, onRemover }: { arquivo: File; onRemover: () => void }) {
+export function Miniatura({ arquivo, onRemover }: { arquivo: File; onRemover: () => void }) {
   const [url] = useState(() => URL.createObjectURL(arquivo));
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (

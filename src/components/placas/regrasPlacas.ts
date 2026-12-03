@@ -35,6 +35,15 @@ export interface DefinicaoEtapaPlaca {
 
 /** Todas as etapas da placa na ordem do fluxo do laboratório. */
 export const ETAPAS_PLACA: readonly DefinicaoEtapaPlaca[] = [
+  // 2026-12-03: placa retirada pelo técnico no app de campo ("Retirar placa"), ainda a caminho da loja.
+  // Só sai para a Entrada (chegada confirmada pelo escritório); nenhuma placa volta para cá.
+  {
+    etapa: 'em_transito',
+    rotulo: 'Em trânsito (retirada em campo)',
+    rotuloCurto: 'Em trânsito',
+    quemMexe: 'Técnico de campo; escritório confirma a chegada',
+    final: false,
+  },
   {
     etapa: 'entrada',
     rotulo: 'Entrada / Triagem',
@@ -88,6 +97,7 @@ export const ETAPAS_KANBAN_PLACA: readonly DefinicaoEtapaPlaca[] = ETAPAS_PLACA.
 export const ETAPAS_FINAIS_PLACA: readonly BoardStage[] = ['entregue', 'sem_conserto'];
 
 export const ROTULO_ETAPA_PLACA: Record<BoardStage, string> = {
+  em_transito: 'Em trânsito (retirada em campo)',
   entrada: 'Entrada / Triagem',
   diagnostico: 'Diagnóstico / Orçamento',
   aguardando_peca: 'Aguardando Peça (antiga)',
@@ -99,6 +109,7 @@ export const ROTULO_ETAPA_PLACA: Record<BoardStage, string> = {
 };
 
 export const ROTULO_ETAPA_CURTO_PLACA: Record<BoardStage, string> = {
+  em_transito: 'Em trânsito',
   entrada: 'Entrada',
   diagnostico: 'Diagnóstico',
   aguardando_peca: 'Aguard. Peça',
@@ -242,6 +253,12 @@ export function motivoBloqueioPlaca(
   if (placa.status === destino) {
     return 'A placa já está nesta etapa.';
   }
+  if (destino === 'em_transito') {
+    return 'A placa só fica Em trânsito quando o técnico registra a retirada no app.';
+  }
+  if (placa.status === 'em_transito' && destino !== 'entrada') {
+    return 'Confirme primeiro a chegada da placa na loja (mover para Entrada).';
+  }
   if (ehEtapaFinalPlaca(placa.status)) {
     return 'Placa finalizada só pode voltar ao Kanban pelo botão Reabrir (administrador).';
   }
@@ -308,7 +325,8 @@ export function etapasAdjacentesKanban(etapaAtual: BoardStage): {
   const idx = ETAPAS_KANBAN_PLACA.findIndex((c) => c.etapa === etapaAtual);
   if (idx === -1) return { anterior: null, proxima: null };
   return {
-    anterior: idx > 0 ? ETAPAS_KANBAN_PLACA[idx - 1].etapa : null,
+    // Ninguém volta para "Em trânsito" (só a retirada no app de campo põe a placa lá)
+    anterior: idx > 0 && ETAPAS_KANBAN_PLACA[idx - 1].etapa !== 'em_transito' ? ETAPAS_KANBAN_PLACA[idx - 1].etapa : null,
     proxima: idx < ETAPAS_KANBAN_PLACA.length - 1 ? ETAPAS_KANBAN_PLACA[idx + 1].etapa : null,
   };
 }

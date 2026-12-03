@@ -22,6 +22,12 @@ export interface EstiloEtapaPlaca {
  * Mantém a linguagem visual clara do BRV Control (`slate-200`, `emerald` para Pronto, cinza/vermelho suave nas finais).
  */
 export const CORES_ETAPA_PLACA: Record<BoardStage, EstiloEtapaPlaca> = {
+  em_transito: {
+    selo: 'border-orange-200 bg-orange-50 text-orange-800',
+    ponto: 'bg-orange-500',
+    bordaTopo: 'border-t-orange-500',
+    chipAtivo: 'border-orange-500 bg-orange-500 text-white',
+  },
   entrada: {
     selo: 'border-blue-200 bg-blue-50 text-blue-700',
     ponto: 'bg-blue-500',

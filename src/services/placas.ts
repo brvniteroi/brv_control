@@ -714,6 +714,52 @@ export async function anexarFotoPlaca(arquivo: File, id: string, categoria: Boar
   return paraFoto(data as LinhaFoto);
 }
 
+// ---------------------------------------------------------------------
+// App de campo: "Retirar placa" (a placa nasce Em trânsito; o técnico não lê as tabelas, só as funções)
+// ---------------------------------------------------------------------
+
+export interface PlacaRetiradaCampo {
+  id: string;
+  board_number: string;
+  status: BoardStage;
+  equipment_type: string;
+  brand_model: string;
+  board_code: string;
+  cancelled_entry: boolean;
+}
+
+export interface NovaRetiradaPlaca {
+  equipment_type: string;
+  brand_model: string;
+  board_code: string;
+  reported_defect: string;
+  error_code: string | null;
+  peripherals: string | null;
+}
+
+export async function placasDaAtividade(taskId: string): Promise<PlacaRetiradaCampo[]> {
+  const { data, error } = await supabase.rpc('placas_da_atividade', { p_task_id: taskId });
+  falhar(error);
+  return (data ?? []) as PlacaRetiradaCampo[];
+}
+
+export async function retirarPlacaNoCampo(taskId: string, dados: NovaRetiradaPlaca): Promise<string> {
+  const { data, error } = await supabase.rpc('placa_retirar', { p_task_id: taskId, p_placa: dados });
+  falhar(error);
+  return data as string;
+}
+
+export async function anexarFotoRetiradaPlaca(arquivo: File, placaId: string): Promise<void> {
+  const compactada = await compactarImagem(arquivo);
+  const enviado = await enviarParaHostgator(compactada);
+  const { error } = await supabase.rpc('placa_retirada_foto', {
+    p_board_order_id: placaId,
+    p_url: enviado.public_url,
+    p_file_name: enviado.file_name ?? arquivo.name,
+  });
+  falhar(error);
+}
+
 /** Apaga o registro (o arquivo continua na HostGator, como nas fotos das OS). */
 export async function excluirFotoPlaca(fotoId: string): Promise<void> {
   const { data, error } = await supabase.from('board_photos').delete().eq('id', fotoId).select('id');

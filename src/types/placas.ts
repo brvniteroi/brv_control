@@ -2,6 +2,7 @@ import type { PersonType } from './fsm';
 
 /** Etapas de uma placa eletrônica no laboratório (as 6 primeiras compõem o Kanban; as 2 últimas são finais). */
 export type BoardStage =
+  | 'em_transito'
   | 'entrada'
   | 'diagnostico'
   | 'aguardando_peca'

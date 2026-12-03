@@ -36,6 +36,7 @@ import ImpedirAtividadeModal from '../../components/campo/ImpedirAtividadeModal'
 import ChecklistPmocAtividade from '../../components/campo/pmoc/ChecklistPmocAtividade';
 import FormulariosAtividade from '../../components/formularios/FormulariosAtividade';
 import RecolherEquipamento from '../../components/campo/RecolherEquipamento';
+import RetirarPlaca from '../../components/campo/RetirarPlaca';
 import {
   buscarChecklistDaAtividade,
   concluirChecklist,
@@ -373,7 +374,7 @@ export default function CampoAtividade() {
       )}
 
       {ordem && a.status !== 'cancelada' && (
-        <Cartao titulo="Levar para a oficina">
+        <Cartao titulo="Levar para a loja">
           <RecolherEquipamento
             taskId={a.id}
             osNumero={ordem.number}
@@ -382,6 +383,15 @@ export default function CampoAtividade() {
             // Mesmo critério do banco (oficina_recolher); ação ainda na fila do celular não conta
             podeRecolher={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
           />
+          <div className="mt-3">
+            <RetirarPlaca
+              taskId={a.id}
+              equipamentosDaOs={ordem.equipamentos.flatMap((e) => (e.equipamento ? [e.equipamento] : []))}
+              online={online}
+              // Mesmo critério do banco (placa_retirar)
+              podeRetirar={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
+            />
+          </div>
         </Cartao>
       )}
 

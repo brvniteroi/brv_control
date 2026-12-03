@@ -7,6 +7,7 @@ import {
   Cpu,
   RotateCcw,
   ShieldCheck,
+  Truck,
   Wrench,
 } from 'lucide-react';
 import type { ProfileRole } from '../../types/fsm';
@@ -124,6 +125,14 @@ export default function CartaoPlaca({
           )}
         </div>
 
+        {/* Em trânsito: quem retirou em campo (a placa ainda está com ele) */}
+        {placa.status === 'em_transito' && placa.pickup_technician_name && (
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-orange-700">
+            <Truck size={11} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">Com {placa.pickup_technician_name}</span>
+          </div>
+        )}
+
         {/* Linha 4: Técnico de bancada */}
         {placa.bench_technician_name && (
           <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
@@ -227,7 +236,7 @@ export default function CartaoPlaca({
           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:invisible"
         >
           <span className="hidden xl:inline">
-            {proxima ? ROTULO_ETAPA_CURTO_PLACA[proxima] : ''}
+            {placa.status === 'em_transito' ? 'Chegou na loja' : proxima ? ROTULO_ETAPA_CURTO_PLACA[proxima] : ''}
           </span>
           <ArrowRight size={12} aria-hidden="true" />
         </button>

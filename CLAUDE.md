@@ -555,7 +555,8 @@ com dados inventados: 370 -> 244 min); do OpenRouteService só a matriz de tempo
 com aviso), porque o otimizador do ORS grátis aceita só 3 técnicos. Ponto de saída/jornada por técnico em `roteiro_tecnicos` (sem linha = loja, 08:00-18:00).
 Migration `20261203110000_roteirizacao.sql` + verificação `supabase/verificacao/roteirizacao.sql` (**aplicada e verificada em 2026-12-03**: TUDO CERTO; tabelas conferidas no banco);
 remoção em `supabase/reverter/remover_roteirizacao.sql`. Tela atrás de `ROTEIRIZACAO_DISPONIVEL` (`services/roteirizacao.ts`; **ligada em 2026-12-03**). Ajuda F1: `sugerir-roteiro`.
-**Falta:** a função `roteiro-tempos` e o segredo `ORS_KEY` (em 2026-12-03 a função não estava publicada: a tela usa a estimativa em linha reta e avisa) e o usuário testar e decidir se fica.
+Função `roteiro-tempos` publicada e segredo `ORS_KEY` gravado pelo usuário em 2026-12-03 (a função responde; sem o aviso de "linha reta" na tela = chave certa).
+**Falta:** o usuário testar e decidir se fica.
 
 Ditado por voz (2026-11-19, pedido do usuário): `components/comum/DitadoVoz.tsx`, montado em `Layout.tsx` e `CampoLayout.tsx`, põe um microfone no canto de qualquer `<textarea>` em foco (Web Speech API, pt-BR; texto entra no cursor; `data-sem-voz` desliga num campo; some se o navegador não suporta, ex. WebView do APK). Páginas públicas não têm. Ajuda F1: tópico `ditado-voz`.
 

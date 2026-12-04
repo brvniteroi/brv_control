@@ -2,7 +2,7 @@
 
 Pedido do usuário em 2026-12-03, a partir do `docs/roteirizacao.zip` (exemplo em MySQL/Express que não roda no Control).
 **Em teste e reversível.** O botão só aparece com `ROTEIRIZACAO_DISPONIVEL = true` em `src/services/roteirizacao.ts`.
-Migration aplicada e verificada em 2026-12-03; tela ligada no mesmo dia. Falta publicar a função `roteiro-tempos` com o segredo `ORS_KEY` (passos 3 e 4).
+Migration aplicada e verificada em 2026-12-03; tela ligada, função `roteiro-tempos` publicada e segredo `ORS_KEY` gravado no mesmo dia.
 
 ## O que faz
 

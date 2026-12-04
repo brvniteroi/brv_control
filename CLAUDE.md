@@ -150,6 +150,10 @@ Feito:
   (`cargos_propaga_categoria`). Cargos iniciais: Mecânico de Refrigeração, Auxiliar, Supervisor, Administrativo (os atuais foram ligados pela
   função antiga). Dados pessoais em `public.funcionario_dados` (1:1, RLS **só admin**, LGPD): CPF (único, validado), RG/órgão, nascimento,
   CTPS (nº/série/UF; a digital é o CPF), PIS/NIS, admissão, registro profissional (CFT, para o PMOC) e endereço com CEP (`utils/cep.ts`).
+  **VENDA DO FSM A UM CLIENTE (decisão do usuário, 2026-12-03; substitui o "BRV Control só para a BRV" de 2026-11-17):** um cliente de ar-condicionado
+  quer o sistema **sem Vendas, Financeiro e Placas**, começando do zero. Será uma **instalação separada** do próprio BRV Control (mesmo código, banco
+  Supabase e endereço próprios; módulos e marca por configuração `VITE_INSTALACAO`; o banco do cliente recebe todas as migrations para o schema ser o
+  mesmo). Plano e perguntas em aberto em `docs/instalacao-cliente.md` (ler antes de continuar). Nada construído ainda.
   **Comercialização (pedido do usuário, 2026-11-08)**: o usuário quer vender o sistema; multiempresa (cada empresa só vê os próprios dados,
   `empresa_id` em todas as tabelas) tem rascunho de plano em `docs/multiempresa.md` (2026-11-17). **Decisão do usuário:** o BRV Control fica só para a BRV (Oficina e Placas não viram módulos dele); vende-se um **produto novo "Bancada Pro" (nome decidido em 2026-11-17), só de Placas, para oficinas de reparo de placa como a BRV**, multiempresa desde a primeira tabela (repositório novo, portando o que já funciona). FSM e PMOC como produto vendável ficam para depois. 7 perguntas em aberto no plano. Nada construído.
 - Qualquer usuário troca a própria senha pelo botão "Senha" do cabeçalho (`AlterarSenhaModal.tsx`, confere a senha atual).

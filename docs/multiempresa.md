@@ -1,5 +1,9 @@
 # Bancada Pro: produto de Placas para outras oficinas (plano, rascunho de 2026-11-17)
 
+> **Atualização de 2026-12-03:** apareceu um cliente para o **FSM** (sem Vendas, Financeiro e Placas). Decisão do usuário: atendê-lo com o
+> **próprio BRV Control em instalação separada** (banco e endereço próprios). Plano em `docs/instalacao-cliente.md`. O Bancada Pro abaixo segue
+> como ideia, sem mudança.
+
 **Decisões do usuário até aqui (2026-11-17):**
 - Oficina e Placas **não** entram como módulos do BRV Control. O BRV Control fica **só para a BRV**.
 - O que se vende é um **produto novo, limpo e multiempresa desde a primeira tabela**.

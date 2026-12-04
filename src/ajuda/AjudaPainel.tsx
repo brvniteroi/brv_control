@@ -13,6 +13,7 @@ import {
   FileBarChart,
   FolderOpen,
   LifeBuoy,
+  Settings,
   Search,
   ShoppingBag,
   Sparkles,
@@ -42,6 +43,7 @@ const ICONE_SECAO: Record<string, LucideIcon> = {
   Cadastros: FolderOpen,
   Relatórios: FileBarChart,
   'Equipe e acessos': UserCog,
+  Configurações: Settings,
   'Dúvidas comuns': LifeBuoy,
 };
 

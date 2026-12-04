@@ -3,12 +3,14 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, Star } from 'lucide-react';
 import { enviarAvaliacao, verAvaliacao, type DadosAvaliacao, type OrigemAvaliacao } from '../services/avaliacoes';
 import { EMPRESA } from '../config/instalacao';
+import { useVersaoEmpresa } from '../hooks/useVersaoEmpresa';
 
 const ROTULOS = ['', 'Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente'];
 
 /** Página pública (sem login) em que o cliente avalia o atendimento: /avaliar/<token>. */
 export default function Avaliar() {
   const { token = '' } = useParams();
+  useVersaoEmpresa(); // logo e nome da empresa (Configurações)
   // Link do e-mail (?origem=email) ou do WhatsApp (?origem=whatsapp): a OS mostra por onde o cliente avaliou
   const [parametros] = useSearchParams();
   const origemParam = parametros.get('origem');

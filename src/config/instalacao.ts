@@ -36,6 +36,7 @@ const ROTAS_DO_MODULO: [string, Modulo][] = [
   ['/codigos-de-erro', 'codigosErro'],
   ['/campo/erros', 'codigosErro'],
   ['/estoque', 'estoque'],
+  ['/configuracoes', 'dadosEmpresa'],
 ];
 
 export function moduloDaRota(pathname: string): Modulo | null {

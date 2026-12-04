@@ -55,6 +55,7 @@ import EquipamentoPublico from './pages/EquipamentoPublico';
 import PortalRoute from './components/portal/PortalRoute';
 import Avaliar from './pages/Avaliar';
 import Ajuda from './pages/Ajuda';
+import Configuracoes from './pages/Configuracoes';
 import PortalLogin from './pages/portal/PortalLogin';
 import PortalHome from './pages/portal/PortalHome';
 import CampoLayout from './components/campo/CampoLayout';
@@ -125,6 +126,8 @@ export default function App() {
               <Route path="vendas/sicweb" element={<VendasSicweb />} />
               <Route path="relatorios/vendas" element={<RelatorioVendas />} />
               <Route path="relatorios/produtos" element={<RelatorioProdutos />} />
+              {/* Dados da empresa (instalações com o módulo 'dadosEmpresa'; na BRV, desligado) */}
+              <Route path="configuracoes" element={<Configuracoes />} />
             </Route>
             <Route path="financeiro" element={<FinanceiroVisaoGeral />} />
             <Route path="financeiro/caixa" element={<FinanceiroCaixa />} />

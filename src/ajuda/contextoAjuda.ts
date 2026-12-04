@@ -76,6 +76,7 @@ const ROTAS: [prefixo: string, tela: TelaAjuda][] = [
   ['/financeiro/movimentos', 'financeiro-movimentos'],
   ['/financeiro/cadastros', 'financeiro-cadastros'],
   ['/financeiro', 'financeiro'],
+  ['/configuracoes', 'configuracoes'],
 ];
 
 export function telaDaRota(pathname: string): TelaAjuda {

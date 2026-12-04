@@ -27,7 +27,9 @@ export const ROTEIRIZACAO_DISPONIVEL = true;
 
 /** Endereço da loja: ponto de saída padrão de quem não tem outro cadastrado. */
 const LOJA = EMPRESA.enderecoBase;
-const CHAVE_LOJA = `brv:roteiro:loja:${INSTALACAO.id}:v1`;
+// O endereço entra na chave: mudou nos dados da empresa, localiza de novo
+const chaveLoja = () =>
+  `brv:roteiro:loja:${INSTALACAO.id}:v1:${[LOJA.street, LOJA.number, LOJA.city, LOJA.zip_code].join('|')}`;
 
 export const JORNADA_PADRAO = { inicio: '08:00', fim: '18:00' };
 
@@ -81,7 +83,7 @@ export async function salvarConfigRoteiro(c: ConfigTecnicoRoteiro): Promise<void
 /** Coordenadas da loja (localizadas pelo Google uma vez e guardadas no navegador). */
 export async function pontoDaLoja(): Promise<Ponto | null> {
   try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_LOJA) ?? 'null');
+    const salvo = JSON.parse(localStorage.getItem(chaveLoja()) ?? 'null');
     if (salvo && Number.isFinite(salvo.lat) && Number.isFinite(salvo.lng)) return salvo as Ponto;
   } catch {
     /* valor inválido: localiza de novo */
@@ -89,7 +91,7 @@ export async function pontoDaLoja(): Promise<Ponto | null> {
   const c = await geocodificar(LOJA);
   if (!c) return null;
   const ponto = { lat: c.latitude, lng: c.longitude };
-  localStorage.setItem(CHAVE_LOJA, JSON.stringify(ponto));
+  localStorage.setItem(chaveLoja(), JSON.stringify(ponto));
   return ponto;
 }
 

@@ -56,6 +56,17 @@ manifesto e marca "Split Control"; typecheck e lint ok).
 - Textos de tópicos do núcleo da ajuda ainda citam de passagem coisas de módulos (ex.: o tópico "Relatórios" lista "Garantia BRV"):
   revisar na fase 5.
 
+**Configurações > Dados da empresa (2026-12-03, pedido do usuário):** o próprio cliente preenche nome fantasia, razão social, CNPJ, inscrições,
+telefone, WhatsApp, e-mail, site, endereço (CEP preenche o resto; o endereço é localizado no mapa ao salvar), **logo** (enviada pelo `upload.php`,
+reduzida a 512 px mantendo a transparência) e **chave PIX** (tipo, chave conferida e titular). Só admin; módulo `dadosEmpresa` (ligado no Split,
+**desligado na BRV**, cujos documentos de PMOC/placas/orçamentos ainda usam `EMPRESA_BRV` fixo).
+- Banco: migration `20261203120000_dados_empresa.sql` (tabela `empresa_dados` de uma linha; `empresa_publica()` para anon, sem PIX) + verificação
+  `supabase/verificacao/dados_empresa.sql`. **A aplicar no banco da BRV** (o schema é o mesmo nos dois; a tabela fica vazia lá) e depois no do cliente.
+- App: `services/empresa.ts` guarda os dados no aparelho e os aplica em `EMPRESA` antes da primeira tela (`config/empresaInicial.ts`, primeiro
+  import do `main.tsx`); campo vazio = dado fixo da instalação; `useVersaoEmpresa()` redesenha login, menu, app de campo e avaliação quando chegam do banco.
+- Tela `pages/Configuracoes.tsx` (`/configuracoes`, menu "Configurações"); ajuda F1 `dados-empresa` (seção "Configurações").
+- A chave PIX ainda não aparece em nenhuma tela além das Configurações (fica pronta para recibo/cobrança no futuro).
+
 ### 2. Banco do cliente
 - Projeto Supabase novo, numa organização própria do cliente (**plano Pro recomendado, ~US$ 25/mês**: backup diário e sem pausa; entra no preço).
 - Aplicar as migrations em ordem e **revisar as que gravam dados da BRV** (formulários do Field, cargos, tipos de serviço, textos de orçamento,

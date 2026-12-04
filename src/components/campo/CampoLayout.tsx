@@ -14,6 +14,7 @@ import { supabase } from '../../services/supabase';
 import type { ContextoCampo } from './contextoCampo';
 import DitadoVoz from '../comum/DitadoVoz';
 import { EMPRESA, temModulo } from '../../config/instalacao';
+import { useVersaoEmpresa } from '../../hooks/useVersaoEmpresa';
 
 const CHAVE_COLABORADOR = 'brv:campo:colaborador';
 /** Período das avaliações mostradas na estrela do cabeçalho. */
@@ -22,6 +23,7 @@ const DIAS_AVALIACOES = 30;
 /** Casca do app do técnico (/campo): cabeçalho com situação do envio e o colaborador do login. */
 export default function CampoLayout() {
   const { user, profile, signOut } = useAuth();
+  useVersaoEmpresa(); // logo da empresa (Configurações)
   const online = useOnline();
   const fila = useFilaCampo();
   const [senhaAberta, setSenhaAberta] = useState(false);

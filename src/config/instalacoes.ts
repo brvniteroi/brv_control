@@ -18,7 +18,10 @@ export type Modulo =
   | 'codigosErro' // consulta de códigos de erro com IA (Gemini) no app de campo e na oficina
   | 'estoque'
   | 'garantiaBrv' // relatório "Garantia BRV" (reconhece o tipo de serviço pelo nome)
-  | 'backup'; // painel do backup feito no PC da BRV
+  | 'backup' // painel do backup feito no PC da BRV
+  // Configurações > Dados da empresa: o próprio cliente preenche nome, logo, CNPJ, contatos, endereço e PIX (tabela
+  // empresa_dados). Desligado na BRV enquanto os documentos dos módulos (PMOC, placas, orçamentos) usam EMPRESA_BRV fixo.
+  | 'dadosEmpresa';
 
 export interface EnderecoInstalacao {
   street: string;
@@ -42,11 +45,15 @@ export interface EmpresaInstalacao {
   cnpj: string;
   email: string;
   telefone: string;
+  whatsapp?: string;
+  site?: string;
   /** Endereço em uma linha, para documentos. */
   endereco: string;
   /** Mesmo endereço em partes: ponto de saída padrão dos técnicos na roteirização. */
   enderecoBase: EnderecoInstalacao;
   logoUrl: string;
+  /** A logo veio dos dados da empresa (enviada pelo cliente): vai numa caixa branca sobre fundo escuro. */
+  logoPersonalizada?: boolean;
   favicon: string;
   icone192: string;
   icone512: string;
@@ -78,6 +85,7 @@ const TODOS_LIGADOS: Record<Modulo, boolean> = {
   estoque: true,
   garantiaBrv: true,
   backup: true,
+  dadosEmpresa: true,
 };
 
 const SO_NUCLEO: Record<Modulo, boolean> = Object.fromEntries(
@@ -115,7 +123,7 @@ export const INSTALACOES: Record<string, Instalacao> = {
       local: { nome: 'Niterói', latitude: -22.8833, longitude: -43.1036 },
       descricaoApp: 'Agenda e execução das atividades dos técnicos da BRV Niterói',
     },
-    modulos: TODOS_LIGADOS,
+    modulos: { ...TODOS_LIGADOS, dadosEmpresa: false },
   },
 
   // Cliente de 2026-12-03 (ar-condicionado): só o núcleo + APK. Nome do produto decidido pelo usuário: "Split Control".
@@ -143,7 +151,7 @@ export const INSTALACOES: Record<string, Instalacao> = {
       local: { nome: 'Niterói', latitude: -22.8833, longitude: -43.1036 },
       descricaoApp: 'Agenda e execução das atividades dos técnicos',
     },
-    modulos: SO_NUCLEO,
+    modulos: { ...SO_NUCLEO, dadosEmpresa: true },
   },
 };
 

@@ -5,9 +5,11 @@ import { supabase } from '../services/supabase';
 import { apagarMotivoSaida, lerMotivoSaida } from '../services/aparelho';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { EMPRESA } from '../config/instalacao';
+import { useVersaoEmpresa } from '../hooks/useVersaoEmpresa';
 
 export default function Login() {
   const { session, signIn, loading: authLoading } = useAuth();
+  useVersaoEmpresa(); // logo e nome da empresa (Configurações)
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -94,7 +96,13 @@ export default function Login() {
         <div className="flex w-full flex-col justify-between border-b border-slate-100 bg-[#F7F9FC] p-8 md:w-[45%] md:border-r md:border-b-0 md:p-10">
           <div>
             {/* Box azul padrão Field Control com a logo da BRV */}
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#1E50D8] to-[#3B82F6] p-2.5 shadow-[0_4px_16px_rgba(30,80,216,0.3)]">
+            <div
+              className={`flex h-16 w-16 items-center justify-center rounded-2xl p-2.5 ${
+                EMPRESA.logoPersonalizada
+                  ? 'border border-slate-200 bg-white shadow-sm'
+                  : 'bg-gradient-to-tr from-[#1E50D8] to-[#3B82F6] shadow-[0_4px_16px_rgba(30,80,216,0.3)]'
+              }`}
+            >
               <img
                 src={EMPRESA.logoUrl}
                 alt={`Logo ${EMPRESA.sistema}`}

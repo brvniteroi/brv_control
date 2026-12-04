@@ -24,6 +24,7 @@ import {
   LogOut,
   Map as MapaIcone,
   Package,
+  Settings,
   ShieldCheck,
   ShoppingBag,
   Snowflake,
@@ -36,6 +37,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { EMPRESA, rotaDisponivel } from '../config/instalacao';
+import { useVersaoEmpresa } from '../hooks/useVersaoEmpresa';
 import { useAuth } from '../contexts/useAuth';
 import { podeVerFinanceiroPlacas } from '../utils/acessoPlacas';
 import { podeVender } from '../utils/acessoVendas';
@@ -158,6 +160,8 @@ const MENU: EntradaMenu[] = [
     ],
   },
   { rota: '/estoque', rotulo: 'Estoque', icone: Package },
+  // Só nas instalações com o módulo 'dadosEmpresa' (rotaDisponivel); na BRV não aparece
+  { rota: '/configuracoes', rotulo: 'Configurações', icone: Settings, apenasAdmin: true },
   { rota: '/ajuda', rotulo: 'Ajuda (F1)', icone: CircleHelp, apenasEscritorio: true },
 ];
 
@@ -173,6 +177,7 @@ const classeLink = ({ isActive }: { isActive: boolean }) =>
 
 export default function Sidebar({ aberta, onFechar }: SidebarProps) {
   const { profile, signOut } = useAuth();
+  useVersaoEmpresa(); // logo e nome da empresa (Configurações)
   const { pathname } = useLocation();
   const [gruposAbertos, setGruposAbertos] = useState<Record<string, boolean>>({});
   const podeGerenciarFormularios = profile?.role === 'admin' || profile?.role === 'escritorio';
@@ -205,7 +210,15 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
-            <img src={EMPRESA.logoUrl} alt={`Logo ${EMPRESA.sistema}`} className="h-7 w-auto object-contain" />
+            <img
+              src={EMPRESA.logoUrl}
+              alt={`Logo ${EMPRESA.nomeCurto}`}
+              className={
+                EMPRESA.logoPersonalizada
+                  ? 'h-8 w-8 rounded-md bg-white object-contain p-0.5'
+                  : 'h-7 w-auto object-contain'
+              }
+            />
             <span className="text-lg font-bold tracking-wide">
               {EMPRESA.marca[0]} <span className="font-light text-sky-300">{EMPRESA.marca[1]}</span>
             </span>

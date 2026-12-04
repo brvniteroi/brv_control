@@ -48,7 +48,7 @@ interface MapaOperacaoProps {
 }
 
 /** Centro da cidade da instalação, quando ainda não há pontos. */
-const CENTRO_PADRAO = { lat: EMPRESA.local.latitude, lng: EMPRESA.local.longitude };
+const centroPadrao = () => ({ lat: EMPRESA.local.latitude, lng: EMPRESA.local.longitude });
 
 const svgUrl = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 const escapar = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -146,7 +146,7 @@ export default function MapaOperacao({ atividades, tecnicos, foco, chaveEnquadra
         AdvancedMarkerRef.current = AdvancedMarkerElement;
         mapaRef.current = new MapaGoogle(alvo, {
           mapId: ID_MAPA,
-          center: CENTRO_PADRAO,
+          center: centroPadrao(),
           zoom: 12,
           mapTypeControl: false,
           streetViewControl: false,

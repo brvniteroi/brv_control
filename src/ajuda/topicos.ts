@@ -52,7 +52,8 @@ export type TelaAjuda =
   | 'financeiro-caixa'
   | 'financeiro-movimentos'
   | 'financeiro-cadastros'
-  | 'vendedores';
+  | 'vendedores'
+  | 'configuracoes';
 
 export interface Topico {
   id: string;
@@ -83,6 +84,7 @@ export const SECOES = [
   'Cadastros',
   'Relatórios',
   'Equipe e acessos',
+  'Configurações',
   'Dúvidas comuns',
 ];
 
@@ -127,6 +129,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   'financeiro-movimentos': 'Movimentos',
   'financeiro-cadastros': 'Cadastros do financeiro',
   vendedores: 'Vendedores',
+  configuracoes: 'Dados da empresa',
 };
 
 const TODOS_OS_TOPICOS: Topico[] = [
@@ -1369,6 +1372,25 @@ Papéis:
 `,
   },
 
+  // ───────────── Configurações ─────────────
+  {
+    id: 'dados-empresa',
+    titulo: 'Dados da empresa: nome, logo, CNPJ, endereço e PIX (administrador)',
+    secao: 'Configurações',
+    telas: ['configuracoes', 'geral'],
+    palavras: 'configuracoes empresa logo logotipo cnpj razao social endereco pix chave telefone whatsapp site inscricao',
+    texto: `
+Em **Configurações** (só o administrador) ficam os dados da sua empresa. Preencha uma vez e clique em **Salvar**.
+- **Logo**: clique em **Enviar logo** e escolha um PNG, JPG ou WEBP (PNG com fundo transparente fica melhor). Ela aparece no menu, no login, no app dos técnicos e na página de avaliação. A logo nova só vale depois de **Salvar**.
+- **Identificação**: nome fantasia (como os clientes conhecem a empresa), razão social, CNPJ e inscrições.
+- **Contato**: telefone, WhatsApp, e-mail e site.
+- **Endereço**: digite o **CEP** e a rua, o bairro e a cidade vêm sozinhos. O endereço também é o ponto de saída dos técnicos no **Sugerir roteiro** e o local da previsão do tempo da Linha do Tempo.
+- **Chave PIX**: escolha o **Tipo** (CNPJ, CPF, e-mail, celular ou chave aleatória), digite a **Chave** e o **Nome do titular**. Só os usuários do sistema veem a chave; ela não aparece em páginas públicas.
+> Campo deixado em branco usa o padrão do sistema. Os outros usuários veem a troca ao abrir o sistema de novo.
+! O CNPJ e a chave PIX são conferidos antes de salvar. Se aparecer aviso, confira os números.
+`,
+  },
+
   // ───────────── Dúvidas comuns ─────────────
   {
     id: 'tecnico-nao-recebeu',
@@ -1929,6 +1951,7 @@ const MODULO_DA_SECAO: Record<string, Modulo> = {
   Oficina: 'oficina',
   Placas: 'placas',
   PMOC: 'pmoc',
+  Configurações: 'dadosEmpresa',
 };
 
 /** Tópicos de um módulo que estão em outra seção. Tópico novo de módulo fora da seção dele: incluir aqui. */

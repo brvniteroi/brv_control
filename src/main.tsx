@@ -1,3 +1,5 @@
+// Primeiro de tudo: dados da empresa da instalação (logo, nome, cidade) antes de qualquer tela
+import './config/empresaInicial';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

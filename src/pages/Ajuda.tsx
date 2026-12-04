@@ -13,6 +13,7 @@ import {
   FileCheck2,
   FolderOpen,
   LifeBuoy,
+  Settings,
   Lock,
   Printer,
   Star,
@@ -36,6 +37,7 @@ const ICONE_SECAO: Record<string, LucideIcon> = {
   Cadastros: FolderOpen,
   Relatórios: FileBarChart,
   'Equipe e acessos': UserCog,
+  Configurações: Settings,
   'Dúvidas comuns': LifeBuoy,
 };
 

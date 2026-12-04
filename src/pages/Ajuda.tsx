@@ -24,6 +24,7 @@ import { useAuth } from '../contexts/useAuth';
 import { SECOES, TOPICOS, topicoPorId, type Topico } from '../ajuda/topicos';
 import TextoAjuda from '../ajuda/TextoAjuda';
 import { formatarData } from '../utils/ordens';
+import { EMPRESA } from '../config/instalacao';
 
 const ICONE_SECAO: Record<string, LucideIcon> = {
   'Primeiros passos': Compass,
@@ -118,7 +119,7 @@ export default function Ajuda() {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Manual do BRV Control</h1>
+                  <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Manual do {EMPRESA.sistema}</h1>
                   <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-semibold text-sky-200">
                     {TOPICOS.length} tópicos
                   </span>
@@ -318,19 +319,19 @@ export default function Ajuda() {
           {/* Capa simples visível apenas na impressão */}
           <section className="flex min-h-[245mm] flex-col items-center justify-between py-14 text-center break-after-page">
             <p className="text-xs font-semibold tracking-widest text-slate-500 uppercase">
-              BRV Niterói · Sistema de Gestão de Serviços
+              {EMPRESA.nomeCurto} · Sistema de Gestão de Serviços
             </p>
 
             <div className="flex flex-col items-center">
               <img
-                src="/logobrvcontrol.png"
-                alt="Logo BRV Control"
+                src={EMPRESA.logoUrl}
+                alt={`Logo ${EMPRESA.sistema}`}
                 width={140}
                 height={152}
                 className="h-32 w-auto object-contain"
               />
               <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-slate-900">
-                Manual do BRV Control
+                Manual do {EMPRESA.sistema}
               </h1>
               <p className="mt-2 text-sm text-slate-600">
                 Guia de operação para o escritório e administração

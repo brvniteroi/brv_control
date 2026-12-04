@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { carregarMapa, ID_MAPA } from '../../services/googleMaps';
+import { EMPRESA } from '../../config/instalacao';
 
 /** Atendimento do dia no mapa (endereço do cliente). */
 export interface PontoAtividade {
@@ -46,8 +47,8 @@ interface MapaOperacaoProps {
   onAbrirOS: (serviceOrderId: string) => void;
 }
 
-/** Centro de Niterói, quando ainda não há pontos. */
-const CENTRO_PADRAO = { lat: -22.8832, lng: -43.1034 };
+/** Centro da cidade da instalação, quando ainda não há pontos. */
+const CENTRO_PADRAO = { lat: EMPRESA.local.latitude, lng: EMPRESA.local.longitude };
 
 const svgUrl = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 const escapar = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

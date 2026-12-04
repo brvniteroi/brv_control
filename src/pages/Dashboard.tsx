@@ -9,6 +9,7 @@ import CartaoBackup from '../components/dashboard/CartaoBackup';
 import CartaoPmocMes from '../components/dashboard/CartaoPmocMes';
 import CartaoOrcamentosAprovados from '../components/dashboard/CartaoOrcamentosAprovados';
 import { podeVender } from '../utils/acessoVendas';
+import { temModulo } from '../config/instalacao';
 
 function formatarDataHojeExtenso(): string {
   try {
@@ -158,7 +159,7 @@ export default function Dashboard() {
           {podeVender(profile) && <CartaoOrcamentosAprovados />}
 
           {/* PMOC do mês: só admin e escritório, e só quando há planos vigentes */}
-          {(profile?.role === 'admin' || profile?.role === 'escritorio') && <CartaoPmocMes />}
+          {temModulo('pmoc') && (profile?.role === 'admin' || profile?.role === 'escritorio') && <CartaoPmocMes />}
 
           {/* Seções em Duas Colunas (Atividades de Hoje e Precisam de Atenção) */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -169,7 +170,7 @@ export default function Dashboard() {
       ) : null}
 
       {/* Backup: só o administrador (situação, PC da empresa online e o botão "Fazer backup agora") */}
-      {profile?.role === 'admin' && <CartaoBackup />}
+      {temModulo('backup') && profile?.role === 'admin' && <CartaoBackup />}
     </div>
   );
 }

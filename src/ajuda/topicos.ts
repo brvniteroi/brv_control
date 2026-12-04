@@ -10,6 +10,8 @@
  *   **negrito** dentro da linha (use para nomes de botões e menus)
  */
 
+import { EH_BRV, temModulo, textoDaInstalacao, type Modulo } from '../config/instalacao';
+
 export type TelaAjuda =
   | 'geral'
   | 'dashboard'
@@ -127,7 +129,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   vendedores: 'Vendedores',
 };
 
-export const TOPICOS: Topico[] = [
+const TODOS_OS_TOPICOS: Topico[] = [
   // ───────────── Primeiros passos ─────────────
   {
     id: 'usar-ajuda',
@@ -1914,5 +1916,49 @@ Depois da visita, o relatório do mês fica disponível por **link público** (o
 `,
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Instalação (2026-12-03, docs/instalacao-cliente.md): numa instalação sem um módulo, os tópicos dele somem do F1 e do
+// manual, e o texto escrito para a BRV troca o nome pelo da empresa da instalação. Na BRV nada muda.
+// ---------------------------------------------------------------------------
+
+/** Seção inteira de um módulo. */
+const MODULO_DA_SECAO: Record<string, Modulo> = {
+  Vendas: 'vendas',
+  Financeiro: 'financeiro',
+  Oficina: 'oficina',
+  Placas: 'placas',
+  PMOC: 'pmoc',
+};
+
+/** Tópicos de um módulo que estão em outra seção. Tópico novo de módulo fora da seção dele: incluir aqui. */
+const MODULO_DO_TOPICO: Record<string, Modulo> = {
+  'vendas-cliente': 'vendas',
+  'relatorio-vendas': 'vendas',
+  'calor-vendas': 'vendas',
+  'relatorio-produtos': 'vendas',
+  'oficina-elgin-sem-sinal': 'oficina',
+};
+
+/** Só faz sentido na BRV (histórico do Field Control). */
+const SO_NA_BRV = new Set(['field-antigo']);
+
+function topicoNaInstalacao(t: Topico): boolean {
+  if (SO_NA_BRV.has(t.id) && !EH_BRV) return false;
+  const m = MODULO_DO_TOPICO[t.id] ?? MODULO_DA_SECAO[t.secao];
+  return !m || temModulo(m);
+}
+
+const VISIVEIS = TODOS_OS_TOPICOS.filter(topicoNaInstalacao);
+const IDS_VISIVEIS = new Set(VISIVEIS.map((t) => t.id));
+
+export const TOPICOS: Topico[] = EH_BRV
+  ? TODOS_OS_TOPICOS
+  : VISIVEIS.map((t) => ({
+      ...t,
+      titulo: textoDaInstalacao(t.titulo),
+      texto: textoDaInstalacao(t.texto),
+      veja: t.veja?.filter((id) => IDS_VISIVEIS.has(id)),
+    }));
 
 export const topicoPorId = (id: string) => TOPICOS.find((t) => t.id === id);

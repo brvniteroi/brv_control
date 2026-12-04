@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/useAuth';
 import { supabase } from '../services/supabase';
 import { apagarMotivoSaida, lerMotivoSaida } from '../services/aparelho';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
+import { EMPRESA } from '../config/instalacao';
 
 export default function Login() {
   const { session, signIn, loading: authLoading } = useAuth();
@@ -95,14 +96,14 @@ export default function Login() {
             {/* Box azul padrão Field Control com a logo da BRV */}
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#1E50D8] to-[#3B82F6] p-2.5 shadow-[0_4px_16px_rgba(30,80,216,0.3)]">
               <img
-                src="/logobrvcontrol.png"
-                alt="Logo BRV"
+                src={EMPRESA.logoUrl}
+                alt={`Logo ${EMPRESA.sistema}`}
                 className="h-full w-full object-contain drop-shadow-sm"
               />
             </div>
 
             <h1 className="mt-5 text-lg font-bold text-slate-900 tracking-tight">
-              BRV Control
+              {EMPRESA.sistema}
             </h1>
 
             <p className="mt-4 text-xs leading-relaxed text-slate-500">

@@ -1,4 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { rotaDisponivel } from './config/instalacao';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import RotaRestrita from './components/RotaRestrita';
@@ -59,9 +61,16 @@ import CampoLayout from './components/campo/CampoLayout';
 import CampoAgenda from './pages/campo/CampoAgenda';
 import CampoAtividade from './pages/campo/CampoAtividade';
 
+/** Rota de módulo desligado nesta instalação (src/config/instalacoes.ts) não abre: volta para o início. */
+function SoModulosLigados({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return rotaDisponivel(pathname) ? children : <Navigate to="/" replace />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
+      <SoModulosLigados>
       <Routes>
         <Route path="/login" element={<Login />} />
 
@@ -148,6 +157,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </SoModulosLigados>
     </AuthProvider>
   );
 }

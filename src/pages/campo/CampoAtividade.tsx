@@ -44,6 +44,7 @@ import {
 import { motivoBloqueioConclusaoChecklistPmoc } from '../../components/pmoc/regrasPmoc';
 import type { PmocActivityChecklist } from '../../types/pmoc';
 import { formatarDataHora, infoStatusAtividade } from '../../utils/ordens';
+import { temModulo } from '../../config/instalacao';
 
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
 /** Momento da ação do técnico (vale a hora do aparelho, mesmo se o envio for depois). */
@@ -67,6 +68,7 @@ export default function CampoAtividade() {
   const [checklistPmoc, setChecklistPmoc] = useState<PmocActivityChecklist | null>(null);
 
   const recarregarChecklistPmoc = useCallback(async () => {
+    if (!temModulo('pmoc')) return;
     try {
       const dadosPmoc = await buscarChecklistDaAtividade(id);
       setChecklistPmoc(dadosPmoc.is_pmoc ? dadosPmoc : null);
@@ -373,25 +375,29 @@ export default function CampoAtividade() {
         </Cartao>
       )}
 
-      {ordem && a.status !== 'cancelada' && (
+      {ordem && a.status !== 'cancelada' && (temModulo('oficina') || temModulo('placas')) && (
         <Cartao titulo="Levar para a loja">
-          <RecolherEquipamento
-            taskId={a.id}
-            osNumero={ordem.number}
-            equipamentosDaOs={ordem.equipamentos.flatMap((e) => (e.equipamento ? [e.equipamento] : []))}
-            online={online}
-            // Mesmo critério do banco (oficina_recolher); ação ainda na fila do celular não conta
-            podeRecolher={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
-          />
-          <div className="mt-3">
-            <RetirarPlaca
+          {temModulo('oficina') && (
+            <RecolherEquipamento
               taskId={a.id}
+              osNumero={ordem.number}
               equipamentosDaOs={ordem.equipamentos.flatMap((e) => (e.equipamento ? [e.equipamento] : []))}
               online={online}
-              // Mesmo critério do banco (placa_retirar)
-              podeRetirar={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
+              // Mesmo critério do banco (oficina_recolher); ação ainda na fila do celular não conta
+              podeRecolher={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
             />
-          </div>
+          )}
+          {temModulo('placas') && (
+            <div className={temModulo('oficina') ? 'mt-3' : ''}>
+              <RetirarPlaca
+                taskId={a.id}
+                equipamentosDaOs={ordem.equipamentos.flatMap((e) => (e.equipamento ? [e.equipamento] : []))}
+                online={online}
+                // Mesmo critério do banco (placa_retirar)
+                podeRetirar={['em_deslocamento', 'em_execucao', 'concluida'].includes(servidor.status)}
+              />
+            </div>
+          )}
         </Cartao>
       )}
 

@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/useAuth';
 import { AlertCircle, LogOut, RefreshCw } from 'lucide-react';
+import { EMPRESA } from '../config/instalacao';
 
 export default function ProtectedRoute() {
   const { session, profile, loading, profileLoading, signOut, refreshProfile } = useAuth();
@@ -16,7 +17,7 @@ export default function ProtectedRoute() {
       >
         <div className="flex flex-col items-center gap-3 text-white">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-white" />
-          <span className="text-sm font-medium">Carregando BRV Control...</span>
+          <span className="text-sm font-medium">Carregando {EMPRESA.sistema}...</span>
         </div>
       </div>
     );

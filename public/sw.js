@@ -35,7 +35,7 @@ self.addEventListener('push', (e) => {
   }
   e.waitUntil(
     self.registration.showNotification(d.titulo || 'Sua agenda de hoje mudou', {
-      body: d.corpo || 'Abra o BRV Control para ver.',
+      body: d.corpo || 'Abra o app para ver.',
       icon: '/icone-192.png',
       badge: '/icone-192.png',
       tag: d.tag || 'agenda',

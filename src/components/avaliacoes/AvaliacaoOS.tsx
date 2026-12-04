@@ -13,6 +13,7 @@ import {
 import type { ServiceOrderStatus } from '../../types/fsm';
 import { formatarData, formatarDataHora } from '../../utils/ordens';
 import Estrelas from './Estrelas';
+import { EMPRESA } from '../../config/instalacao';
 
 interface AvaliacaoOSProps {
   ordemId: string;
@@ -94,7 +95,7 @@ export default function AvaliacaoOS({ ordemId, numero, status, clienteId, client
   const mensagem = (link: string) => {
     const nome = clienteNome?.trim().split(/\s+/)[0];
     return (
-      `Olá${nome ? `, ${nome}` : ''}! Aqui é da BRV Niterói. Obrigado pela confiança no nosso serviço (OS ${numero}).\n\n` +
+      `Olá${nome ? `, ${nome}` : ''}! Aqui é da ${EMPRESA.nomeCurto}. Obrigado pela confiança no nosso serviço (OS ${numero}).\n\n` +
       `Pode avaliar como foi o atendimento? Leva só alguns segundos:\n${link}`
     );
   };

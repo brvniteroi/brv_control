@@ -13,6 +13,7 @@ import { aparelhoLiberado, guardarMotivoSaida } from '../../services/aparelho';
 import { supabase } from '../../services/supabase';
 import type { ContextoCampo } from './contextoCampo';
 import DitadoVoz from '../comum/DitadoVoz';
+import { EMPRESA, temModulo } from '../../config/instalacao';
 
 const CHAVE_COLABORADOR = 'brv:campo:colaborador';
 /** Período das avaliações mostradas na estrela do cabeçalho. */
@@ -166,9 +167,9 @@ export default function CampoLayout() {
       <header className="sticky top-0 z-30 bg-[#0B1E3F] text-white shadow-md">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
           <Link to="/campo" className="flex min-w-0 flex-1 items-center gap-2.5">
-            <img src="/logobrvcontrol.png" alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
+            <img src={EMPRESA.logoUrl} alt="" className="h-8 w-8 rounded-lg bg-white object-contain p-0.5" />
             <div className="min-w-0">
-              <div className="text-sm font-bold leading-tight">BRV Control</div>
+              <div className="text-sm font-bold leading-tight">{EMPRESA.sistema}</div>
               <div className="truncate text-[11px] text-blue-200">{colaborador?.name ?? profile?.full_name}</div>
             </div>
           </Link>
@@ -185,14 +186,16 @@ export default function CampoLayout() {
                 : '—'}
             </button>
           )}
-          <Link
-            to="/campo/erros"
-            className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-blue-100 hover:bg-white/10"
-            aria-label="Consultar código de erro"
-          >
-            <Search size={16} />
-            <span>Erros</span>
-          </Link>
+          {temModulo('codigosErro') && (
+            <Link
+              to="/campo/erros"
+              className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-blue-100 hover:bg-white/10"
+              aria-label="Consultar código de erro"
+            >
+              <Search size={16} />
+              <span>Erros</span>
+            </Link>
+          )}
           <button type="button" onClick={() => setSenhaAberta(true)} className="rounded-lg p-2 text-blue-100 hover:bg-white/10" aria-label="Trocar senha">
             <KeyRound size={18} />
           </button>

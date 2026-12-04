@@ -5,6 +5,7 @@
 // trocar `FONTE_DADOS_FINANCEIRO_DEMO` para `false` e ligar os corpos destas funções ao Supabase.
 
 import { useSyncExternalStore } from 'react';
+import { temModulo } from '../../config/instalacao';
 import type {
   CardMachine,
   CashSession,
@@ -120,7 +121,8 @@ export function assinarNivelFinanceiroDemo(ouvinte: () => void): () => void {
 export function nivelFinanceiro(
   profile: Pick<Profile, 'role' | 'financial_access'> | null | undefined,
 ): FinancialAccessLevel {
-  if (!profile) return 'nenhum';
+  // Instalação sem o módulo Financeiro: ninguém tem nível
+  if (!profile || !temModulo('financeiro')) return 'nenhum';
   if (profile.role !== 'admin' && profile.role !== 'escritorio') {
     return 'nenhum';
   }

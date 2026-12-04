@@ -1,3 +1,4 @@
+import { temModulo } from '../config/instalacao';
 import type { Profile } from '../types/fsm';
 
 /**
@@ -6,6 +7,7 @@ import type { Profile } from '../types/fsm';
  */
 export function podeVerFinanceiroPlacas(profile: Profile | null | undefined): boolean {
   return (
+    temModulo('placas') &&
     !!profile &&
     profile.active &&
     (profile.role === 'admin' || profile.role === 'escritorio') &&

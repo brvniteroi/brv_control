@@ -35,6 +35,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { EMPRESA, rotaDisponivel } from '../config/instalacao';
 import { useAuth } from '../contexts/useAuth';
 import { podeVerFinanceiroPlacas } from '../utils/acessoPlacas';
 import { podeVender } from '../utils/acessoVendas';
@@ -179,6 +180,8 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
   const temFinanceiroPlacas = podeVerFinanceiroPlacas(profile);
   const { nivel: nivelFin } = useNivelFinanceiro(profile);
   const visivel = (item: ItemMenu) => {
+    // Módulo desligado nesta instalação (src/config/instalacoes.ts)
+    if (!rotaDisponivel(item.rota)) return false;
     if (item.vendas) return podeVender(profile);
     if (item.apenasAdmin) return profile?.role === 'admin';
     if (item.financeiroPlacas) return temFinanceiroPlacas;
@@ -202,9 +205,9 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
-            <img src="/logobrvcontrol.png" alt="Logo BRV" className="h-7 w-auto object-contain" />
+            <img src={EMPRESA.logoUrl} alt={`Logo ${EMPRESA.sistema}`} className="h-7 w-auto object-contain" />
             <span className="text-lg font-bold tracking-wide">
-              BRV <span className="font-light text-sky-300">Control</span>
+              {EMPRESA.marca[0]} <span className="font-light text-sky-300">{EMPRESA.marca[1]}</span>
             </span>
           </div>
           <button type="button" onClick={onFechar} className="md:hidden" aria-label="Fechar menu">
@@ -281,7 +284,7 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
             <LogOut size={16} />
             Sair da conta
           </button>
-          <div className="mt-1 px-3 text-[11px] text-slate-500">BRV Niterói</div>
+          <div className="mt-1 px-3 text-[11px] text-slate-500">{EMPRESA.nomeCurto}</div>
         </div>
       </aside>
     </>

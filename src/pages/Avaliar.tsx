@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, Star } from 'lucide-react';
 import { enviarAvaliacao, verAvaliacao, type DadosAvaliacao, type OrigemAvaliacao } from '../services/avaliacoes';
+import { EMPRESA } from '../config/instalacao';
 
 const ROTULOS = ['', 'Muito ruim', 'Ruim', 'Regular', 'Bom', 'Excelente'];
 
@@ -70,7 +71,7 @@ export default function Avaliar() {
       <div className="py-6 text-center">
         <CheckCircle2 size={44} className="mx-auto text-emerald-500" />
         <h2 className="mt-3 text-lg font-bold text-slate-900">Obrigado pela avaliação!</h2>
-        <p className="mt-1 text-sm text-slate-600">Sua opinião ajuda a BRV a atender cada vez melhor.</p>
+        <p className="mt-1 text-sm text-slate-600">Sua opinião nos ajuda a atender cada vez melhor.</p>
       </div>
     );
   } else {
@@ -129,10 +130,10 @@ export default function Avaliar() {
     <div className="flex min-h-dvh items-center justify-center bg-[#F4F6F8] p-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 flex items-center justify-center gap-3">
-          <img src="/logobrvcontrol.png" alt="BRV Niterói" className="h-12 w-12 object-contain" />
+          <img src={EMPRESA.logoUrl} alt={EMPRESA.nomeCurto} className="h-12 w-12 object-contain" />
           <div>
-            <div className="text-base font-bold text-slate-900">BRV Niterói</div>
-            <div className="text-xs text-slate-500">Climatização e elétrica</div>
+            <div className="text-base font-bold text-slate-900">{EMPRESA.nomeCurto}</div>
+            {EMPRESA.ramo && <div className="text-xs text-slate-500">{EMPRESA.ramo}</div>}
           </div>
         </div>
         {corpo}

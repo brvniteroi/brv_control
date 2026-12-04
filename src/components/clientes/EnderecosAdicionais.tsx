@@ -8,6 +8,7 @@ import {
 } from '../../services/clientes';
 import { geocodificar, textoEndereco } from '../../services/googleMaps';
 import type { CustomerAddress } from '../../types/fsm';
+import { EMPRESA } from '../../config/instalacao';
 
 interface EnderecosAdicionaisProps {
   /** Cliente já salvo; null enquanto o cadastro é novo. */
@@ -38,8 +39,8 @@ const FORM_VAZIO: FormEndereco = {
   numero: '',
   complemento: '',
   bairro: '',
-  cidade: 'Niterói',
-  estado: 'RJ',
+  cidade: EMPRESA.cidadePadrao,
+  estado: EMPRESA.ufPadrao,
   referencia: '',
   principal: false,
 };
@@ -141,8 +142,8 @@ export default function EnderecosAdicionais({ clienteId, enderecos, onAlterado }
         street: form.rua.trim(),
         number: form.numero.trim() || null,
         district: form.bairro.trim() || null,
-        city: form.cidade.trim() || 'Niterói',
-        state: form.estado.trim() || 'RJ',
+        city: form.cidade.trim() || EMPRESA.cidadePadrao,
+        state: form.estado.trim() || EMPRESA.ufPadrao,
         zip_code: form.cep,
       };
       // Coordenadas para o mapa: só busca se o endereço mudou ou ainda não tem posição (não desfaz o
@@ -163,8 +164,8 @@ export default function EnderecosAdicionais({ clienteId, enderecos, onAlterado }
           number: form.numero.trim() || null,
           complement: form.complemento.trim() || null,
           district: form.bairro.trim() || null,
-          city: form.cidade.trim() || 'Niterói',
-          state: form.estado.trim() || 'RJ',
+          city: form.cidade.trim() || EMPRESA.cidadePadrao,
+          state: form.estado.trim() || EMPRESA.ufPadrao,
           reference: form.referencia.trim() || null,
         },
         { id: editandoId ?? undefined, principal: form.principal },

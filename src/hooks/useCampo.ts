@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { assinarFila, itensFila } from '../services/filaCampo';
 import { distanciaMetros, enviarPosicao, enviarPresenca, type Posicao } from '../services/campo';
 import { BackgroundGeolocation, ehApp } from '../services/nativo';
+import { EMPRESA } from '../config/instalacao';
 
 /** Itens ainda não enviados da fila do app de campo (atualiza sozinho). */
 export function useFilaCampo() {
@@ -104,7 +105,7 @@ export function useRastreioCampo(ativo: boolean): boolean {
       let cancelado = false;
       BackgroundGeolocation.addWatcher(
         {
-          backgroundTitle: 'BRV Control',
+          backgroundTitle: EMPRESA.sistema,
           backgroundMessage: 'Compartilhando sua posição com o escritório durante o atendimento.',
           requestPermissions: true,
           stale: false,

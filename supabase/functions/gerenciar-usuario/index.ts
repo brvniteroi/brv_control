@@ -6,7 +6,10 @@
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem no ambiente das funções.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const ORIGENS = ['https://control.brvniteroi.com.br', 'http://localhost:5173'];
+// Endereços do site que podem chamar. Outra instalação (docs/instalacao-cliente.md): segredo ORIGENS_PERMITIDAS,
+// separado por vírgula (ex.: "https://app.cliente.com.br,http://localhost:5173"); sem ele, os da BRV.
+const ORIGENS = Deno.env.get('ORIGENS_PERMITIDAS')?.split(',').map((o) => o.trim()).filter(Boolean)
+  ?? ['https://control.brvniteroi.com.br', 'http://localhost:5173'];
 const PAPEIS = ['admin', 'escritorio', 'tecnico', 'oficina'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

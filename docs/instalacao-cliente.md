@@ -5,9 +5,13 @@
   ele será atendido pelo **próprio BRV Control**.
 - **Arquitetura: instalação separada.** Mesmo código e mesmo repositório; o cliente tem **banco Supabase próprio** e **endereço próprio**.
   A BRV não é tocada. Módulos e marca viram **configuração da instalação**. (Multiempresa num banco só fica para quando houver vários clientes.)
-- **Fora do cliente:** Vendas, Financeiro e Placas. **A confirmar:** PMOC, Oficina, Portal do cliente e APK (ver "Perguntas").
+- **O cliente leva só o núcleo + o APK** (resposta de 2026-12-03): clientes, equipamentos, OS, linha do tempo (e calendário), app de campo,
+  mapa, equipe e relatórios. **Fora:** Vendas, Financeiro, Placas, Oficina, PMOC, Portal do cliente, códigos de erro com IA, Estoque,
+  relatório "Garantia BRV" e painel do backup.
+- **Nome do produto: "Split Control"** (id da instalação: `split`).
 - **Ramo do cliente:** ar-condicionado/refrigeração, como a BRV (tipos de serviço, formulários e textos servem quase como estão).
 - **Dados:** o cliente **começa do zero** (sem importação).
+- **Em estudo pelo usuário (custos):** endereço/domínio (pergunta 3) e quem paga o Supabase (pergunta 4).
 
 ## Por que instalação separada (e o que ela custa)
 - Rápido e sem risco para a BRV: o banco da BRV não ganha `empresa_id` nem regras novas de acesso.
@@ -30,6 +34,28 @@
 - Itens só da BRV saem da instalação do cliente: relatório "Garantia BRV", Relatório de vendas/produtos, histórico do SicWeb, painel do backup.
 - Edge Functions: a lista de origens (CORS) passa a vir de segredo, não fixa em `control.brvniteroi.com.br`.
 
+**Estado da fase 1 (2026-12-03): feita.** Builds conferidas: `npm run build` (BRV, sem mudança) e `VITE_INSTALACAO=split` (título, ícone,
+manifesto e marca "Split Control"; typecheck e lint ok).
+- `src/config/instalacoes.ts` (dados puros, também lido pelo `vite.config.ts`): `INSTALACOES.brv` (tudo ligado) e `INSTALACOES.split`
+  (só o núcleo). Id desconhecido em `VITE_INSTALACAO` para o build. **Dados da empresa do cliente ainda em branco** (razão social, CNPJ,
+  e-mail, telefone, endereço, cidade e coordenadas: hoje Niterói provisório).
+- `src/config/instalacao.ts`: `INSTALACAO`, `EMPRESA`, `EH_BRV`, `temModulo()`, `rotaDisponivel()` (prefixos de rota por módulo) e
+  `textoDaInstalacao()` (troca "BRV Control"/"BRV Niterói"/"BRV"/"Niterói" nos textos da ajuda).
+- Obedecem aos módulos: rotas (`SoModulosLigados` em `App.tsx` manda para `/`), menu (`Sidebar.tsx`), Dashboard (PMOC, backup,
+  orçamentos aprovados), cadastro do cliente (abas Vendas/Orçamentos, Portal, itens na oficina), OS (Na oficina), app de campo (botão
+  "Erros", cartão "Levar para a loja", checklist PMOC), `podeVender`, `temAcessoPlacas`, nível financeiro e a ajuda F1 (tópicos de módulo
+  desligado somem; `MODULO_DO_TOPICO` em `topicos.ts` para tópico de módulo fora da seção dele; "Endereço antigo no Field" só na BRV).
+- Marca/local da instalação: login, carregando, menu, cabeçalho e GPS do app de campo, página de avaliação, mensagem de avaliação pelo
+  WhatsApp, formulário impresso, manual `/ajuda`, clima (Linha do Tempo), centro do Mapa, cidade/UF padrão do endereço e ponto de saída da
+  roteirização. Título, ícone e manifesto pelo plugin `marcaDaInstalacao` do `vite.config.ts`.
+- Logotipo provisório em `public/split/logo.svg` (trocar pelo definitivo; para o APK serão precisos PNG 192/512).
+- Edge Functions `gerenciar-usuario`, `roteiro-tempos` e `apoio-tecnico`: segredo opcional `ORIGENS_PERMITIDAS` (vírgula); sem ele, os
+  endereços da BRV (a BRV não precisa republicar nada).
+- **Ficaram com "BRV" só telas de módulos desligados no Split** (placas, oficina, PMOC, vendas, páginas públicas deles, `EMPRESA_BRV`).
+  Se um desses módulos for vendido depois, trocar `EMPRESA_BRV` por `EMPRESA` nele antes.
+- Textos de tópicos do núcleo da ajuda ainda citam de passagem coisas de módulos (ex.: o tópico "Relatórios" lista "Garantia BRV"):
+  revisar na fase 5.
+
 ### 2. Banco do cliente
 - Projeto Supabase novo, numa organização própria do cliente (**plano Pro recomendado, ~US$ 25/mês**: backup diário e sem pausa; entra no preço).
 - Aplicar as migrations em ordem e **revisar as que gravam dados da BRV** (formulários do Field, cargos, tipos de serviço, textos de orçamento,
@@ -45,8 +71,9 @@
 - GitHub Actions: o deploy compila uma vez por instalação, cada uma com os seus secrets (`VITE_INSTALACAO`, URL/chave do Supabase, FTP).
 - Chaves de mapa: Google Maps (referenciador do domínio do cliente) e OpenRouteService.
 
-### 4. App Android (só se entrar)
-- App próprio: nome, ícone, `appId` e projeto Firebase do cliente; workflow do APK por instalação.
+### 4. App Android (entra: decisão de 2026-12-03)
+- App próprio "Split Control": nome, ícone (PNG), `appId` próprio (ex.: `br.com.splitcontrol.app`), `server.url` no endereço do cliente,
+  projeto Firebase próprio (push) e chave de assinatura própria (guardar cópia como a da BRV); workflow do APK por instalação.
 
 ### 5. Implantação e operação
 - Cadastro inicial (tipos de serviço, funcionários, logins), treinamento, ajuda F1 sem BRV.
@@ -54,11 +81,9 @@
 - Contrato, LGPD (a BRV vira operadora dos dados do cliente), suporte e cobrança.
 
 ## Perguntas em aberto
-1. **Módulos:** na resposta de 2026-12-03 ficou "não entrará mais nada além do que falei". Entendi que o cliente leva **tudo, menos Vendas,
-   Financeiro e Placas** (então PMOC, Oficina e Portal entram). Ou leva só o núcleo (clientes, equipamentos, OS, linha do tempo, calendário,
-   app de campo pelo navegador, mapa, equipe, relatórios, avaliações)? E o **APK**?
-2. **Nome e marca:** o sistema aparece para o cliente como "BRV Control", com a marca dele, ou com um nome de produto?
-3. **Endereço:** domínio do cliente ou um subdomínio nosso?
-4. **Supabase:** quem paga o projeto do cliente (recomendado: Pro na organização dele, ou na nossa e repassado no preço)?
+1. ~~Módulos~~ **Respondido em 2026-12-03:** só o núcleo + APK.
+2. ~~Nome e marca~~ **Respondido em 2026-12-03:** "Split Control". Falta o logotipo definitivo e os dados da empresa do cliente.
+3. **Endereço:** domínio do cliente ou um subdomínio nosso? (usuário estudando custos)
+4. **Supabase:** quem paga o projeto do cliente (recomendado: Pro na organização dele, ou na nossa e repassado no preço)? (usuário estudando custos)
 5. **Tamanho:** quantos técnicos e usuários de escritório? (Preço, limites e se o APK compensa.)
 6. **Preço e contrato:** referência do Field Control: R$ 5.850/ano (~R$ 487/mês) para um FSM completo.

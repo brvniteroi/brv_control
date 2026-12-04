@@ -12,7 +12,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64';
 
-const ORIGENS = ['https://control.brvniteroi.com.br', 'http://localhost:5173'];
+// Endereços do site que podem chamar. Outra instalação: segredo ORIGENS_PERMITIDAS (separado por vírgula); sem ele, os da BRV.
+const ORIGENS = Deno.env.get('ORIGENS_PERMITIDAS')?.split(',').map((o) => o.trim()).filter(Boolean)
+  ?? ['https://control.brvniteroi.com.br', 'http://localhost:5173'];
 const LIMITE_POR_HORA = 40; // admin e escritório
 const LIMITE_CAMPO_POR_HORA = 6; // técnico de campo e oficina (só consulta de código de erro)
 const PAPEIS_ESCRITORIO = ['admin', 'escritorio'];

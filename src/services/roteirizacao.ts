@@ -7,6 +7,7 @@ import { geocodificar } from './googleMaps';
 import type { AtividadeLinha } from '../hooks/useLinhaDoTempo';
 import type { PeriodoBloqueio, TecnicoLinha } from './linhaDoTempo';
 import { dataLocal, isoDoDia, minutosDoDia } from '../utils/linhaDoTempo';
+import { EMPRESA, INSTALACAO } from '../config/instalacao';
 import {
   arredondarAcima,
   minutosEstimados,
@@ -25,14 +26,8 @@ import {
 export const ROTEIRIZACAO_DISPONIVEL = true;
 
 /** Endereço da loja: ponto de saída padrão de quem não tem outro cadastrado. */
-const LOJA = {
-  street: 'Estrada Francisco da Cruz Nunes',
-  number: '10112',
-  city: 'Niterói',
-  state: 'RJ',
-  zip_code: '24340-000',
-};
-const CHAVE_LOJA = 'brv:roteiro:loja:v1';
+const LOJA = EMPRESA.enderecoBase;
+const CHAVE_LOJA = `brv:roteiro:loja:${INSTALACAO.id}:v1`;
 
 export const JORNADA_PADRAO = { inicio: '08:00', fim: '18:00' };
 

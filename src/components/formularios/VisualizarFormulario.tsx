@@ -13,6 +13,7 @@ import {
 import { buscarAnexosPorIds } from '../../services/formularios';
 import type { FormularioRespondido } from '../../types/formularios';
 import type { Attachment } from '../../types/fsm';
+import { EH_BRV, EMPRESA } from '../../config/instalacao';
 import { formatarData, formatarDataHora } from '../../utils/ordens';
 import { perguntasVisiveis, respostaVazia } from '../../utils/formularios';
 
@@ -169,7 +170,7 @@ export default function VisualizarFormulario({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="font-mono text-xs uppercase tracking-wider text-blue-600 font-bold print:text-slate-800">
-                  BRV Climatização e Serviços
+                  {EH_BRV ? 'BRV Climatização e Serviços' : EMPRESA.nomeCurto}
                 </span>
                 <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 print:text-2xl">
                   {formulario.template_name}
@@ -321,7 +322,7 @@ export default function VisualizarFormulario({
 
           {/* Rodapé do Documento Impresso */}
           <div className="mt-10 hidden border-t border-slate-300 pt-3 text-center text-[10px] text-slate-500 print:block">
-            Documento emitido eletronicamente pelo sistema BRV Control em {dataEmissao}.
+            Documento emitido eletronicamente pelo sistema {EMPRESA.sistema} em {dataEmissao}.
           </div>
         </div>
       </div>

@@ -24,6 +24,7 @@ import type { CustomerAddress, CustomerContact, PersonType } from '../../types/f
 import EnderecosAdicionais from './EnderecosAdicionais';
 import EnderecosOriginaisField from './EnderecosOriginaisField';
 import AcessoPortal from './AcessoPortal';
+import { EMPRESA, temModulo } from '../../config/instalacao';
 import AtendimentosCliente from './AtendimentosCliente';
 import VendasCliente from './VendasCliente';
 import OrcamentosSicweb from './OrcamentosSicweb';
@@ -77,7 +78,7 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
       : [
           ABAS[0],
           ABAS[1],
-          ...(profile?.role === 'admin' ? [ABA_VENDAS] : []),
+          ...(profile?.role === 'admin' && temModulo('vendas') ? [ABA_VENDAS] : []),
           ...(veOrcamentos ? [ABA_ORCAMENTOS] : []),
           ABAS[2],
         ];
@@ -107,8 +108,8 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
   const [numero, setNumero] = useState('');
   const [complemento, setComplemento] = useState('');
   const [bairro, setBairro] = useState('');
-  const [cidade, setCidade] = useState('Niterói');
-  const [estado, setEstado] = useState('RJ');
+  const [cidade, setCidade] = useState(EMPRESA.cidadePadrao);
+  const [estado, setEstado] = useState(EMPRESA.ufPadrao);
   const [referencia, setReferencia] = useState('');
   // Demais endereços de atendimento do cliente (o principal é o formulário acima)
   const [enderecosExtras, setEnderecosExtras] = useState<CustomerAddress[]>([]);
@@ -128,8 +129,8 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
     setNumero(endereco.number || '');
     setComplemento(endereco.complement || '');
     setBairro(endereco.district || '');
-    setCidade(endereco.city || 'Niterói');
-    setEstado(endereco.state || 'RJ');
+    setCidade(endereco.city || EMPRESA.cidadePadrao);
+    setEstado(endereco.state || EMPRESA.ufPadrao);
     setReferencia(endereco.reference || '');
   };
 
@@ -239,8 +240,8 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
         if (!dados.erro) {
           setRua(dados.logradouro || '');
           setBairro(dados.bairro || '');
-          setCidade(dados.localidade || 'Niterói');
-          setEstado(dados.uf || 'RJ');
+          setCidade(dados.localidade || EMPRESA.cidadePadrao);
+          setEstado(dados.uf || EMPRESA.ufPadrao);
         }
       } catch (e) {
         console.error('Falha ao consultar CEP', e);
@@ -310,8 +311,8 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
               number: numero.trim() || null,
               complement: complemento.trim() || null,
               district: bairro.trim() || null,
-              city: cidade.trim() || 'Niterói',
-              state: estado.trim() || 'RJ',
+              city: cidade.trim() || EMPRESA.cidadePadrao,
+              state: estado.trim() || EMPRESA.ufPadrao,
               reference: referencia.trim() || null,
               ...coordenadas,
             }
@@ -800,7 +801,7 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
                         type="text"
                         value={cidade}
                         onChange={(e) => setCidade(e.target.value)}
-                        placeholder="Niterói"
+                        placeholder={EMPRESA.cidadePadrao}
                         className="block w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                       />
                       <input
@@ -945,7 +946,7 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
                 </div>
               )}
 
-              {clienteId !== 'novo' && (
+              {clienteId !== 'novo' && temModulo('portal') && (
                 <AcessoPortal
                   clienteId={clienteId}
                   clienteNome={nome}
@@ -962,7 +963,7 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
         <>
           {/* key: OS aberta daqui e salva/fechada -> recarrega as listas */}
           <AtendimentosCliente key={`os-${versaoAtendimentos}`} clienteId={clienteId} onAbrirOrdem={setOrdemAberta} />
-          <ItensOficinaCliente key={`of-${versaoAtendimentos}`} clienteId={clienteId} />
+          {temModulo('oficina') && <ItensOficinaCliente key={`of-${versaoAtendimentos}`} clienteId={clienteId} />}
           {clienteId !== 'novo' && (
             <AvaliacoesCliente key={`av-${versaoAtendimentos}`} clienteId={clienteId} onAbrirOrdem={setOrdemAberta} />
           )}

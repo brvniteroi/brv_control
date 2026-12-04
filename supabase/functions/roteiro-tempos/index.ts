@@ -10,7 +10,10 @@
 // Para remover a roteirização: apagar esta função e o segredo ORS_KEY (ver supabase/reverter/remover_roteirizacao.sql).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const ORIGENS = ['https://control.brvniteroi.com.br', 'https://www.control.brvniteroi.com.br', 'http://localhost:5173'];
+// Endereços do site que podem chamar. Outra instalação (docs/instalacao-cliente.md): segredo ORIGENS_PERMITIDAS,
+// separado por vírgula; sem ele, os da BRV.
+const ORIGENS = Deno.env.get('ORIGENS_PERMITIDAS')?.split(',').map((o) => o.trim()).filter(Boolean)
+  ?? ['https://control.brvniteroi.com.br', 'https://www.control.brvniteroi.com.br', 'http://localhost:5173'];
 const PAPEIS = ['admin', 'escritorio'];
 // Plano gratuito do ORS: até 3.500 combinações por pedido (59 x 59)
 const MAX_PONTOS = 59;

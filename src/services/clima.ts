@@ -1,9 +1,11 @@
 // Previsão do tempo hora a hora para a linha do tempo do escritório (pedido do Braulio, 2026-11-30).
 // Fonte: Open-Meteo (https://open-meteo.com), gratuita e sem chave; dados sob licença CC BY 4.0 (citar "Open-Meteo" na tela).
-// Ponto fixo em Niterói (decisão do usuário: o tempo varia pouco entre Niterói e São Gonçalo). Nada do cliente sai daqui.
+// Ponto fixo da instalação (na BRV, Niterói: o tempo varia pouco entre Niterói e São Gonçalo). Nada do cliente sai daqui.
 // Alcance da API: previsão até 16 dias à frente; fora disso a função devolve null e a faixa não aparece.
 
-export const LOCAL_CLIMA = { nome: 'Niterói', latitude: -22.8833, longitude: -43.1036 };
+import { EMPRESA } from '../config/instalacao';
+
+export const LOCAL_CLIMA = EMPRESA.local;
 
 export interface HoraClima {
   /** Hora do dia, 0 a 23 (horário de Brasília). */

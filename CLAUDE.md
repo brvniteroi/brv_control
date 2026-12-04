@@ -153,7 +153,11 @@ Feito:
   **VENDA DO FSM A UM CLIENTE (decisão do usuário, 2026-12-03; substitui o "BRV Control só para a BRV" de 2026-11-17):** um cliente de ar-condicionado
   quer o sistema **sem Vendas, Financeiro e Placas**, começando do zero. Será uma **instalação separada** do próprio BRV Control (mesmo código, banco
   Supabase e endereço próprios; módulos e marca por configuração `VITE_INSTALACAO`; o banco do cliente recebe todas as migrations para o schema ser o
-  mesmo). Plano e perguntas em aberto em `docs/instalacao-cliente.md` (ler antes de continuar). Nada construído ainda.
+  mesmo). Plano e perguntas em aberto em `docs/instalacao-cliente.md` (ler antes de continuar). **Decidido em 2026-12-03:** o cliente leva **só o núcleo
+  + APK** e o produto se chama **"Split Control"** (instalação `split`); domínio e quem paga o Supabase o usuário ainda está estudando. **Fase 1 feita em
+  2026-12-03** (instalação configurável: `src/config/instalacoes.ts` + `instalacao.ts`, `temModulo()`, `EMPRESA`, plugin no `vite.config.ts`).
+  **REGRA a partir de agora:** nada da BRV fixo no núcleo (usar `EMPRESA`/`temModulo()`); tela nova de módulo = prefixo em `ROTAS_DO_MODULO`;
+  tópico F1 de módulo fora da seção dele = `MODULO_DO_TOPICO` em `topicos.ts`. Build do Split: `VITE_INSTALACAO=split npm run build`.
   **Comercialização (pedido do usuário, 2026-11-08)**: o usuário quer vender o sistema; multiempresa (cada empresa só vê os próprios dados,
   `empresa_id` em todas as tabelas) tem rascunho de plano em `docs/multiempresa.md` (2026-11-17). **Decisão do usuário:** o BRV Control fica só para a BRV (Oficina e Placas não viram módulos dele); vende-se um **produto novo "Bancada Pro" (nome decidido em 2026-11-17), só de Placas, para oficinas de reparo de placa como a BRV**, multiempresa desde a primeira tabela (repositório novo, portando o que já funciona). FSM e PMOC como produto vendável ficam para depois. 7 perguntas em aberto no plano. Nada construído.
 - Qualquer usuário troca a própria senha pelo botão "Senha" do cabeçalho (`AlterarSenhaModal.tsx`, confere a senha atual).

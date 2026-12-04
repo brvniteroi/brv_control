@@ -61,7 +61,7 @@ telefone, WhatsApp, e-mail, site, endereço (CEP preenche o resto; o endereço �
 reduzida a 512 px mantendo a transparência) e **chave PIX** (tipo, chave conferida e titular). Só admin; módulo `dadosEmpresa` (ligado no Split,
 **desligado na BRV**, cujos documentos de PMOC/placas/orçamentos ainda usam `EMPRESA_BRV` fixo).
 - Banco: migration `20261203120000_dados_empresa.sql` (tabela `empresa_dados` de uma linha; `empresa_publica()` para anon, sem PIX) + verificação
-  `supabase/verificacao/dados_empresa.sql`. **A aplicar no banco da BRV** (o schema é o mesmo nos dois; a tabela fica vazia lá) e depois no do cliente.
+  `supabase/verificacao/dados_empresa.sql`. **Aplicada e verificada no banco da BRV em 2026-12-03** (o schema é o mesmo nos dois); falta no do cliente.
 - App: `services/empresa.ts` guarda os dados no aparelho e os aplica em `EMPRESA` antes da primeira tela (`config/empresaInicial.ts`, primeiro
   import do `main.tsx`); campo vazio = dado fixo da instalação; `useVersaoEmpresa()` redesenha login, menu, app de campo e avaliação quando chegam do banco.
 - Tela `pages/Configuracoes.tsx` (`/configuracoes`, menu "Configurações"); ajuda F1 `dados-empresa` (seção "Configurações").

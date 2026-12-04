@@ -159,7 +159,8 @@ Feito:
   **REGRA a partir de agora:** nada da BRV fixo no núcleo (usar `EMPRESA`/`temModulo()`); tela nova de módulo = prefixo em `ROTAS_DO_MODULO`;
   tópico F1 de módulo fora da seção dele = `MODULO_DO_TOPICO` em `topicos.ts`. Build do Split: `VITE_INSTALACAO=split npm run build`.
   **Configurações > Dados da empresa** (2026-12-03, módulo `dadosEmpresa`, só no Split): o cliente preenche nome, logo, CNPJ, contatos, endereço e PIX;
-  migration `20261203120000_dados_empresa.sql` + verificação `supabase/verificacao/dados_empresa.sql` (**ainda não aplicada**; ir para os dois bancos).
+  migration `20261203120000_dados_empresa.sql` + verificação `supabase/verificacao/dados_empresa.sql` (**aplicada e verificada no banco da BRV em 2026-12-03**: TUDO CERTO; a linha de teste
+  "GSV" ali é do Split visto em `localhost:5174` e a BRV a ignora; no banco do cliente, aplicar de novo).
   **Comercialização (pedido do usuário, 2026-11-08)**: o usuário quer vender o sistema; multiempresa (cada empresa só vê os próprios dados,
   `empresa_id` em todas as tabelas) tem rascunho de plano em `docs/multiempresa.md` (2026-11-17). **Decisão do usuário:** o BRV Control fica só para a BRV (Oficina e Placas não viram módulos dele); vende-se um **produto novo "Bancada Pro" (nome decidido em 2026-11-17), só de Placas, para oficinas de reparo de placa como a BRV**, multiempresa desde a primeira tabela (repositório novo, portando o que já funciona). FSM e PMOC como produto vendável ficam para depois. 7 perguntas em aberto no plano. Nada construído.
 - Qualquer usuário troca a própria senha pelo botão "Senha" do cabeçalho (`AlterarSenhaModal.tsx`, confere a senha atual).

@@ -169,6 +169,21 @@ export async function fotosDaAtividade(taskId: string): Promise<Attachment[]> {
   return data as Attachment[];
 }
 
+/** Fotos anexadas pelo escritório na OS (sem atividade; só imagens). */
+export async function fotosDoEscritorio(serviceOrderId: string): Promise<Attachment[]> {
+  const { data, error } = await supabase
+    .from('attachments')
+    .select('*')
+    .eq('service_order_id', serviceOrderId)
+    .is('task_id', null)
+    .is('workshop_order_id', null)
+    .like('mime_type', 'image/%')
+    .neq('category', 'assinatura')
+    .order('created_at');
+  if (error) throw new Error(error.message);
+  return data as Attachment[];
+}
+
 // ---------- Cache local (abrir a agenda sem sinal mostra a última carregada) ----------
 
 const CHAVE_CACHE = 'brv:campo:agenda';

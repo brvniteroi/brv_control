@@ -31,6 +31,7 @@ import { comPendentes, enfileirarAtividade } from '../../services/filaCampo';
 import { useContextoCampo } from '../../components/campo/contextoCampo';
 import { useFilaCampo, useOnline } from '../../hooks/useCampo';
 import FotosAtividade from '../../components/campo/FotosAtividade';
+import FotosDoEscritorio from '../../components/campo/FotosDoEscritorio';
 import ConcluirAtividadeModal, { type DadosConclusao } from '../../components/campo/ConcluirAtividadeModal';
 import ImpedirAtividadeModal from '../../components/campo/ImpedirAtividadeModal';
 import ChecklistPmocAtividade from '../../components/campo/pmoc/ChecklistPmocAtividade';
@@ -368,6 +369,8 @@ export default function CampoAtividade() {
           />
         </Cartao>
       )}
+
+      {ordem && <FotosDoEscritorio serviceOrderId={ordem.id} />}
 
       {ordem && (
         <Cartao titulo="Fotos">

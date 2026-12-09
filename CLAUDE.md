@@ -413,6 +413,7 @@ evento `push` no `public/sw.js`). Chaves VAPID geradas por `scripts/configurar-p
 `20261103110000_notificacoes_push.sql`. Mudança feita pelo próprio técnico ou sem login (scripts) não avisa. Xiaomi: liberar
 o Chrome em bateria "Sem restrições" e "Início automático". No APK o envio é pelo Firebase (ver "APK do app de campo"); técnico com token do APK
 não recebe mais pelo Web Push do Chrome (a inscrição antiga do navegador ficava duplicando).
+Fotos que o escritório anexou na OS (sem atividade) aparecem para o técnico no cartão "Fotos do escritório" da atividade (`FotosDoEscritorio.tsx`, só leitura e só online; a RLS "Técnico lê anexos das próprias OS" já permitia; 2026-12-09). Sem migration, sem APK novo.
 Sem sinal: ações e fotos vão para a fila no IndexedDB (`services/filaCampo.ts`) e sobem quando a rede volta; a agenda usa cache
 local. Formulários só online. Instalável (`public/manifest.webmanifest`, `public/sw.js`, registrado só no build).
 

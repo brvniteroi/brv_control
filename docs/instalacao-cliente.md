@@ -80,6 +80,55 @@ reduzida a 512 px mantendo a transparência) e **chave PIX** (tipo, chave confer
 - Avaliação por e-mail: remetente do cliente (domínio dele, SPF/DKIM) ou desligada no início.
 - Verificação SQL de ponta a ponta no banco novo.
 
+**Revisão das migrations (2026-12-10): feita, e o banco do cliente já tem montador e ensaio.**
+- As 80 migrations rodam **sem mudança nenhuma** (schema igual ao da BRV). Os dados da BRV que elas gravam são desfeitos depois, por
+  `scripts/instalacao/pos-instalacao.sql`. Tudo vai num arquivo só, numa transação: se algo falhar, nada fica gravado.
+- O que as migrations gravam e o que acontece no cliente:
+
+  | Migration | Grava | No cliente |
+  |---|---|---|
+  | `formularios` | 3 formulários do Field (Orçamento de instalação, Carga de gás, Instalação de split) | **ficam** (ramo igual; editáveis) |
+  | `funcionarios_cargos` | Mecânico de Refrigeração, Auxiliar, Supervisor, Administrativo | **ficam** |
+  | `oficina_base` | cargos Ajudante/Mecânico de Oficina e o tipo "Oficina (balcão)" | saem |
+  | `pmoc_execucao_qr` | tipo de serviço "PMOC" | sai |
+  | `pmoc_base` | 4 modelos de tarefas do PMOC | ficam, sem "BRV Niterói" na descrição |
+  | `catalogo_orcamentos` | 4 observações de orçamento da BRV | saem |
+  | `vendas_financeiro_base` | contas Caixa BRV/Itaú/Caixa/Nubank, maquininhas Rede/InfinitePay, 7 categorias | contas e maquininhas saem; categorias ficam (genéricas) |
+  | `vendedores_modelos` | modelo "Instalação split 9.000" (vazio no cliente) e vendedores pelo nome (nenhum no cliente) | modelo sai |
+  | `notificacoes_push` | `push_config` com o endereço do projeto da BRV | trocado pelo do projeto do cliente |
+  | `avaliacao_por_email` | `avaliacao_config` com o endereço da BRV | trocado pelo do cliente, **desligada** |
+  | `acesso_financeiro_placas` | marca o login do Braulio | não acha ninguém (nada a fazer) |
+  | demais `UPDATE`/`DELETE` (status, OS 17565, horários) | acertos de dados antigos | tabelas vazias: não fazem nada |
+- Tipos de serviço: na BRV vieram do Field, não de migration. O cliente ganha 7 iniciais (Instalação de Split, Manutenção Preventiva,
+  Manutenção Corretiva, Higienização, Visita Técnica, Carga de Gás, Desinstalação): **conferir a lista com o cliente** antes de rodar.
+- A numeração das OS começa em **1** (se o cliente quiser outro número inicial, ajustar a sequência depois).
+- Ficam com "Niterói" só valores de reserva: a cidade padrão do endereço no banco (`customer_addresses.city` e `salvar_cliente`, usada
+  só se a tela mandar a cidade em branco, e a tela já preenche com a da instalação), `pmoc_plans.elaborated_by` e mensagens de módulos
+  desligados. Não atrapalham; se um dia incomodar, nova migration lendo `empresa_dados` (vale para os dois bancos).
+- A pós-instalação confere no fim: nenhum dado com BRV/Niterói, `push_config` com o projeto certo, avaliação desligada, banco vazio,
+  gatilho de login novo, Realtime das telas do núcleo, **nenhuma permissão para anon** e RLS em todas as tabelas.
+
+**Ensaio local (sem internet nem psql, serve no PC de casa):** `scripts/instalacao/ensaiar-local.mjs` roda o arquivo montado num Postgres
+em memória (PGlite, dependência de desenvolvimento) imitando o que o Supabase traz pronto. **Ensaiado em 2026-12-10: passou** (85 tabelas,
+205 funções, todas as conferências e o primeiro administrador).
+
+**Roteiro do banco do cliente (quando o projeto Pro existir):**
+1. Projeto novo no Supabase, região São Paulo. Anotar o *Reference ID*, a senha do banco e a URL do *Session pooler*.
+2. Montar o ensaio: `node scripts/instalacao/montar-banco-cliente.mjs --ref <ref> --url https://<endereço do app> --ensaio`
+   e ensaiar local: `node scripts/instalacao/ensaiar-local.mjs scripts/instalacao/saida/banco-<ref>-ensaio.sql scripts/instalacao/primeiro-admin.sql`.
+3. No PC da empresa (tem psql): rodar o arquivo de ensaio **no projeto do cliente**
+   (`/c/PostgreSQL17/bin/psql "<url do cliente>" -v ON_ERROR_STOP=1 -f <arquivo>`); deve terminar com "TUDO CERTO" e nada gravado.
+   O arquivo recusa rodar num banco que já tem as tabelas (o da BRV).
+4. Montar sem `--ensaio` e rodar de verdade. (Pelo SQL Editor também dá, mas o arquivo tem ~700 KB: o psql é mais seguro.)
+5. Conferir que o schema ficou igual ao da BRV: `pg_dump --schema-only --no-owner -n public` dos dois e comparar
+   (`git diff --no-index brv.sql cliente.sql`); só podem aparecer diferenças de dados, nunca de tabela, função, política ou permissão.
+6. Authentication > Users > Add user do administrador do cliente e colar `scripts/instalacao/primeiro-admin.sql` (trocando e-mail e nome).
+   Desligar o cadastro aberto (Authentication > Sign In / Providers > "Allow new users to sign up").
+7. Chaves VAPID: `node --env-file=.env.split scripts/configurar-push.mjs` (o `.env.split` tem a URL e a service_role do projeto do cliente; fica fora do git).
+8. Edge Functions no projeto do cliente: `gerenciar-usuario` (Verify JWT ligado), `notificar-tecnico` (Verify JWT desligado) e `roteiro-tempos` (Verify JWT ligado).
+   Segredos: `ORIGENS_PERMITIDAS` (endereço do app do cliente), `FIREBASE_SERVICE_ACCOUNT` (Firebase do Split, fase 4) e `ORS_KEY`
+   (chave própria do OpenRouteService, opcional).
+
 ### 3. Hospedagem e deploy
 - Endereço do cliente (domínio ou subdomínio dele, ou um subdomínio do produto).
 - Fotos: `upload.php` numa hospedagem com pasta própria do cliente (nunca a pasta da BRV).

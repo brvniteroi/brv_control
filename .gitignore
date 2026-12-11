@@ -28,3 +28,6 @@ android/app/google-services.json
 
 # Backups (bancos e fotos)
 backups-brv/
+
+# SQL montado para o banco de uma instalação nova (gerado, sem segredo, mas não é fonte)
+scripts/instalacao/saida/

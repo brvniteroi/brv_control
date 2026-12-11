@@ -155,7 +155,9 @@ Feito:
   Supabase e endereço próprios; módulos e marca por configuração `VITE_INSTALACAO`; o banco do cliente recebe todas as migrations para o schema ser o
   mesmo). Plano e perguntas em aberto em `docs/instalacao-cliente.md` (ler antes de continuar). **Decidido em 2026-12-03:** o cliente leva **só o núcleo
   + APK** e o produto se chama **"Split Control"** (instalação `split`). **Decidido em 2026-12-10:** domínio `control.emp.br`, hospedagem na
-  **Hostinger** (não na HostGator da BRV) e Supabase **Pro** (organização ainda em aberto). **Fase 1 feita em
+  **Hostinger** (não na HostGator da BRV) e Supabase **Pro** (organização ainda em aberto). **Banco do cliente pronto para montar (2026-12-10):**
+  `scripts/instalacao/` (montador numa transação só + pós-instalação que tira os dados da BRV + ensaio local em PGlite, que passou); roteiro em
+  "Revisão das migrations" do `docs/instalacao-cliente.md`. **Fase 1 feita em
   2026-12-03** (instalação configurável: `src/config/instalacoes.ts` + `instalacao.ts`, `temModulo()`, `EMPRESA`, plugin no `vite.config.ts`).
   **REGRA a partir de agora:** nada da BRV fixo no núcleo (usar `EMPRESA`/`temModulo()`); tela nova de módulo = prefixo em `ROTAS_DO_MODULO`;
   tópico F1 de módulo fora da seção dele = `MODULO_DO_TOPICO` em `topicos.ts`. Build do Split: `VITE_INSTALACAO=split npm run build`.
@@ -242,7 +244,9 @@ não foi importado); estornar só o pagamento de uma venda (hoje cancela a venda
 **Como foi feito (seguir igual):** escrever a migration + `supabase/verificacao/<nome>.sql` (bloco que termina em erro "TUDO CERTO") e **ensaiar no banco real com
 desfazimento** antes de pedir para o usuário colar:
 `set -a && . ./.env && set +a && export PGCLIENTENCODING=UTF8 && { sed 's/^COMMIT;\s*$//' <migration>; cat <verificacao>; echo 'ROLLBACK;'; } | <psql> "$BACKUP_DB_URL_CONTROL" -q -v ON_ERROR_STOP=1`
-(psql do PC da empresa: `/c/PostgreSQL17/bin/psql`; sem psql no PC de casa, não há ensaio: avisar o usuário). **Não publicar tela que depende de SQL ainda não
+(psql do PC da empresa: `/c/PostgreSQL17/bin/psql`; sem psql no PC de casa, não há ensaio no banco real: avisar o usuário. Desde 2026-12-10 dá ao
+menos para conferir, no PC de casa, que todas as migrations (inclusive a nova) rodam num banco vazio: `scripts/instalacao/montar-banco-cliente.mjs`
+com `--ensaio` e `scripts/instalacao/ensaiar-local.mjs`, Postgres em memória). **Não publicar tela que depende de SQL ainda não
 aplicado**; depois que ele confirmar, conferir no banco, commit, push e checar o deploy. Funções `orcamento_*`/`venda_*` refeitas usam `pode_vender()`.
 Contrato das telas: `types/vendas.ts`, `types/financeiro.ts` e os `fonteDeDados.ts`; mapa SICNET -> Control em `docs/financeiro.md`. Ao concluir, apagar este lembrete.
 

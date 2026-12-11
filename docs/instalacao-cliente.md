@@ -11,7 +11,11 @@
 - **Nome do produto: "Split Control"** (id da instalação: `split`).
 - **Ramo do cliente:** ar-condicionado/refrigeração, como a BRV (tipos de serviço, formulários e textos servem quase como estão).
 - **Dados:** o cliente **começa do zero** (sem importação).
-- **Em estudo pelo usuário (custos):** endereço/domínio (pergunta 3) e quem paga o Supabase (pergunta 4).
+- ~~Em estudo pelo usuário (custos): endereço/domínio (pergunta 3) e quem paga o Supabase (pergunta 4).~~ **Decidido em 2026-12-10:**
+  - **Domínio `control.emp.br`** (o usuário vai registrar; `.emp.br` no registro.br exige CNPJ). Proposta do Claude: o sistema do cliente num
+    subdomínio (`<cliente>.control.emp.br`) e o `www` para o site do produto, para os próximos clientes caberem no mesmo domínio.
+  - **Hospedagem na Hostinger** (não na HostGator da BRV): app, `upload.php` e fotos do cliente ficam lá.
+  - **Supabase pago (Pro)**. A organização (nova, só do Split, ou a da BRV) está em aberto.
 
 ## Por que instalação separada (e o que ela custa)
 - Rápido e sem risco para a BRV: o banco da BRV não ganha `empresa_id` nem regras novas de acesso.
@@ -94,7 +98,11 @@ reduzida a 512 px mantendo a transparência) e **chave PIX** (tipo, chave confer
 ## Perguntas em aberto
 1. ~~Módulos~~ **Respondido em 2026-12-03:** só o núcleo + APK.
 2. ~~Nome e marca~~ **Respondido em 2026-12-03:** "Split Control". Falta o logotipo definitivo e os dados da empresa do cliente.
-3. **Endereço:** domínio do cliente ou um subdomínio nosso? (usuário estudando custos)
-4. **Supabase:** quem paga o projeto do cliente (recomendado: Pro na organização dele, ou na nossa e repassado no preço)? (usuário estudando custos)
+3. ~~Endereço~~ **Respondido em 2026-12-10:** domínio `control.emp.br`, hospedado na Hostinger. Falta: subdomínio do cliente ou o `www`.
+4. ~~Supabase~~ **Respondido em 2026-12-10:** plano pago (Pro). Falta: organização nova só do Split (~US$ 25/mês) ou a da BRV passar a Pro
+   (~US$ 25 + ~US$ 10 por projeto a mais, e a BRV ganha backup diário; o Equipamentos teria de ser apagado antes, senão também é cobrado).
+   Região: São Paulo (`sa-east-1`).
+7. **Hostinger:** conferir no plano contratado PHP, `.htaccess`, FTP (de preferência FTPS, como no deploy da BRV) e conta de e-mail
+   (remetente da avaliação por e-mail, se for ligada).
 5. **Tamanho:** quantos técnicos e usuários de escritório? (Preço, limites e se o APK compensa.)
 6. **Preço e contrato:** referência do Field Control: R$ 5.850/ano (~R$ 487/mês) para um FSM completo.

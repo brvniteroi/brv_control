@@ -154,7 +154,8 @@ Feito:
   quer o sistema **sem Vendas, Financeiro e Placas**, começando do zero. Será uma **instalação separada** do próprio BRV Control (mesmo código, banco
   Supabase e endereço próprios; módulos e marca por configuração `VITE_INSTALACAO`; o banco do cliente recebe todas as migrations para o schema ser o
   mesmo). Plano e perguntas em aberto em `docs/instalacao-cliente.md` (ler antes de continuar). **Decidido em 2026-12-03:** o cliente leva **só o núcleo
-  + APK** e o produto se chama **"Split Control"** (instalação `split`); domínio e quem paga o Supabase o usuário ainda está estudando. **Fase 1 feita em
+  + APK** e o produto se chama **"Split Control"** (instalação `split`). **Decidido em 2026-12-10:** domínio `control.emp.br`, hospedagem na
+  **Hostinger** (não na HostGator da BRV) e Supabase **Pro** (organização ainda em aberto). **Fase 1 feita em
   2026-12-03** (instalação configurável: `src/config/instalacoes.ts` + `instalacao.ts`, `temModulo()`, `EMPRESA`, plugin no `vite.config.ts`).
   **REGRA a partir de agora:** nada da BRV fixo no núcleo (usar `EMPRESA`/`temModulo()`); tela nova de módulo = prefixo em `ROTAS_DO_MODULO`;
   tópico F1 de módulo fora da seção dele = `MODULO_DO_TOPICO` em `topicos.ts`. Build do Split: `VITE_INSTALACAO=split npm run build`.

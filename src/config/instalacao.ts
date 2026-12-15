@@ -54,7 +54,8 @@ export function rotaDisponivel(pathname: string): boolean {
  * Ordem: nomes compostos antes do "BRV" solto.
  */
 export function textoDaInstalacao(texto: string): string {
-  if (EH_BRV) return texto;
+  // Na BRV só o nome do produto muda (a empresa continua BRV Niterói).
+  if (EH_BRV) return texto.replaceAll('BRV Control', EMPRESA.sistema);
   return texto
     .replaceAll('BRV Control', EMPRESA.sistema)
     .replaceAll('BRV Niterói', EMPRESA.nomeCurto)

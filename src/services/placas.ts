@@ -436,14 +436,14 @@ export async function criarPlaca(dados: CreateBoardInput): Promise<BoardOrder> {
     linha.customer_person_type = cli.person_type;
     linha.customer_address = cli.address;
   } else {
-    if (!dados.service_order_id) throw new Error('Informe a OS do BRV Control.');
+    if (!dados.service_order_id) throw new Error('Informe a OS do Split Control.');
     const { data: os, error } = await supabase
       .from('service_orders')
       .select('id, number, customer:customers(id, document, person_type)')
       .eq('id', dados.service_order_id)
       .single();
     falhar(error);
-    if (!os) throw new Error('OS do BRV Control não encontrada.');
+    if (!os) throw new Error('OS do Split Control não encontrada.');
     const cliente = os.customer as unknown as { id: string; document: string | null; person_type: PersonType };
     linha.service_order_id = os.id;
     linha.customer_id = cliente.id;

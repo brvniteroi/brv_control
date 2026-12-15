@@ -72,7 +72,7 @@ export default function RelatorioVendas() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Relatório de vendas</h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Vendas registradas até {diaBr(dados.ultimo_dia)}: SicWeb antes de {diaBr(dados.virada)} e BRV Control a partir dessa data. Sem as canceladas.
+            Vendas registradas até {diaBr(dados.ultimo_dia)}: SicWeb antes de {diaBr(dados.virada)} e Split Control a partir dessa data. Sem as canceladas.
           </p>
         </div>
         <button type="button" onClick={baixarCsv} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50">

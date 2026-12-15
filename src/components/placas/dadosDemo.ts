@@ -35,7 +35,7 @@ export function criarFotoSvgPlaca(titulo: string, subtitulo: string, corFundo: s
 
 /** Gera um arquivo PDF/TXT sintético em Data URL para manuais da demonstração. */
 function criarManualTextoDataUrl(titulo: string, resumo: string): string {
-  const conteudo = `${titulo}\n====================================\n${resumo}\n\nDocumento sintético de demonstração — BRV Control.`;
+  const conteudo = `${titulo}\n====================================\n${resumo}\n\nDocumento sintético de demonstração — Split Control.`;
   return `data:text/plain;charset=utf-8,${encodeURIComponent(conteudo)}`;
 }
 
@@ -119,7 +119,7 @@ export const CLIENTES_PLACAS_DEMO_INICIAL: Omit<BoardClient, 'board_count' | 'la
   },
 ];
 
-/** OSs fictícias do BRV Control para simular retirada pela equipe de campo (`buscarOsControl`). */
+/** OSs fictícias do Split Control para simular retirada pela equipe de campo (`buscarOsControl`). */
 export const OS_CONTROL_DEMO: Omit<BoardControlOsLookup, 'existing_board_numbers'>[] = [
   {
     service_order_id: 'os-ctrl-17340',

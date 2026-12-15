@@ -280,11 +280,11 @@ async function criarPlacaDemo(
 
   if (dados.origem === 'campo') {
     if (!dados.service_order_id) {
-      throw new Error('Consulte e selecione a OS do BRV Control antes de salvar a placa.');
+      throw new Error('Consulte e selecione a OS do Split Control antes de salvar a placa.');
     }
     const osCtrl = OS_CONTROL_DEMO.find((o) => o.service_order_id === dados.service_order_id);
     if (!osCtrl) {
-      throw new Error('OS do BRV Control não encontrada.');
+      throw new Error('OS do Split Control não encontrada.');
     }
     customerId = osCtrl.customer_id;
     serviceOrderId = osCtrl.service_order_id;
@@ -417,7 +417,7 @@ async function criarPlacaDemo(
     new_value: null,
     note:
       dados.origem === 'campo' && osNumber
-        ? `Entrada vinculada à OS ${osNumber} do BRV Control (${customerName}).`
+        ? `Entrada vinculada à OS ${osNumber} do Split Control (${customerName}).`
         : dados.is_warranty
           ? `Entrada em garantia${origemGarantia ? ` vinculada à ${origemGarantia.board_number}` : ''}.`
           : `Entrada cadastrada no balcão (${customerName}).`,

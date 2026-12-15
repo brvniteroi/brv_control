@@ -1,5 +1,7 @@
 # BRV Control
 
+> **Nome do produto (2026-12-15, pedido do usuário):** o sistema da BRV também se chama **Split Control** (nome, logo, favicon, manifesto, textos e o APK). A empresa continua BRV Niterói (`nomeCurto`, razão social, documentos e `/logobrvcontrol.png` nos documentos da BRV). Recursos antigos do APK em `assets/brv/`. Nome e ícone do app só mudam com APK novo (appId e `server.url` não mudam).
+
 Sistema de gestão de serviços de campo (FSM) da BRV Niterói: clientes, equipamentos
 instalados (ar-condicionado, elétrica), ordens de serviço, linha do tempo dos técnicos
 e fotos de campo. Substitui o Field Control (campos `field_control_id` servem à migração).

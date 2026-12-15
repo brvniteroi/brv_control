@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // (GPS em segundo plano, notificação, ícone). `webDir` guarda só a tela de "sem conexão".
 const config: CapacitorConfig = {
   appId: 'br.com.brvniteroi.control',
-  appName: 'BRV Control',
+  appName: 'Split Control',
   webDir: 'android-web',
   server: {
     url: 'https://control.brvniteroi.com.br/campo',

@@ -676,7 +676,7 @@ function ConteudoFolhaPmoc({
 
       {/* Rodapé repetido em todas as páginas impressas e visível ao fim da prévia */}
       <footer className="mt-8 border-t border-slate-300 pt-2.5 text-center text-[10px] text-slate-500 print:fixed print:inset-x-0 print:bottom-0 print:mt-0 print:bg-white print:pt-1.5">
-        Criado em {dataCriacaoRodape} pela plataforma BRV Control
+        Criado em {dataCriacaoRodape} pela plataforma Split Control
       </footer>
     </div>
   );

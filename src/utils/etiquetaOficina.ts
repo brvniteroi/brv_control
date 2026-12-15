@@ -112,7 +112,7 @@ export function gerarZplTeste(quem: string): string {
     `^FO24,170^A0N,24,24^FDPedido por ${textoZpl(quem, 40)}^FS`,
     `^FO24,210^A0N,24,24^FD${textoZpl(agora, 30)}^FS`,
     '^FO24,272^GB752,2,2^FS',
-    '^FO24,288^A0N,22,22^FDFila de impressao do BRV Control OK^FS',
+    '^FO24,288^A0N,22,22^FDFila de impressao do Split Control OK^FS',
     '^PQ1', '^XZ',
   ].join('\r\n') + '\r\n';
 }

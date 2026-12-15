@@ -80,7 +80,7 @@ export default function NovaPlacaModal({
   const [salvandoNovoCli, setSalvandoNovoCli] = useState(false);
   const [erroNovoCli, setErroNovoCli] = useState<string | null>(null);
 
-  // Busca de OS do BRV Control (retirada de campo)
+  // Busca de OS do Split Control (retirada de campo)
   const [numeroOsTexto, setNumeroOsTexto] = useState('');
   const [buscandoOs, setBuscandoOs] = useState(false);
   const [osEncontrada, setOsEncontrada] = useState<BoardControlOsLookup | null>(null);
@@ -256,7 +256,7 @@ export default function NovaPlacaModal({
     setOsEncontrada(null);
     const limpo = numeroOsTexto.replace(/\D/g, '');
     if (!limpo) {
-      setErroBuscaOs('Digite o número da OS do BRV Control (ex.: 17340 ou 17352).');
+      setErroBuscaOs('Digite o número da OS do Split Control (ex.: 17340 ou 17352).');
       return;
     }
 
@@ -349,7 +349,7 @@ export default function NovaPlacaModal({
       return;
     }
     if (origem === 'campo' && !osEncontrada) {
-      setErroFormulario('Consulte o número da OS do BRV Control antes de registrar a placa.');
+      setErroFormulario('Consulte o número da OS do Split Control antes de registrar a placa.');
       return;
     }
     if (!marcaModelo.trim()) {
@@ -473,7 +473,7 @@ export default function NovaPlacaModal({
                   Retirada pela equipe de campo
                 </span>
                 <span className="block text-xs text-slate-500">
-                  Vincula à OS já aberta no BRV Control sem duplicar cadastro.
+                  Vincula à OS já aberta no Split Control sem duplicar cadastro.
                 </span>
               </div>
             </label>
@@ -726,7 +726,7 @@ export default function NovaPlacaModal({
                 htmlFor={`${idBase}-num-os`}
                 className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-700"
               >
-                Número da OS no BRV Control *
+                Número da OS no Split Control *
               </label>
               <div className="flex flex-wrap gap-2">
                 <input
@@ -795,7 +795,7 @@ export default function NovaPlacaModal({
                       OS {osEncontrada.os_number} · {osEncontrada.customer_name}
                     </span>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">
-                      Vinculada ao BRV Control
+                      Vinculada ao Split Control
                     </span>
                   </div>
                   <p className="text-slate-600">

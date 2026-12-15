@@ -971,7 +971,7 @@ Com o item em **Pronto**, abra-o e veja a parte **Devolução**:
     palavras: 'placas laboratorio eletronica reparo kanban simulador instalador parceiro etapas numero os',
     texto: `
 O menu **Placas** cuida das placas eletrônicas de ar-condicionado que chegam ao laboratório, quase sempre de **instaladores parceiros**.
-Cada placa tem um número próprio com a data de entrada, por exemplo **OS-101126-001** (dia 10/11/26, primeira do dia). Esse número não é o da OS do BRV Control: só placas retiradas pela equipe de campo têm também uma OS do Control.
+Cada placa tem um número próprio com a data de entrada, por exemplo **OS-101126-001** (dia 10/11/26, primeira do dia). Esse número não é o da OS do Split Control: só placas retiradas pela equipe de campo têm também uma OS do Control.
 ## As etapas
 1. **Em trânsito (retirada em campo)**: o técnico tirou a placa no cliente e registrou pelo app (**Retirar placa eletrônica**); ela ainda está com ele, a caminho da loja. O cartão mostra **Com <técnico>**.
 2. **Entrada / Triagem**: a placa chegou; confira, registre e imprima o comprovante.
@@ -1020,14 +1020,14 @@ Quando o técnico tira uma placa eletrônica no cliente, ele registra no app, na
 1. Em **Placas**, clique em **Nova placa**.
 2. Escolha a origem:
 - **Balcão / portador**: o parceiro trouxe a placa. Escolha o **Cliente de placas**; se ainda não existe, clique em **Novo cliente** e **Salvar e selecionar cliente**.
-- **Retirada pela equipe de campo**: digite o **Número da OS no BRV Control** e clique em **Buscar OS**. O cliente, o endereço e o relato do técnico vêm da OS. Se já existe placa nessa OS, aparece um aviso. Se o técnico já registrou a retirada pelo app, a placa está na coluna **Em trânsito**: não cadastre de novo, só confirme a chegada.
+- **Retirada pela equipe de campo**: digite o **Número da OS no Split Control** e clique em **Buscar OS**. O cliente, o endereço e o relato do técnico vêm da OS. Se já existe placa nessa OS, aparece um aviso. Se o técnico já registrou a retirada pelo app, a placa está na coluna **Em trânsito**: não cadastre de novo, só confirme a chegada.
 3. Preencha **Tipo de equipamento**, **Marca / modelo**, **Código da placa (part number)**, **Defeito reclamado** e, se souber, o **Código de erro**.
 4. Em **Periféricos / acessórios entregues junto** anote o que veio com a placa (sensores, display, chicote, motor).
 5. Marque **Sem defeito aparente** se foi deixada só para teste. Marque **Retorno em garantia** e escolha a **Placa original entregue** se for garantia.
 6. Use **Tirar foto** ou **Galeria** para as fotos da entrada.
 7. Clique em **Registrar entrada e gerar comprovante**.
 A placa entra na coluna **Entrada / Triagem** e o **Comprovante de entrada** abre para imprimir ou enviar o link ao cliente.
-> Placa de parceiro **não cria OS** no BRV Control. O cliente de placas é um cadastro à parte dos clientes do sistema.
+> Placa de parceiro **não cria OS** no Split Control. O cliente de placas é um cadastro à parte dos clientes do sistema.
 `,
     veja: ['placas-comprovante', 'placas-clientes'],
   },
@@ -1228,7 +1228,7 @@ No menu **Relatórios**:
     telas: ['relatorio-vendas', 'relatorios'],
     palavras: 'vendas faturamento ano mes projecao comparacao historico valor medio produtos servicos clientes planilha csv excel',
     texto: `
-Em **Relatórios > Vendas** (só administrador). Soma as vendas do **SicWeb antes da virada** com as do **BRV Control a partir dela**, sem as canceladas.
+Em **Relatórios > Vendas** (só administrador). Soma as vendas do **SicWeb antes da virada** com as do **Split Control a partir dela**, sem as canceladas.
 - Os cartões do alto comparam o ano atual com o **mesmo período** do ano anterior, até o dia da última venda registrada.
 - Escolha **Faturamento**, **Número de vendas** ou **Valor médio por venda**. A escolha vale para o gráfico e para o quadro mês a mês.
 - **Até dia/mês em cada ano** corta todos os anos no mesmo dia, para comparar o ano em andamento com os outros.
@@ -1420,7 +1420,7 @@ Cada técnico usa o sistema em **um celular só**. Quando ele entra num celular 
 1. Fale com o técnico.
 2. O administrador troca a senha em **Equipe > Usuários e acessos**, abrindo o usuário e clicando em **Redefinir senha**.
 3. Passe a senha nova só para o técnico.
-! O navegador (Chrome) e o app BRV Control no mesmo celular contam como **dois aparelhos**. O técnico deve usar só o app.
+! O navegador (Chrome) e o app Split Control no mesmo celular contam como **dois aparelhos**. O técnico deve usar só o app.
 `,
   },
   {
@@ -1556,7 +1556,7 @@ Ficam em **Dados fiscais**, no cadastro do item.
     telas: ['dashboard', 'orcamentos', 'orcamento'],
     palavras: 'aviso notificacao alerta aprovado aprovou cliente link bipe som dashboard',
     texto: `
-Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador) que estiver com o BRV Control aberto recebe um aviso no canto de baixo da tela, em qualquer página:
+Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador) que estiver com o Split Control aberto recebe um aviso no canto de baixo da tela, em qualquer página:
 - O aviso mostra o número, o cliente, o valor e a hora, toca um bipe e fica na tela até você fechar. Com a aba do navegador em segundo plano, o título da aba também avisa.
 - **Abrir orçamento** leva direto a ele, para gerar a OS ou a venda.
 - Quem estava com o sistema fechado vê no **Dashboard**, no cartão **Orçamentos aprovados**: os aprovados que ainda não viraram OS nem venda. Clique numa linha para abrir.

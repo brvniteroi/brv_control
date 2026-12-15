@@ -434,7 +434,7 @@ export default function CorpoRelatorioMensalPmoc({
         </table>
 
         <footer className="mt-8 border-t border-slate-300 pt-2.5 text-center text-[10px] text-slate-500 print:fixed print:inset-x-0 print:bottom-0 print:mt-0 print:bg-white print:pt-1.5">
-          Emitido em {dataEmissao} pela plataforma BRV Control · {EMPRESA_BRV.razaoSocial}
+          Emitido em {dataEmissao} pela plataforma Split Control · {EMPRESA_BRV.razaoSocial}
         </footer>
       </div>
 

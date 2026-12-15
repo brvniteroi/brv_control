@@ -52,7 +52,7 @@ manifesto e marca "Split Control"; typecheck e lint ok).
 - Marca/local da instalação: login, carregando, menu, cabeçalho e GPS do app de campo, página de avaliação, mensagem de avaliação pelo
   WhatsApp, formulário impresso, manual `/ajuda`, clima (Linha do Tempo), centro do Mapa, cidade/UF padrão do endereço e ponto de saída da
   roteirização. Título, ícone e manifesto pelo plugin `marcaDaInstalacao` do `vite.config.ts`.
-- Logotipo provisório em `public/split/logo.svg` (trocar pelo definitivo; para o APK serão precisos PNG 192/512).
+- **Logotipo definitivo (2026-12-15):** original em `assets/split/logo-origem.jpg` (fundo azul, com o nome); o emblema recortado vira `public/split/logo.png`, `icone-192/512.png`, `favicon.png` e `assets/split/icon-only.png` (1024, para o ícone do APK do Split, fase 4). Não há versão com fundo transparente.
 - Edge Functions `gerenciar-usuario`, `roteiro-tempos` e `apoio-tecnico`: segredo opcional `ORIGENS_PERMITIDAS` (vírgula); sem ele, os
   endereços da BRV (a BRV não precisa republicar nada).
 - **Ficaram com "BRV" só telas de módulos desligados no Split** (placas, oficina, PMOC, vendas, páginas públicas deles, `EMPRESA_BRV`).

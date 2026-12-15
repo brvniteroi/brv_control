@@ -209,14 +209,14 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <img
               src={EMPRESA.logoUrl}
               alt={`Logo ${EMPRESA.nomeCurto}`}
               className={
                 EMPRESA.logoPersonalizada
                   ? 'h-8 w-8 rounded-md bg-white object-contain p-0.5'
-                  : 'h-7 w-auto object-contain'
+                  : 'h-8 w-8 rounded-lg object-contain'
               }
             />
             <span className="text-lg font-bold tracking-wide">

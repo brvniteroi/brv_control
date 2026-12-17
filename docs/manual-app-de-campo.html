@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual do App de Campo – Split Control</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.42; color: #111; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 2px; color: #fff; }
+  h2 { font-size: 13.5pt; color: #0b1f3a; border-bottom: 2px solid #0b1f3a; padding-bottom: 3px; margin: 17px 0 8px; break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #0b1f3a; margin: 11px 0 3px; break-after: avoid; }
+  p { margin: 5px 0; }
+  ul, ol { margin: 4px 0 4px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10.3pt; break-inside: avoid; }
+  th, td { border: 1px solid #777; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #e6ebf2; }
+  .capa { background: #0b1f3a; color: #fff; padding: 16px 20px; border-radius: 8px; }
+  .capa p { margin: 0; color: #cfd8e6; }
+  .caixa { border: 1.5px solid #888; border-radius: 6px; padding: 7px 11px; margin: 8px 0; break-inside: avoid; }
+  .aviso { border-color: #b45309; background: #fff7e6; }
+  .dica { border-color: #1d4ed8; background: #eef4ff; }
+  .bloco { break-inside: avoid; }
+  .nova-pagina { break-before: page; }
+  .nova-pagina > h2:first-child { margin-top: 0; }
+  .botao { display: inline-block; font-weight: 700; font-size: 9.8pt; color: #fff; background: #1d4ed8; border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+  .indigo { background: #4338ca; } .laranja { background: #c2410c; } .verde { background: #15803d; } .rosa { background: #be123c; } .escuro { background: #1e293b; }
+  .quadro { font-size: 12pt; }
+  .quadro li { list-style: none; margin: 2px 0; }
+  .quadro ul { margin-left: 0; }
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <h1>Manual do App de Campo</h1>
+  <p>Split Control · BRV Niterói · para os mecânicos · dezembro de 2026</p>
+</div>
+
+<h2>O dia em 5 passos</h2>
+<table>
+  <tr><th style="width:26px">1</th><td>Abra o app e toque na atividade em <b>Minha agenda</b>.</td></tr>
+  <tr><th>2</th><td>Ao sair para o cliente: <span class="botao indigo">Estou a caminho</span></td></tr>
+  <tr><th>3</th><td>Ao chegar, antes de mexer no aparelho: <span class="botao laranja">Iniciar atendimento</span></td></tr>
+  <tr><th>4</th><td>Durante o serviço: fotos, observações e formulários.</td></tr>
+  <tr><th>5</th><td>Ao terminar: <span class="botao verde">Concluir atividade</span> e escreva <b>o que foi feito</b>.</td></tr>
+</table>
+<div class="caixa aviso"><b>Aperte cada botão na hora em que a coisa acontece.</b> O sistema grava o horário e o local. Não deixe para registrar tudo no fim do dia.</div>
+
+<h2>Antes de começar</h2>
+<ul>
+  <li>Entre com o <b>seu</b> login. Ele funciona em <b>um celular só</b>: se for aberto em outro, sai do primeiro. Não empreste.</li>
+  <li>Localização: <b>Permitir o tempo todo</b>. A notificação "Compartilhando sua posição com o escritório" fica sempre visível; é normal.</li>
+  <li>Notificações ligadas. Se aparecer a faixa azul com <span class="botao">Ativar</span>, toque nela.</li>
+  <li>Bateria do app: <b>Sem restrições</b>. Sem isso o celular desliga o aplicativo com a tela apagada.</li>
+</ul>
+
+<h2>A agenda</h2>
+<p>Mostra <b>só as atividades de hoje</b>, na ordem em que devem ser feitas. Para buscar mudanças, toque em <b>Atualizar</b>.</p>
+<ul>
+  <li><b>Aguarda a anterior</b> (cadeado): conclua a atividade de antes para liberar a próxima.</li>
+  <li><b>Nova</b> ou <b>Horário alterado</b>: o escritório mexeu na sua agenda. Abra e confira.</li>
+  <li><b>Não enviado</b>: o registro está guardado no celular e ainda não chegou ao escritório.</li>
+</ul>
+
+<h2>Antes de ir embora do cliente</h2>
+<div class="caixa quadro">
+  <ul>
+    <li>☐ Fotos de antes e depois</li>
+    <li>☐ Formulários concluídos, se houver</li>
+    <li>☐ Equipamento ou placa registrados, se estiver levando</li>
+    <li>☐ Atividade concluída (ou "Não consegui atender") com o relato</li>
+    <li>☐ Nenhum envio pendente, se houver sinal</li>
+  </ul>
+</div>
+
+<div class="nova-pagina">
+<h2>Atendendo o cliente</h2>
+<h3>Antes de sair</h3>
+<p>Abra a atividade e leia <b>Serviço solicitado</b>, o endereço, os <b>Equipamentos</b> e as <b>Fotos do escritório</b>, se houver. Use <b>Abrir no Google Maps</b> para chegar.</p>
+
+<h3>Os botões</h3>
+<table>
+  <tr><th style="width:36%">Botão</th><th>Quando apertar</th></tr>
+  <tr><td><span class="botao indigo">Estou a caminho</span></td><td>Na hora em que sair para o cliente.</td></tr>
+  <tr><td><span class="botao laranja">Iniciar atendimento</span></td><td>Ao chegar, antes de começar o serviço.</td></tr>
+  <tr><td><span class="botao verde">Concluir atividade</span></td><td>Quando o serviço terminar, ainda no local.</td></tr>
+  <tr><td><span class="botao rosa">Não consegui atender</span></td><td>Cliente ausente, portão fechado, acesso negado ou pedido para remarcar.</td></tr>
+</table>
+
+<h3>Fotos</h3>
+<p>No quadro <b>Fotos</b>, <b>escolha primeiro o tipo</b> e depois toque em <span class="botao">Tirar foto</span> ou <b>Galeria</b>.</p>
+<table>
+  <tr><th style="width:18%">Tipo</th><th>O que fotografar (recomendado)</th></tr>
+  <tr><td><b>Antes</b></td><td>Como encontrou: aparelho, local, defeito, sujeira, danos que já existiam.</td></tr>
+  <tr><td><b>Depois</b></td><td>Serviço pronto, aparelho montado, local limpo.</td></tr>
+  <tr><td><b>Placa</b></td><td>Placa eletrônica ou etiqueta do aparelho, com o modelo legível.</td></tr>
+  <tr><td><b>Outros</b></td><td>O que mais ajudar o escritório: medições, peça quebrada, orçamento.</td></tr>
+</table>
+
+<h3>Observações</h3>
+<p>Aparecem depois de iniciar. Anote o que encontrou, peças necessárias e pendências, e toque em <b>Salvar observações</b>. O texto já vem preenchido na hora de concluir.</p>
+
+<h3>Formulários</h3>
+<p>Para orçamento, carga de gás e outros: <b>Adicionar formulário</b> → escolha o modelo → <b>Adicionar</b> → preencha → <b>Concluir formulário</b>. Se ainda faltar informação, use <b>Salvar rascunho</b> e termine depois. Precisa de internet.</p>
+
+<h3>Concluir</h3>
+<p>Escreva em <b>O que foi feito</b> (obrigatório). Escreva para quem não estava lá:</p>
+<div class="caixa dica">
+  <b>Bom:</b> "Split 12.000 da sala não gelava. Feita limpeza da evaporadora e condensadora, achado vazamento na porca da válvula, refeito o flange e completada a carga de gás. Testado, gelando. Cliente precisa trocar o suporte, que está enferrujado."<br>
+  <b>Ruim:</b> "Feito." / "Ok, resolvido."
+</div>
+<p>Diga: <b>o defeito</b>, <b>o que você fez</b>, <b>peças usadas</b> e <b>o que ficou pendente</b>.</p>
+
+<h3>Se não conseguir atender</h3>
+<p>Toque em <span class="botao rosa">Não consegui atender</span> (aparece depois de "Estou a caminho" ou de iniciar), escolha ou escreva o <b>motivo</b> e toque em <b>Registrar impedimento</b>. O escritório reagenda e você segue para a próxima. <b>Não use "Concluir"</b> quando o serviço não foi feito.</p>
+</div>
+
+<div class="nova-pagina">
+<h2>Levar equipamento ou placa para a loja</h2>
+<p>No quadro <b>Levar para a loja</b>, depois de "Estou a caminho" ou de iniciar. <b>Registre antes de sair do cliente.</b> Precisa de internet.</p>
+<table>
+  <tr><th style="width:22%"></th><th><span class="botao">Recolher equipamento</span></th><th><span class="botao laranja">Retirar placa eletrônica</span></th></tr>
+  <tr><td><b>Use quando</b></td><td>Levar o aparelho, ou uma unidade dele</td><td>Levar só a placa</td></tr>
+  <tr><td><b>Obrigatório</b></td><td>O que está levando, tipo e defeito</td><td>Marca e modelo do aparelho, código impresso na placa e defeito</td></tr>
+  <tr><td><b>Preencha também</b></td><td>Marca, modelo, tensão, acessórios (controle, suporte) e observações</td><td>Código de erro e o que foi junto (sensores, display, chicote)</td></tr>
+  <tr><td><b>Fotos</b></td><td>Fotografe o estado do aparelho, com riscos e peças quebradas</td><td>Fotografe a placa, com o código legível</td></tr>
+  <tr><td><b>Para salvar</b></td><td><b>Registrar retirada</b></td><td><b>Registrar retirada da placa</b></td></tr>
+</table>
+<ul>
+  <li>Se o aparelho já está na OS, toque nele no topo do formulário para preencher os dados.</li>
+  <li>Confira antes de salvar: depois, só o escritório consegue corrigir.</li>
+</ul>
+
+<h2>PMOC (manutenção mensal com checklist)</h2>
+<p>Nas atividades de PMOC aparece o <b>Checklist PMOC</b>, com um item por aparelho. Precisa de internet.</p>
+<ol>
+  <li>Abra cada aparelho e marque cada tarefa: <b>Feito</b>, <b>Não feito</b> ou <b>Não se aplica</b>. Se tudo foi feito, há o botão <b>Marcar todas como Feito</b>.</li>
+  <li>Se um aparelho não puder ser atendido, informe o motivo.</li>
+  <li>Tire as fotos do aparelho e toque em <b>Salvar aparelho</b>.</li>
+  <li>Ao concluir a atividade, escreva o <b>nome de quem acompanhou a visita</b>.</li>
+</ol>
+
+<h2>Sem internet</h2>
+<table>
+  <tr><th style="width:50%">Funciona (envia depois)</th><th>Precisa de internet</th></tr>
+  <tr><td>A caminho, iniciar, observações, fotos da atividade, concluir e não consegui atender</td><td>Formulários, recolher equipamento ou placa, checklist e conclusão de PMOC, fotos do escritório, códigos de erro</td></tr>
+</table>
+<p>Quando o sinal voltar, abra o app e confira a faixa no topo. Se aparecer <b>envios pendentes</b>, toque em <b>Enviar agora</b>. Se ficar <b>com erro</b> (faixa vermelha), avise o escritório. <b>Não saia do app nem o desinstale com envios pendentes.</b></p>
+
+<h2>No topo da tela</h2>
+<p><b>Estrela:</b> a média das avaliações dos seus clientes nos últimos 30 dias. <b>Erros:</b> consulta de código de erro de ar-condicionado. <b>Chave:</b> trocar sua senha.</p>
+
+
+</div>
+
+</body>
+</html>

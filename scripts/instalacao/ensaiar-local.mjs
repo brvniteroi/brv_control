@@ -5,7 +5,7 @@
 //
 // Uso:
 //   node scripts/instalacao/montar-banco-cliente.mjs --ref <ref> --url <url> --ensaio
-//   node scripts/instalacao/ensaiar-local.mjs scripts/instalacao/saida/banco-<ref>-ensaio.sql [scripts/instalacao/primeiro-admin.sql]
+//   node scripts/instalacao/ensaiar-local.mjs scripts/instalacao/saida/banco-<ref>-ensaio.sql [scripts/instalacao/primeiro-admin.sql [supabase/verificacao/<nome>.sql ...]]
 // Nada é gravado em lugar nenhum: o banco vive só na memória enquanto o script roda.
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -87,4 +87,18 @@ await db.exec(`INSERT INTO auth.users (email, raw_user_meta_data) VALUES ('admin
 console.log('perfil criado pelo login:', JSON.stringify((await q(`SELECT email, role, active FROM public.profiles`))[0]));
 if (process.argv[3]) await db.exec(fs.readFileSync(process.argv[3], 'utf8').replaceAll('{{EMAIL}}', 'admin@cliente.test').replaceAll('{{NOME}}', 'Admin Teste'), { onNotice: (n) => console.log('AVISO:', n.message) });
 if (process.argv[3]) console.log('depois do primeiro-admin:', JSON.stringify((await q(`SELECT email, role, active, full_name FROM public.profiles`))[0]));
+// Verificações (supabase/verificacao/*.sql), depois do primeiro-admin: cada uma termina em erro de propósito ("TUDO CERTO")
+for (const extra of process.argv.slice(4)) {
+  try {
+    await db.exec('SAVEPOINT verificacao');
+    await db.exec(fs.readFileSync(extra, 'utf8'));
+    console.error(`${extra}: terminou sem a mensagem "TUDO CERTO".`);
+    process.exitCode = 1;
+  } catch (e) {
+    const certo = /TUDO CERTO/.test(e.message);
+    console[certo ? 'log' : 'error'](`${extra}: ${e.message}${certo ? '' : ` ${e.where ?? ''}`}`);
+    if (!certo) process.exitCode = 1;
+  }
+  await db.exec('ROLLBACK TO SAVEPOINT verificacao');
+}
 await db.exec('ROLLBACK');

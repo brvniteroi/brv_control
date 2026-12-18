@@ -226,8 +226,12 @@ caixa reais no Control** (a venda continua no SicWeb; teste no Control deve ser 
 2. ~~Mostrar os menus~~ feito em 2026-11-26.
 3. **Taxas** da Rede e da InfinitePay (o usuário vai informar depois) e **prazo real da InfinitePay** (hoje 1 dia útil; se cair na hora ou no fim de semana, ajustar
    `somar_dias_uteis`/o cadastro).
-4. **Contador** (`docs/perguntas-contador.md`, resposta esperada na tarde de 2026-11-26), provedor de emissão de notas (Focus NFe recomendado, não escolhido) e certificado `.pfx`. Enquanto o
-   Control não emite nota, o SicWeb continua só para isso.
+4. **Contador** (`docs/perguntas-contador.md`; a lista de 02/12 ainda sem resposta em 2026-12-17) e certificado `.pfx`. Enquanto o Control não emite nota, o SicWeb continua só para isso.
+   **Notas pelo sistema (2026-12-17, pedido do usuário: "emissão unificada, mais fácil"): provedor Focus NFe, NFS-e primeiro, NFC-e/NF-e até 01/03/2027.**
+   Fase 1 (NFS-e) escrita em 2026-12-17 na branch `nfse-focus` (**não está na `main`**: a tela grava colunas novas do catálogo; só fazer merge e push depois que o
+   usuário colar a migration `20261217100000_nfse_focus.sql` e a verificação `supabase/verificacao/nfse_focus.sql` der TUDO CERTO). Detalhes e roteiro para ligar
+   (conta na Focus, certificado, Edge Function `notas-fiscais`, segredo `FOCUS_TOKEN_HOMOLOGACAO`, Configuração fiscal em homologação) na seção
+   "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`.
 5. **Na virada** (**só no PC da empresa**, com backup novo do SICNET restaurado no SQL Server): rodar, simulando antes, `importar-clientes.mjs`, `importar-vendas.mjs`,
    `importar-produtos.mjs --atualizar-precos` e `importar-orcamentos.mjs`, todos com `--gravar`; informar o saldo inicial de cada banco (Cadastros do financeiro) e
    abrir o Caixa com o valor contado (motivo "saldo da virada"); conferir totais.

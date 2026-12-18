@@ -53,6 +53,7 @@ export type TelaAjuda =
   | 'financeiro-movimentos'
   | 'financeiro-cadastros'
   | 'vendedores'
+  | 'configuracao-fiscal'
   | 'configuracoes';
 
 export interface Topico {
@@ -129,6 +130,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   'financeiro-movimentos': 'Movimentos',
   'financeiro-cadastros': 'Cadastros do financeiro',
   vendedores: 'Vendedores',
+  'configuracao-fiscal': 'Configuração fiscal',
   configuracoes: 'Dados da empresa',
 };
 
@@ -1480,7 +1482,7 @@ O botão **Revisar tipos (N)** aparece quando há produtos com nome de serviço 
 1. Clique em **Revisar tipos**: a lista já vem toda marcada.
 2. Desmarque o que for produto de verdade.
 3. Clique em **Converter em Serviço**.
-- A unidade "UN" vira "SRV". O código de serviço e o ISS ficam em branco até serem preenchidos em **Dados fiscais** do item.
+- A unidade "UN" vira "SRV". Os códigos da NFS-e ficam em branco até serem preenchidos em **Dados fiscais** do item.
 `,
     veja: ['catalogo-dados-fiscais'],
   },
@@ -1489,14 +1491,18 @@ O botão **Revisar tipos (N)** aparece quando há produtos com nome de serviço 
     titulo: 'Dados fiscais do item',
     secao: 'Vendas',
     telas: ['catalogo'],
-    palavras: 'ncm cfop csosn origem iss codigo de servico nfse nfce nfe fiscal nota',
+    palavras: 'ncm cfop csosn origem codigo de servico tributacao nacional nbs indicador operacao nfse nfce nfe fiscal nota',
     texto: `
 Ficam em **Dados fiscais**, no cadastro do item.
 - **Produto**: NCM (8 dígitos), **CFOP**, **CSOSN** (no item novo vêm sugeridos 5102 e 102, Simples Nacional), **Origem da mercadoria** e **Unidade tributável**. No item que já existe, campo em branco continua em branco.
-- **Serviço**: código de serviço, alíquota de ISS e **Descrição para a NFS-e**.
+- **Serviço** (NFS-e): **Tributação nacional** (6 dígitos), **NBS** (9 dígitos), **Indicador da operação** (6 dígitos) e **Descrição para a NFS-e**. Serviço sem os três códigos não emite NFS-e.
+  - Instalação e desinstalação: 14.06.01, NBS 1.0106.32.00, indicador 020201.
+  - Manutenção, limpeza, carga de gás, conserto e visita: 14.01.01, NBS 1.0106.32.00, indicador 050102.
+  - Andaime, elétrica, tubulação, placa, cortina de ar e sistema central: aguardando o contador.
 - O triângulo amarelo na lista avisa que falta dado fiscal.
-! A emissão das notas ainda não está ligada (o provedor não foi escolhido). Preencher agora deixa o catálogo pronto para quando estiver.
+! A NFS-e usa a alíquota do Simples do mês (Configuração fiscal), não uma alíquota por item.
 `,
+    veja: ['configuracao-fiscal', 'nfse-emitir'],
   },
   {
     id: 'orcamentos-lista',
@@ -1652,13 +1658,50 @@ Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador
     telas: ['venda'],
     palavras: 'nota fiscal nfce nfe nfse registrar numero portal preparar cancelar nota produtos servicos',
     texto: `
-Uma venda com produtos e serviços tem **duas notas**. O sistema **ainda não emite nota**: emita no emissor atual e registre o número.
-- **Serviços (NFS-e)**: **Preparar para o portal** mostra tomador, descrição e valor, com botão **Copiar** em cada um. Depois de emitir no portal, informe o número e clique em **Registrar NFS-e**.
-- **Produtos**: escolha NFC-e ou NF-e e clique em **Registrar número da nota**.
+Uma venda com produtos e serviços tem **duas notas**: produtos em NFC-e ou NF-e, serviços em NFS-e.
+- **Serviços (NFS-e)**: com a emissão ligada em **Configuração fiscal**, o botão **Emitir NFS-e** emite pelo sistema (veja "Emitir a NFS-e pelo sistema"). Sem ela, **Preparar para o portal** mostra tomador, descrição e valor, com botão **Copiar** em cada um; depois de emitir no portal, informe o número e clique em **Registrar NFS-e**.
+- **Produtos**: o sistema ainda não emite NFC-e/NF-e. Emita no emissor atual, escolha NFC-e ou NF-e e clique em **Registrar número da nota**.
 - O desconto geral é repartido entre as duas notas e o frete vai na de produtos: somadas, dão o total da venda.
-- **Cancelar nota** (acesso completo) só marca a nota como cancelada. O cancelamento fiscal é feito onde ela foi emitida.
+- **Cancelar nota** (acesso completo): a NFS-e emitida pelo sistema é cancelada na prefeitura; a nota registrada à mão só é marcada como cancelada (o cancelamento fiscal é feito onde ela foi emitida).
 `,
-    veja: ['venda-receber-cancelar'],
+    veja: ['nfse-emitir', 'venda-receber-cancelar'],
+  },
+  {
+    id: 'nfse-emitir',
+    titulo: 'Emitir a NFS-e pelo sistema',
+    secao: 'Vendas',
+    telas: ['venda', 'vendas'],
+    palavras: 'nfse nota de servico emitir focus prefeitura homologacao teste atualizar situacao cancelar codigo verificacao pdf danfse recusada',
+    texto: `
+1. Na venda, aba das notas, cartão **Serviços (NFS-e)**: clique em **Emitir NFS-e**.
+2. Confira o resumo: tomador, endereço, valor, competência (dia da venda), código do serviço, alíquota do Simples e descrição.
+   - Em vermelho, o que impede a emissão (por exemplo, serviço sem código fiscal no catálogo ou falta da alíquota do mês).
+   - Em amarelo, avisos (por exemplo, cliente sem CPF/CNPJ: a nota sai sem identificar o tomador).
+3. **Confirmar e emitir**. Em poucos segundos a nota volta **Emitida**, com número, código de verificação e o **PDF**.
+- **Emitindo**: a prefeitura ainda está processando. Clique em **Atualizar situação** depois de alguns instantes. Enquanto isso, a venda não pode ser cancelada.
+- **Com erro**: a mensagem da prefeitura aparece no cartão. Corrija (cadastro do cliente, catálogo ou Configuração fiscal) e clique em **Tentar de novo**: sai com um número de DPS novo.
+- **Cancelar nota** (acesso completo): pede o motivo, de 15 a 255 caracteres, e cancela na prefeitura.
+- Uma venda sai com **uma NFS-e**. Se ela tiver serviços com códigos diferentes (instalação e manutenção), emita pelo portal ou faça duas vendas.
+- O texto da nota usa a **Descrição para a NFS-e** do catálogo (ou o nome do item) e termina com o número da venda e da OS.
+! Com a configuração em **homologação**, a nota é de TESTE e não tem valor fiscal (aparece um aviso amarelo no cartão).
+`,
+    veja: ['configuracao-fiscal', 'catalogo-dados-fiscais'],
+  },
+  {
+    id: 'configuracao-fiscal',
+    titulo: 'Configuração fiscal (NFS-e)',
+    secao: 'Vendas',
+    telas: ['configuracao-fiscal', 'vendas'],
+    palavras: 'configuracao fiscal nfse focus aliquota simples efetiva mes cnpj inscricao municipal serie dps homologacao producao ibs cbs cst cclasstrib',
+    texto: `
+Em **Vendas > Configuração fiscal** (administrador e acesso financeiro completo).
+- **Alíquota efetiva do Simples**: o contador manda todo mês. Escolha o mês, digite a alíquota (ex.: 7,97) e **Gravar**. Sem a alíquota do mês da venda, a NFS-e não sai. Quem tem acesso financeiro completo grava e corrige.
+- **Emissão da NFS-e** (só o administrador): liga ou desliga a emissão, escolhe **Homologação** (teste) ou **Produção**, CNPJ, inscrição municipal, município (Niterói = 3303302) e a série da DPS.
+- **Simples Nacional e IBS/CBS**: valores combinados com o contador (ME/EPP, tudo pelo Simples, CST 000, cClassTrib 000001). IBS/CBS vão nas notas com competência a partir da data informada (01/01/2027).
+- **Serviços sem código fiscal**: a lista mostra o que ainda não emite. Preencha no **Catálogo**.
+! Comece sempre em **Homologação**. Só passe para **Produção** depois de emitir e cancelar notas de teste sem problema. O certificado digital fica no painel da Focus NFe, nunca no sistema.
+`,
+    veja: ['nfse-emitir', 'catalogo-dados-fiscais'],
   },
   {
     id: 'financeiro-visao-geral',

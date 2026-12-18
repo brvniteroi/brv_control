@@ -70,6 +70,7 @@ const ROTAS: [prefixo: string, tela: TelaAjuda][] = [
   ['/orcamentos/sicweb', 'orcamentos-sicweb'],
   ['/orcamentos', 'orcamentos'],
   ['/vendas/vendedores', 'vendedores'],
+  ['/vendas/fiscal', 'configuracao-fiscal'],
   ['/vendas/sicweb', 'vendas-sicweb'],
   ['/vendas', 'vendas'],
   ['/financeiro/caixa', 'financeiro-caixa'],

@@ -194,6 +194,42 @@ como verdade (começa zerado ou por contagem).
 - Entender por que há rascunhos parados no portal da NFS-e (dado faltando? dúvida de enquadramento?) para o botão "Preparar NFS-e" resolver.
 - Lançamento fiscal continua sendo o que decide a data da virada (ordem proposta, item 5).
 
+### Emissão pelo sistema: Focus NFe (decidido em 2026-12-17)
+
+**Decisões do usuário (2026-12-17):** provedor **Focus NFe**; **NFS-e primeiro** (IBS/CBS obrigatórios na NFS-e do Simples a partir de 01/01/2027),
+NFC-e/NF-e depois (a obrigatoriedade de IBS/CBS nelas passou para 01/03/2027, Ato Conjunto RFB/CGIBS nº 7/2026: confirmar com o contador); o contador ainda
+não respondeu a lista de 02/12, então as regras pendentes ficam **configuráveis** (Vendas > Configuração fiscal) e não fixas no código.
+
+**Fase 1, NFS-e (escrita em 2026-12-17; falta aplicar e testar):**
+- Migration `20261217100000_nfse_focus.sql` + verificação `supabase/verificacao/nfse_focus.sql` (passou no ensaio em memória, PGlite, no PC de casa;
+  **falta o ensaio no banco real** com o psql do PC da empresa, ou colar direto: a verificação desfaz tudo).
+  - `fiscal_config` (uma linha; nasce **desligada** e em **homologação**; só o admin altera), `fiscal_aliquotas_simples` (alíquota efetiva do mês; financeiro
+    completo grava; sem a do mês da venda a NFS-e não sai), `fiscal_dps_numeracao` (por ambiente e série; série padrão 1, as do emissor web do governo são outras).
+  - Catálogo: `service_code` passa a ser o **código de tributação nacional** (6 dígitos) e entram `nbs_code` e `operation_indicator`. A migration preenche os
+    55 serviços domésticos já respondidos pelo contador (instalação 14.06.01/NBS 1.0106.32.00/020201; manutenção, limpeza, carga de gás, conserto, visita
+    14.01.01/1.0106.32.00/050102). Ficam em branco (pergunta 5): andaime, elétrica, tubulação, dreno, placa, cortina de ar, central/splitão e sinal de serviço.
+  - `nfse_previa` (prévia na tela) e `nfse_iniciar` usam a mesma montagem (`nfse_montar`); o resultado da prefeitura só entra por `nfse_registrar_resultado`
+    (só service_role). Uma NFS-e por venda; serviços com códigos diferentes bloqueiam (perguntar ao contador se a nota pode ter mais de um serviço).
+  - Competência = dia da venda; IBS/CBS (CST 000, cClassTrib 000001, consumidor final, indicador do item) a partir de `ibs_cbs_a_partir` (01/01/2027).
+  - ISS não retido, tributação 1, opção 3 (ME/EPP), regime de apuração 1 (tudo pelo SN), regime especial 0: todos na Configuração fiscal.
+- Edge Function `supabase/functions/notas-fiscais` (Verify JWT ligado): emitir, consultar e cancelar na Focus; município do tomador e do local do atendimento
+  pelo CEP (ViaCEP); consulta algumas vezes depois de enviar. Segredos: `FOCUS_TOKEN_HOMOLOGACAO` e, depois, `FOCUS_TOKEN_PRODUCAO`.
+- Tela: cartão "Serviços (NFS-e)" da venda (`NotasFiscaisVenda.tsx` + `EmissaoNfse.tsx`: **Emitir NFS-e** com prévia, **Atualizar situação**, **Tentar de novo**,
+  cancelamento na prefeitura), **Vendas > Configuração fiscal** (`pages/ConfiguracaoFiscal.tsx`) e os três códigos no catálogo. Ajuda F1: `nfse-emitir`,
+  `configuracao-fiscal`, `catalogo-dados-fiscais`, `venda-notas`.
+
+**Roteiro para ligar (nesta ordem):**
+1. Usuário: criar a conta na Focus NFe, cadastrar a empresa, subir o **certificado A1 (.pfx)** no painel da Focus e copiar o **token de homologação**.
+   Pedir à Focus, por escrito, a confirmação dos campos de IBS/CBS da NFS-e nacional para o Simples em 2027.
+2. Colar a migration no SQL Editor e depois a verificação ("TUDO CERTO"). Só então publicar a tela (push na `main`).
+3. Publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e criar o segredo `FOCUS_TOKEN_HOMOLOGACAO`.
+4. Vendas > Configuração fiscal: CNPJ, inscrição municipal, alíquota de 12/2026 (7,97%) e ligar a emissão em **homologação**.
+5. Testar com vendas de teste: emitir, ver o PDF, emitir com erro (cliente sem CEP, serviço sem código), cancelar. Ajustar o que a prefeitura recusar.
+6. Contador confirma os códigos e as regras; trocar para **produção** (segredo `FOCUS_TOKEN_PRODUCAO`) só depois disso, perto da virada.
+
+**Fase 2 (até 01/03/2027):** NFC-e e NF-e pela mesma Edge Function e o mesmo cartão (o CSC vai só no painel da Focus); depois, um botão "Emitir notas" que
+emite as duas da venda de uma vez. Webhook da Focus no lugar da consulta, se o volume pedir.
+
 ## Data prevista da virada (2026-11-25)
 
 **Onde paramos e o que falta:** ver o lembrete "continuar Vendas e Financeiro" no `CLAUDE.md` (é a lista que vale; a "Retomada" de 2026-11-24,

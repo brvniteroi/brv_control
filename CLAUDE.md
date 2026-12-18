@@ -210,6 +210,14 @@ painel do Supabase (reversível; libera a vaga do gratuito); (3) **apagar** depo
 livre, fazer o **ensaio de restauração do backup** (pendente). Ao apagar o projeto: tirar `EQUIP_SERVICE_ROLE_KEY` do `.env`, atualizar a seção "Supabase: plano e uso"
 (1 projeto) e apagar este lembrete.
 
+**LEMBRETE (2026-12-17, vale nos dois PCs; lembrar o usuário logo no início da conversa): continuar a NFS-e pela Focus NFe.** O código está na
+branch `nfse-focus` (commit `cb83a28`; **não está na `main`** nem no site). Para continuar: `git fetch` e `git checkout nfse-focus`. Falta, nesta ordem: (1) usuário
+cria a conta na Focus, sobe o certificado A1 e copia o token de homologação; (2) usuário cola a migration `20261217100000_nfse_focus.sql` e a verificação
+`supabase/verificacao/nfse_focus.sql` (TUDO CERTO; no PC da empresa dá para ensaiar antes com o psql); (3) Claude faz o merge na `main` e push (só depois do passo 2);
+(4) publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e o segredo `FOCUS_TOKEN_HOMOLOGACAO`; (5) Configuração fiscal: CNPJ, inscrição municipal,
+alíquota 12/2026 = 7,97%, ligar em homologação e testar. Roteiro completo na seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`. Ao ligar em
+produção, apagar este lembrete.
+
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).
 **Data da virada: 10/01/2027** (definida pelo usuário em 2026-11-27; antes era 05/12/2026). É um domingo: se a loja não abrir, o primeiro dia de uso é 11/01. **Depende do contador.**
 Como a virada fica **depois de 01/01/2027** (início da obrigatoriedade de IBS/CBS nas notas, segundo o contador), o SicWeb e o Emissor Nacional precisam atender a isso nos primeiros dias do ano:

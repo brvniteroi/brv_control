@@ -257,10 +257,21 @@ emite as duas da venda de uma vez. Webhook da Focus no lugar da consulta, se o v
 **Onde paramos e o que falta:** ver o lembrete "continuar Vendas e Financeiro" no `CLAUDE.md` (é a lista que vale; a "Retomada" de 2026-11-24,
 abaixo, ficou como registro).
 
-**10/01/2027** (domingo; se a loja não abrir, o primeiro dia é segunda, 11/01), definida pelo usuário em 2026-11-27 (a data anterior era 05/12/2026).
-Fica depois de 01/01/2027: a obrigatoriedade de IBS/CBS nas notas começa com o SicWeb ainda em uso.
+**01/01/2027**, decidida pelo usuário em 2026-12-19 (antes: 10/01/2027, definida em 2026-11-27, e 05/12/2026). Backup do SICNET e importação **no fim do dia
+31/12/2026**; vendas e caixa no Control a partir de 01/01/2027 (migration `20261219100000_virada_01_01_2027.sql`).
 
-### Calendário até a virada (combinado em 2026-11-27)
+### Calendário até a virada (refeito em 2026-12-19 para a virada de 01/01/2027; o de 2026-11-27 ficou abaixo, como registro)
+
+| Quando | O que fazer |
+|---|---|
+| 19 a 23/12 | **Usuário:** contratar a Focus (30 dias de teste), cadastrar a empresa, subir o certificado A1, habilitar "Ambiente da NFSe Nacional – Homologação" e copiar o token de homologação; colar as migrations `20261217100000_nfse_focus.sql` (branch `nfse-focus`) e `20261219100000_virada_01_01_2027.sql` com as verificações. **Claude:** merge da NFS-e, publicar a Edge Function e o segredo; fase 2 (NFC-e/NF-e). **Contador:** perguntas 25 a 28 (NBS principalmente). |
+| 23 a 30/12 | Testes em **homologação** (NFS-e e, com a fase 2 pronta, NFC-e/NF-e: precisa do CSC de homologação da SEFAZ-RJ no painel da Focus). Equipe testa venda, caixa e movimentos. **Ensaio da importação** no PC da empresa (backup do SICNET do dia, simular os 4 importadores e conferir totais). |
+| 30/12 | O Claude lista os dados de teste do Control (vendas, caixa, movimentos, orçamentos); **apagar só com a aprovação do usuário**. |
+| 31/12, fim do dia (PC da empresa) | **Virada:** parar o SicWeb, gerar o `.bak`, "Fazer backup agora" no Control, restaurar o `.bak` (`WITH REPLACE`), simular e gravar `importar-clientes`, `importar-vendas`, `importar-produtos --atualizar-precos` e `importar-orcamentos`, conferir totais. |
+| Primeiro dia de loja aberta em 2027 | Saldo inicial de cada banco (Cadastros do financeiro) e abertura do Caixa com o valor contado (motivo "saldo da virada"). Vendas só no Control. |
+| Janeiro | NFS-e em **produção** pela Focus quando o contador confirmar o NBS (até lá, Emissor Nacional à mão e "Registrar nota" na venda). NFC-e/NF-e em produção quando testadas (até lá, SicWeb só para emitir). O teste da Focus acaba ~30 dias depois da contratação: escolher o plano antes. |
+
+#### Calendário anterior (combinado em 2026-11-27, para a virada de 10/01)
 
 Durante os testes, **vendas e caixa reais continuam só no SicWeb**. Cada problema encontrado: anotar com o número do orçamento ou da venda.
 

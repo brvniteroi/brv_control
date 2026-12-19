@@ -204,3 +204,23 @@ Cada pergunta diz **por que precisamos** e **onde a resposta entra no sistema**.
 **24. Virada em 10/01/2027** (meio do mês): há problema? Entre 01/01 e a virada as notas saem pelo SicWeb e pelo Emissor Nacional. Depois da virada, **redigitar** no SicWeb as vendas só para emitir a NFC-e é aceitável?
 - *Por quê:* fixa o calendário de dezembro.
 - *No sistema:* a data decide a função `virada_sicweb()` e o relatório de vendas.
+
+## Conferência com duas NFS-e reais (19/12/2026)
+
+O usuário mandou duas NFS-e emitidas pelo Emissor Nacional em 16 e 17/12/2026 (uma para pessoa física, outra para jurídica; os PDFs ficam fora do git).
+Elas **não batem** com a parametrização de 27/11 em um ponto. Perguntar ao contador:
+
+**25. NBS da manutenção:** as duas notas (reparo de placa da condensadora e manutenção preventiva de splits) saíram com **14.01.01 e NBS 1.2001.89.00**.
+A parametrização de 27/11 diz **NBS 1.0106.32.00** (doméstico) ou **1.2001.60.00** (não doméstico). Qual vale em 2027? O NBS escolhe o indicador da
+operação e a classificação do IBS/CBS, então precisa estar certo antes de 01/01/2027.
+- *No sistema:* o catálogo foi pré-preenchido com 1.0106.32.00 (pela parametrização). Se a resposta for outra, troca-se em lote.
+
+**26. Código de tributação municipal:** as notas mostram **14.01.01 / 001** (o "001" é o código municipal de Niterói). Para a instalação (14.06.01), qual é o
+código municipal? O Emissor Nacional escolhe sozinho ou é preciso informar?
+- *No sistema:* hoje o código municipal não é enviado. Se a prefeitura exigir, entra um campo por serviço no catálogo.
+
+**27. Série da DPS:** o emissor web usa a série **70000** (DPS 245 e 249 em dez/2026). O sistema vai usar a série **1**, com numeração própria. A NFS-e
+(279, 280...) continua uma sequência só, dada pelo Emissor Nacional. Há algum problema?
+
+**28. Nota parcelada:** a nota da igreja diz "Parcela 1 de 3": um contrato vira uma NFS-e por parcela? O sistema emite uma NFS-e por venda (lançar uma venda
+por parcela resolve, se for o caso).

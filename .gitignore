@@ -29,5 +29,8 @@ android/app/google-services.json
 # Backups (bancos e fotos)
 backups-brv/
 
-# SQL montado para o banco de uma instalação nova (gerado, sem segredo, mas não é fonte)
+# SQL montado para o banco de uma instalaï¿½ï¿½o nova (gerado, sem segredo, mas nï¿½o ï¿½ fonte)
 scripts/instalacao/saida/
+
+# Notas fiscais reais usadas para conferÃªncia (tÃªm CPF, e-mail e telefone de clientes)
+docs/notafiscal*.pdf

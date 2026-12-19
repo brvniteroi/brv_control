@@ -65,7 +65,7 @@ const COLUNAS_CONFIG =
   'serie_dps, ibs_cbs_a_partir, ibs_cbs_cst, ibs_cbs_class, consumidor_final, informacoes_complementares, updated_at';
 
 function traduzir(mensagem: string): string {
-  if (mensagem.includes('fiscal_config_ativa_completa')) return 'Para ligar a emissão, preencha o CNPJ e a inscrição municipal.';
+  if (mensagem.includes('fiscal_config_ativa_completa')) return 'Para ligar a emissão, preencha o CNPJ.';
   if (mensagem.includes('fiscal_config_cnpj_check')) return 'CNPJ inválido: informe os 14 caracteres, sem pontos.';
   if (mensagem.includes('fiscal_config_inscricao_municipal_check')) return 'Inscrição municipal inválida (só letras e números, até 15).';
   if (mensagem.includes('fiscal_config_serie_dps_check')) return 'A série da DPS vai de 1 a 49999.';

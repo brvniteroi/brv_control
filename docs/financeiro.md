@@ -220,12 +220,23 @@ não respondeu a lista de 02/12, então as regras pendentes ficam **configuráve
 
 **Roteiro para ligar (nesta ordem):**
 1. Usuário: criar a conta na Focus NFe, cadastrar a empresa, subir o **certificado A1 (.pfx)** no painel da Focus e copiar o **token de homologação**.
+   No painel (app-v2.focusnfe.com.br > Minhas empresas > editar > aba **Documentos Fiscais**): **habilitar "Ambiente da NFSe Nacional – Homologação"**
+   (depois, "– Produção") e **deixar desligada a opção "NFSe"** (essa é a do padrão próprio da prefeitura). Niterói consta como **aderente** ao Ambiente
+   Nacional na lista da Focus (conferido em 2026-12-19), então o endpoint certo é o `/v2/nfsen`, que é o que o sistema usa.
    Pedir à Focus, por escrito, a confirmação dos campos de IBS/CBS da NFS-e nacional para o Simples em 2027.
 2. Colar a migration no SQL Editor e depois a verificação ("TUDO CERTO"). Só então publicar a tela (push na `main`).
 3. Publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e criar o segredo `FOCUS_TOKEN_HOMOLOGACAO`.
-4. Vendas > Configuração fiscal: CNPJ, inscrição municipal, alíquota de 12/2026 (7,97%) e ligar a emissão em **homologação**.
+4. Vendas > Configuração fiscal: CNPJ, inscrição municipal (opcional: se a nota for recusada por inscrição não cadastrada no Emissor Nacional, apagar e tentar de novo), alíquota de 12/2026 (7,97%) e ligar a emissão em **homologação**.
 5. Testar com vendas de teste: emitir, ver o PDF, emitir com erro (cliente sem CEP, serviço sem código), cancelar. Ajustar o que a prefeitura recusar.
 6. Contador confirma os códigos e as regras; trocar para **produção** (segredo `FOCUS_TOKEN_PRODUCAO`) só depois disso, perto da virada.
+
+**Conferido na documentação da Focus em 2026-12-19** (guia da reforma tributária, lista de campos da NFS-e nacional e guia do Ambiente Nacional): todos os
+nomes de campo que o sistema envia existem com esse nome; na NFS-e nacional o emitente só informa CST e cClassTrib do IBS/CBS (não há campo de alíquota
+nem de valor: o Ambiente Nacional calcula), como foi feito. Ajustes feitos na migration por causa disso (ainda não aplicada): inscrição municipal opcional
+(a Focus avisa que em alguns municípios ela precisa ser omitida), percentual do Simples com 2 casas, nome do tomador até 150 caracteres e e-mail só até 80.
+O guia da Focus diz que a emissão no Ambiente Nacional passa a ser obrigatória para ME/EPP do Simples a partir de novembro de 2026 (data sujeita a mudança).
+Para a fase 2, o exemplo de NF-e do guia é de **regime normal** (com alíquotas de teste de CBS 0,9% e IBS 0,1%); para o Simples vai ser preciso a
+documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML.html) e a confirmação do contador.
 
 **Fase 2 (até 01/03/2027):** NFC-e e NF-e pela mesma Edge Function e o mesmo cartão (o CSC vai só no painel da Focus); depois, um botão "Emitir notas" que
 emite as duas da venda de uma vez. Webhook da Focus no lugar da consulta, se o volume pedir.

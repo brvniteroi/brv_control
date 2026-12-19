@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS public.fiscal_config (
   informacoes_complementares TEXT CHECK (informacoes_complementares IS NULL OR length(informacoes_complementares) <= 1000),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_by UUID DEFAULT auth.uid() REFERENCES public.profiles(id) ON DELETE SET NULL,
-  CONSTRAINT fiscal_config_ativa_completa CHECK (NOT nfse_ativa OR (cnpj IS NOT NULL AND inscricao_municipal IS NOT NULL))
+  CONSTRAINT fiscal_config_ativa_completa CHECK (NOT nfse_ativa OR cnpj IS NOT NULL)
 );
 INSERT INTO public.fiscal_config (id) VALUES (TRUE) ON CONFLICT (id) DO NOTHING;
 
@@ -267,8 +267,9 @@ BEGIN
   IF NOT c.nfse_ativa THEN
     v_erros := array_append(v_erros, 'A emissão da NFS-e pelo sistema está desligada (Vendas > Configuração fiscal).');
   END IF;
-  IF c.cnpj IS NULL OR c.inscricao_municipal IS NULL THEN
-    v_erros := array_append(v_erros, 'Falta o CNPJ ou a inscrição municipal da empresa (Vendas > Configuração fiscal).');
+  -- A inscrição municipal é opcional: a Focus pede para omiti-la onde ela não está registrada no Emissor Nacional.
+  IF c.cnpj IS NULL THEN
+    v_erros := array_append(v_erros, 'Falta o CNPJ da empresa (Vendas > Configuração fiscal).');
   END IF;
   IF d.amount_cents <= 0 THEN
     v_erros := array_append(v_erros, 'O valor dos serviços desta venda é zero.');
@@ -368,13 +369,13 @@ BEGIN
     'informacoes_complementares', nullif(btrim(coalesce(c.informacoes_complementares, '')), ''));
   IF c.opcao_simples = 3 THEN
     v_p := v_p || jsonb_build_object('regime_tributario_simples_nacional', c.regime_apuracao_simples,
-                                     'percentual_total_tributos_simples_nacional', v_aliq);
+                                     'percentual_total_tributos_simples_nacional', round(v_aliq, 2));
   END IF;
   IF v_doc <> '' THEN
     v_p := v_p || jsonb_build_object(
       CASE WHEN length(v_doc) = 11 THEN 'cpf_tomador' ELSE 'cnpj_tomador' END, v_doc,
-      'razao_social_tomador', left(s.customer_name, 300),
-      'email_tomador', nullif(btrim(coalesce(cli.email, '')), ''),
+      'razao_social_tomador', left(s.customer_name, 150),
+      'email_tomador', CASE WHEN length(btrim(coalesce(cli.email, ''))) BETWEEN 1 AND 80 THEN btrim(cli.email) END,
       'telefone_tomador', v_tel);
     IF v_cep IS NOT NULL THEN
       v_p := v_p || jsonb_build_object(

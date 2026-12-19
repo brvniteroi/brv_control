@@ -85,6 +85,16 @@ BEGIN
      OR v_json->'payload'->>'codigo_indicador_operacao' <> '020201' THEN
     RAISE EXCEPTION 'FALHOU 5d: IBS/CBS errados %', v_json->'payload';
   END IF;
+  -- Inscrição municipal é opcional: em branco, a nota sai sem ela (sem erro); preenchida, vai no JSON
+  IF v_json->'payload'->>'inscricao_municipal_prestador' <> '123456' THEN
+    RAISE EXCEPTION 'FALHOU 5e: inscrição municipal não foi na nota %', v_json->'payload';
+  END IF;
+  UPDATE public.fiscal_config SET inscricao_municipal = NULL WHERE id;
+  v_json := public.nfse_previa(v_venda);
+  IF jsonb_array_length(v_json->'erros') <> 0 OR v_json->'payload' ? 'inscricao_municipal_prestador' THEN
+    RAISE EXCEPTION 'FALHOU 5f: sem inscrição municipal deu erro ou mandou o campo %', v_json;
+  END IF;
+  UPDATE public.fiscal_config SET inscricao_municipal = '123456' WHERE id;
 
   -- 6. Serviços com códigos diferentes, ou sem código, bloqueiam
   v_venda2 := public.venda_concluir(jsonb_build_object('customer_id', v_cliente,

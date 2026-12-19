@@ -320,7 +320,11 @@ export default function ConfiguracaoFiscal() {
                   className={CAMPO}
                 />
               </Campo>
-              <Campo rotulo="Inscrição municipal" id="fis-im">
+              <Campo
+                rotulo="Inscrição municipal (opcional)"
+                id="fis-im"
+                dica="Deixe em branco se a nota recusar por inscrição municipal não cadastrada no Emissor Nacional."
+              >
                 <input
                   id="fis-im"
                   value={config.inscricao_municipal ?? ''}

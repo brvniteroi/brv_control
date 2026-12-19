@@ -1696,7 +1696,7 @@ Uma venda com produtos e serviços tem **duas notas**: produtos em NFC-e ou NF-e
     texto: `
 Em **Vendas > Configuração fiscal** (administrador e acesso financeiro completo).
 - **Alíquota efetiva do Simples**: o contador manda todo mês. Escolha o mês, digite a alíquota (ex.: 7,97) e **Gravar**. Sem a alíquota do mês da venda, a NFS-e não sai. Quem tem acesso financeiro completo grava e corrige.
-- **Emissão da NFS-e** (só o administrador): liga ou desliga a emissão, escolhe **Homologação** (teste) ou **Produção**, CNPJ, inscrição municipal, município (Niterói = 3303302) e a série da DPS.
+- **Emissão da NFS-e** (só o administrador): liga ou desliga a emissão, escolhe **Homologação** (teste) ou **Produção**, CNPJ, inscrição municipal (opcional: em branco, a nota vai sem ela, para quando o Emissor Nacional não a tem cadastrada), município (Niterói = 3303302) e a série da DPS.
 - **Simples Nacional e IBS/CBS**: valores combinados com o contador (ME/EPP, tudo pelo Simples, CST 000, cClassTrib 000001). IBS/CBS vão nas notas com competência a partir da data informada (01/01/2027).
 - **Serviços sem código fiscal**: a lista mostra o que ainda não emite. Preencha no **Catálogo**.
 ! Comece sempre em **Homologação**. Só passe para **Produção** depois de emitir e cancelar notas de teste sem problema. O certificado digital fica no painel da Focus NFe, nunca no sistema.

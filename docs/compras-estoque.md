@@ -15,7 +15,7 @@ banco, services e ajuda F1 com o Claude, no mesmo método do PMOC, das Placas e 
 1. **Focus "NF-e recebidas"** (`docs/focusnfe-api-docs/docs/07-api-documentos-recebidos/`): com o certificado A1 já cadastrado, a Focus consulta na Receita
    toda NF-e emitida contra o CNPJ da BRV e guarda os arquivos. Sem manifestação vem só o **resumo** (emitente, valor, chave); a **ciência da operação**
    libera o XML completo; depois, **confirmação** (ou desconhecimento / operação não realizada, com justificativa). Busca incremental pelo campo `versao`
-   (guardar o maior por CNPJ). **Falta o usuário confirmar com a Focus se o serviço está no plano contratado ou é cobrado à parte.**
+   (guardar o maior por CNPJ). **Custo (confirmado pelo usuário com a Focus em 2026-12-20):** está no plano; o plano cobre 100 notas por mês e o excedente custa R$ 0,11 por nota, seja de saída (emitida) ou de entrada (recebida).
 2. **Arquivo XML** que o fornecedor manda por e-mail (obrigação dele): lido no navegador por `src/utils/xmlNfe.ts` (`lerXmlNfe`, `avisosXmlNfe`; testado em
    2026-12-20 com nota de exemplo: itens, frete, IPI, ICMS-ST, duplicatas e total conferem).
 3. **Digitar** só para o caso raro de compra sem NF-e em nome da BRV.

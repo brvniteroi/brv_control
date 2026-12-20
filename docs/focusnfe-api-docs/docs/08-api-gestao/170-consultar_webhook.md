@@ -1,0 +1,152 @@
+<!-- Fonte: https://doc.focusnfe.com.br/reference/consultar_webhook -->
+
+---
+updatedAt: 2026-12-09T19:36:12.000Z
+agentTools:
+  projectIndex: https://doc.focusnfe.com.br/llms.txt
+---
+
+# Consultar por ID
+
+# OpenAPI definition
+
+```json
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Webhooks",
+    "version": "2.0.0",
+    "contact": {
+      "name": "Focus NFe Suporte",
+      "email": "suporte@focusnfe.com.br"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": "https://focusnfe.com.br"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.focusnfe.com.br/v2",
+      "description": "Servidor de Produção"
+    },
+    {
+      "url": "https://homologacao.focusnfe.com.br/v2",
+      "description": "Servidor de Homologação"
+    }
+  ],
+  "security": [
+    {
+      "BasicAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Webhooks",
+      "description": "Operações relacionadas a criação, consulta, exclusão e teste de gatilhos"
+    }
+  ],
+  "paths": {
+    "/hooks/{id}": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Consultar por ID",
+        "operationId": "consultar_webhook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador do gatilho",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gatilho encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hook"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "Autenticação com usuário e senha (HTTP Basic). O usuário é o token da API e a senha deve ser deixada em branco."
+      }
+    },
+    "schemas": {
+      "Hook": {
+        "title": "Gatilho",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "authorization": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorization_header": {
+            "type": "string",
+            "nullable": true
+          },
+          "event": {
+            "type": "string",
+            "description": "Evento monitorado",
+            "enum": [
+              "nfe",
+              "nfse",
+              "nfsen",
+              "nfce_contingencia",
+              "nfe_recebida",
+              "nfe_recebida_falha_consulta",
+              "nfsen_recebida",
+              "cte_recebida",
+              "inutilizacao",
+              "cte",
+              "mdfe",
+              "nfcom",
+              "nfce_consulta_automatica",
+              "nfce_cancelamento_substituicao"
+            ]
+          },
+          "cnpj": {
+            "type": "string",
+            "description": "CNPJ vinculado ao gatilho"
+          },
+          "cpf": {
+            "type": "string",
+            "description": "CPF vinculado ao gatilho"
+          }
+        },
+        "example": {
+          "id": "Vj5rmkBq",
+          "url": "http://minha.url/nfe",
+          "authorization": null,
+          "authorization_header": null,
+          "event": "nfe",
+          "cnpj": "12345678000123"
+        }
+      }
+    }
+  }
+}
+```

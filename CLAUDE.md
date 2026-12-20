@@ -217,7 +217,8 @@ TUDO CERTO** e conferidas no banco; branch `nfe-focus` juntada na `main` e publi
 em homologação. **Testes de 19/12:** NFC-e nº 1 autorizada e cancelada, NFC-e nº 2 e **NFS-e nº 1 autorizadas** (VND-30005), depois das migrations
 `20261219120000_nfse_imovel.sql` e `20261219130000_nfse_imovel_homologacao.sql` (indDest e grupo do imóvel; aplicadas). **"IBS/CBS a partir de" está em
 01/12/2026 só para os testes: voltar para 01/01/2027.** Vendas de teste VND-30004 e VND-30005 a cancelar. Falta: (1) preencher o NCM que falta (132 produtos);
-(2) terminar os testes (cancelar NFS-e, manutenção 050102, NF-e para empresa com IE, NFS-e de dezembro sem IBS/CBS) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; (3) produção só depois das respostas do contador (perguntas 25 a 34
+(2) terminar os testes (cancelar NFS-e, manutenção 050102, NF-e para empresa com IE, NFS-e de dezembro sem IBS/CBS) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md` (documentação offline da API da Focus em
+`docs/focusnfe-api-docs/`, consultar antes de mexer na integração); (3) produção só depois das respostas do contador (perguntas 25 a 34
 em `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Ao ligar tudo em
 produção, apagar este lembrete.
 

@@ -286,6 +286,17 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   **Resultado (2026-12-19, 22:40): NFS-e nº 1 AUTORIZADA em homologação** (VND-30005, instalação com CPF e endereço, IBS/CBS CST 000 /
   cClassTrib 000001, indicador 020201 com o imóvel), junto com a NFC-e nº 2. Falta testar: cancelar a NFS-e, NFS-e de manutenção (050102),
   NF-e para empresa com IE e a NFS-e com competência de dezembro sem IBS/CBS (data de volta para 01/01/2027).
+- **Documentação offline da Focus** (2026-12-19, trazida pelo usuário): `docs/focusnfe-api-docs/` (README com índice; 202 páginas em
+  `docs/`; o arquivo único `FOCUSNFE_API_COMPLETO.md` do pacote ficou de fora por repetir tudo). Consultar antes de mexer na integração.
+  O que ela confirmou ou acrescentou:
+  - Limite de **100 requisições por minuto por token** (HTTP 429); a consulta da Edge Function (até 5 vezes, a cada 2 s) cabe folgada no nosso volume.
+    Webhook continua para depois.
+  - **Simples Nacional obrigado ao Ambiente Nacional da NFS-e a partir de 01/11/2026**, em qualquer município (`/v2/nfsen`, como já fazemos).
+  - NFS-e nacional: `codigo_verificacao` é a chave de 50 dígitos (é o que aparece na tela); cancelamento síncrono por DELETE com `justificativa`.
+  - NFC-e/NF-e com IBS/CBS (CST 000 / cClassTrib 000001): campos `ibs_cbs_base_calculo`, `ibs_uf_aliquota`/`_valor`, `ibs_mun_aliquota`/`_valor`,
+    `cbs_aliquota`/`_valor` (os que mandamos); `ibs_valor_total` a Focus calcula sozinha.
+  - **Pendente:** a NFC-e lista como obrigatórios no item `quantidade_tributavel`, `valor_unitario_tributavel` e `unidade_tributavel`. Não mandamos
+    (a Focus copia da unidade comercial: as NFC-e nº 1 e 2 saíram autorizadas). Mandar explicitamente se alguma nota for recusada por isso.
 - Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
 
 ## Data prevista da virada (2026-11-25)

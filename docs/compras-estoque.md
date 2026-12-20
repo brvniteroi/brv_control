@@ -52,6 +52,11 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 - **Pagar** gera a saída no extrato (`financial_movements`, origem nova `conta_pagar`), com juros/multa e desconto. **Estornar pagamento** estorna esse
   movimento e reabre a conta. Editar só a aberta; cancelar com motivo.
 - Visão geral do Financeiro ganha o resumo "A pagar" (vencidas, hoje, próximos 7 dias).
+- **Relatório "Despesas do mês" (pedido do usuário, 2026-12-20; entra nesta etapa):** Relatórios > Despesas, só admin e nível financeiro completo.
+  Por categoria (valor, % do total, comparação com o mês anterior e o mesmo mês do ano anterior); pago no mês x a pagar no mês (contas abertas que
+  vencem no mês); lista detalhada (data, fornecedor, descrição, conta de saída, forma); CSV. Despesa = saída do extrato com categoria de despesa
+  (origens `conta_pagar` e `avulso`), sem transferência, ajuste de caixa nem estorno (e sem o movimento estornado). Até a virada mostra pouco: as
+  despesas antigas estão no SicWeb (`TABCP*`, não importadas). Ajuda F1 junto.
 
 ## Ordem de trabalho
 1. ~~Contrato de dados (`src/types/compras.ts`) e leitor de XML (`src/utils/xmlNfe.ts`)~~ (Claude, 2026-12-20).
@@ -59,4 +64,5 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 3. Auditoria do Claude (`docs/gemini/compras-estoque-auditoria.md`).
 4. Migration + verificação + ensaio (Claude); o usuário cola no SQL Editor.
 5. Services e ligação das telas (`USAR_BANCO_*`), baixa pela venda, Edge Function da Focus (NF-e recebidas).
-6. Ajuda F1 (seções Estoque e Financeiro) e teste com o usuário.
+6. Relatório "Despesas do mês" (função no banco + tela em Relatórios).
+7. Ajuda F1 (seções Estoque, Financeiro e Relatórios) e teste com o usuário.

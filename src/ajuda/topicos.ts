@@ -28,6 +28,7 @@ export type TelaAjuda =
   | 'relatorios'
   | 'relatorio-vendas'
   | 'relatorio-produtos'
+  | 'relatorio-despesas'
   | 'vendas-sicweb'
   | 'equipe'
   | 'oficina'
@@ -52,6 +53,11 @@ export type TelaAjuda =
   | 'financeiro-caixa'
   | 'financeiro-movimentos'
   | 'financeiro-cadastros'
+  | 'financeiro-contas-pagar'
+  | 'estoque'
+  | 'estoque-movimentacoes'
+  | 'estoque-notas'
+  | 'estoque-contagem'
   | 'vendedores'
   | 'configuracao-fiscal'
   | 'configuracoes';
@@ -79,6 +85,7 @@ export const SECOES = [
   'Avaliação do cliente',
   'Vendas',
   'Financeiro',
+  'Estoque',
   'Oficina',
   'Placas',
   'PMOC',
@@ -105,6 +112,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   relatorios: 'Relatórios',
   'relatorio-vendas': 'Relatório de vendas',
   'relatorio-produtos': 'Produtos vendidos',
+  'relatorio-despesas': 'Despesas do mês',
   'vendas-sicweb': 'Vendas antigas',
   equipe: 'Equipe',
   oficina: 'Oficina',
@@ -129,6 +137,11 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   'financeiro-caixa': 'Caixa da loja',
   'financeiro-movimentos': 'Movimentos',
   'financeiro-cadastros': 'Cadastros do financeiro',
+  'financeiro-contas-pagar': 'Contas a pagar',
+  estoque: 'Saldo do estoque',
+  'estoque-movimentacoes': 'Movimentações do estoque',
+  'estoque-notas': 'Notas de compra',
+  'estoque-contagem': 'Contagem do estoque',
   vendedores: 'Vendedores',
   'configuracao-fiscal': 'Configuração fiscal',
   configuracoes: 'Dados da empresa',
@@ -196,7 +209,8 @@ O menu fica à esquerda. No celular, toque no ícone ☰ no alto para abrir.
 - **Relatórios**: atividades por técnico, gráficos, tipos de serviço e Garantia BRV.
 - **Oficina**: equipamentos recolhidos para conserto na loja, da entrada à devolução.
 - **Placas**: reparo de placas eletrônicas do laboratório (Kanban, clientes de placas e, só para quem tem acesso, o financeiro) e o apoio técnico (fichas, códigos de erro e manuais).
-Clique no nome de um grupo (Serviços, Cadastros, Relatórios, Placas) para abrir ou fechar a lista.
+- **Estoque**: **Saldo** e **Movimentações** dos produtos; para o acesso financeiro completo, também **Notas de compra** e **Contagem**.
+Clique no nome de um grupo (Serviços, Cadastros, Relatórios, Placas, Estoque) para abrir ou fechar a lista.
 `,
   },
   {
@@ -1274,11 +1288,29 @@ Em **Relatórios > Produtos vendidos** (só administrador).
 - Produto com quantidade **zero** vendeu no ano anterior e não vendeu agora (cartão **Sem venda no período**; eles ficam no fim da lista).
 - Filtre por **categoria** ou busque por produto, fabricante ou código. **Baixar planilha (CSV)** leva a lista filtrada.
 - **Nº de vendas** mostra a frequência: muita quantidade em poucas vendas pode ter sido um serviço grande e não se repetir.
-! **O estoque não é considerado**: confira o que há na loja antes de comprar.
+! **O estoque não é considerado** nesta lista: confira o saldo em **Estoque > Saldo** (aba **Abaixo do mínimo**) antes de comprar.
 ! Se um **serviço** aparecer na lista, ele está marcado como produto. Corrija o tipo em **Vendas > Catálogo**.
 - Itens de produtos apagados do SicWeb não têm nome e ficam fora (o valor aparece abaixo da lista).
 `,
-    veja: ['relatorio-vendas'],
+    veja: ['relatorio-vendas', 'estoque-como-funciona'],
+  },
+  {
+    id: 'relatorio-despesas',
+    titulo: 'Despesas do mês',
+    secao: 'Relatórios',
+    telas: ['relatorio-despesas', 'financeiro-contas-pagar', 'relatorios'],
+    palavras: 'despesas gastos mes categoria pago a pagar contas comparar mes anterior ano passado fornecedor planilha csv',
+    texto: `
+Em **Relatórios > Despesas**, só para o acesso financeiro **completo**. Mostra o que a empresa gastou no mês, por categoria.
+- Escolha o mês com as setas ou no campo do mês. Abre no mês atual.
+- Os cartões trazem o **pago** no mês (com a variação contra o mês anterior e o mesmo mês do ano passado), o que ainda está **a pagar** no mês (e quantas contas já venceram) e o **total** dos dois.
+- A tabela de categorias mostra **Pago**, **% do mês**, **Mês anterior**, **Mesmo mês, ano passado** e **A pagar no mês**. Clique numa categoria para ver só os pagamentos dela; clique de novo para voltar a todas.
+- **Pagamentos do mês**: cada saída, com data, fornecedor, descrição, conta e forma. **A pagar no mês**: as contas em aberto que vencem no mês (vencida em vermelho).
+- **Baixar planilha (CSV)** leva os pagamentos e as contas a pagar que estão na tela.
+- Entram as saídas com **categoria de despesa**: contas pagas, despesas avulsas de **Movimentos** e tarifas de cartão. Ficam fora as transferências entre contas, os ajustes do caixa e os pagamentos estornados.
+! Retirada do Caixa (sangria) não tem categoria e não aparece aqui. Para a despesa contar no relatório, lance-a em **Contas a pagar** ou como lançamento avulso em **Movimentos**.
+`,
+    veja: ['contas-pagar', 'financeiro-movimentos'],
   },
   {
     id: 'vendas-sicweb',
@@ -1468,8 +1500,9 @@ Cada item do catálogo é **Produto** (sai na nota de produto, NFC-e ou NF-e) ou
 ! **Não use "mão de obra" nem "M.O"** no nome do item nem na descrição de notas: a contabilidade orientou, por causa do Simples Nacional. Escreva o serviço ("Instalação de ...", "Serviço de ...").
 - Para serviço sem item próprio, use **Serviço de manutenção e conserto de ar-condicionado** ou **Serviço de instalação de ar-condicionado**. São separados porque o código da nota de serviço é diferente.
 - Quando o preço de venda muda, o sistema guarda a data do reajuste.
+- **Controla estoque** (só produto): o saldo passa a ser contado. O **Estoque atual** aparece só para leitura: ele muda pela nota de compra, pela venda, por ajuste ou pela contagem (menu **Estoque**). O **Estoque mínimo** pode ser mudado aqui.
 `,
-    veja: ['catalogo-revisar-tipos', 'catalogo-dados-fiscais'],
+    veja: ['catalogo-revisar-tipos', 'catalogo-dados-fiscais', 'estoque-como-funciona'],
   },
   {
     id: 'catalogo-revisar-tipos',
@@ -1618,7 +1651,7 @@ Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador
 - Venda sem pagamento (**A receber**) ou paga em parte exige cliente cadastrado.
 - Registrar pagamento exige acesso financeiro (caixa ou completo). Desconto acima de **10%** exige acesso completo.
 - Venda que vem de orçamento traz os itens, o desconto e o frete, e o orçamento fica **Convertido**.
-- A venda ainda não baixa o estoque.
+- A venda **baixa o estoque** dos produtos que controlam estoque; cancelar a venda devolve. Falta de saldo não impede a venda (o saldo fica negativo).
 `,
     veja: ['venda-receber-cancelar', 'venda-notas', 'setas-teclado'],
   },
@@ -1798,6 +1831,112 @@ Ficam nos cadastros do Financeiro, só para o acesso completo. Nada se exclui: d
 ! As maquininhas começam com **taxa zero**. Cadastre as taxas reais antes de registrar vendas no cartão: a venda já lançada não é recalculada.
 `,
     veja: ['venda-nova'],
+  },
+  {
+    id: 'contas-pagar',
+    titulo: 'Contas a pagar: cadastrar, pagar e estornar',
+    secao: 'Financeiro',
+    telas: ['financeiro-contas-pagar', 'financeiro'],
+    palavras: 'contas a pagar boleto fornecedor vencimento vencida pagar parcela parcelada repetir todo mes aluguel luz agua internet estornar cancelar juros multa desconto',
+    texto: `
+Em **Financeiro > Contas a pagar**, só para o acesso **completo**. As parcelas das notas de compra caem aqui sozinhas, quando a nota é lançada.
+- Abas **Abertas**, **Vencidas**, **Próximos 7 dias**, **Pagas**, **Canceladas** e **Todas**. Os selos mostram **A vencer**, **Vence hoje**, **Vencida** (há quantos dias) e **Paga** (com a data).
+**Nova conta**
+1. Clique em **Nova conta** e escolha: **Única**, **Parcelada** (divide o **Valor total** pelo **Nº de parcelas**, um mês de distância entre elas) ou **Repetir todo mês** (aluguel, luz, internet: o mesmo **Valor de cada mês** pelo **Nº de meses**).
+2. Preencha **Descrição**, **Categoria**, valor e **1º vencimento**. **Fornecedor (opcional)**, **Documento** e **Observação** ajudam a achar depois.
+3. **Salvar conta**.
+**Pagar**
+1. Na linha da conta, **Pagar**.
+2. Escolha a **Conta de saída** (banco ou Caixa BRV) e a **Forma**. Informe **Juros / multa (R$)** ou **Desconto (R$)**, se houver: o **Valor pago** é recalculado.
+3. **Confirmar pagamento**. O pagamento entra em **Movimentos**, com a categoria da conta, e aparece no relatório **Despesas**.
+- Pelo Caixa BRV, a forma é **Dinheiro** e a data é a de hoje. Nos bancos, a data não pode ser futura.
+- **Estornar pagamento** desfaz um pagamento feito por engano: o extrato ganha o lançamento contrário e a conta volta a ficar em aberto. Pede o motivo.
+- **Cancelar** tira a conta da lista sem pagar (ex.: boleto em duplicidade). Na conta repetida, escolha **Só esta** ou **Esta e as próximas**.
+- **Editar** muda descrição, categoria, valor e vencimento de uma conta em aberto.
+- Na **Visão geral** do Financeiro, o cartão **A pagar** mostra as vencidas, as de hoje e as dos próximos 7 dias.
+! Conta paga não se apaga: para corrigir, estorne e pague de novo.
+`,
+    veja: ['relatorio-despesas', 'compras-lancar-nota', 'financeiro-movimentos'],
+  },
+  // ───────────── Estoque e notas de compra (2026-12-20, docs/compras-estoque.md) ─────────────
+  {
+    id: 'estoque-como-funciona',
+    titulo: 'Como o estoque funciona',
+    secao: 'Estoque',
+    telas: ['estoque', 'estoque-movimentacoes', 'catalogo'],
+    palavras: 'estoque saldo quantidade minimo abaixo zerado negativo controla estoque baixa venda entrada nota custo medio',
+    texto: `
+O saldo de cada produto **só muda por quatro caminhos**: a **nota de compra** lançada (entra), a **venda** (sai), o **ajuste** e a **contagem**. Não se digita o saldo no Catálogo.
+- Só conta estoque o produto com **Controla estoque** marcado no Catálogo. Serviço nunca tem estoque.
+- A **venda** baixa o saldo na hora em que é concluída; **cancelar a venda** devolve.
+- O saldo pode ficar **negativo**: a venda nunca é barrada por falta de estoque. O negativo avisa que falta lançar uma nota ou fazer a contagem.
+- **Estoque > Saldo**: abas **Todos**, **Abaixo do mínimo**, **Zerados** e **Negativos**; selos **OK**, **Baixo**, **Zerado** e **Negativo**. Clique no produto para ver as últimas movimentações e mudar o **Estoque mínimo**.
+- **Estoque > Movimentações**: tudo o que entrou e saiu, com o tipo (**Entrada de nota**, **Estorno de nota**, **Saída por venda**, **Estorno de venda**, **Ajuste**, **Contagem**), quem fez e quando.
+- Todo o escritório consulta o saldo. Custo, nota de compra, ajuste e contagem são só do acesso financeiro **completo**.
+> **Custo médio**: a cada nota lançada com **Atualizar custo** marcado, o custo do produto vira a média entre o que havia no estoque e o que chegou. O custo de compra inclui frete, IPI e ICMS-ST da nota, menos o desconto.
+`,
+    veja: ['estoque-ajuste-contagem', 'compras-lancar-nota'],
+  },
+  {
+    id: 'compras-buscar-notas',
+    titulo: 'Notas de compra: buscar na Receita, importar XML ou digitar',
+    secao: 'Estoque',
+    telas: ['estoque-notas'],
+    palavras: 'nota de compra nfe recebida fornecedor xml importar buscar receita focus digitar manual chave acesso pendente lancada ignorada resumo',
+    texto: `
+Em **Estoque > Notas de compra**, só para o acesso **completo**. A nota entra de três jeitos, sem digitar item por item:
+- **Buscar notas novas**: traz da Receita (pela Focus NFe) as notas emitidas para o CNPJ da empresa. Chegam como **Resumo** (fornecedor, valor e data); os itens vêm quando você clica em **Dar entrada**.
+- **Importar XML**: escolha um ou vários arquivos XML que o fornecedor mandou por e-mail. Nota já importada aparece como **Já importada** e não entra de novo.
+- **Digitar nota**: para compra sem nota eletrônica (recibo, nota de papel). Informe fornecedor, número, emissão e os itens.
+- Abas **Pendentes** (falta lançar), **Lançadas**, **Ignoradas** e **Todas**. A mesma nota nunca entra duas vezes: a chave de acesso é única.
+- **Ignorar** é para nota que não mexe no estoque nem no financeiro (ex.: remessa, conserto, compra pessoal). Pede o motivo; **Voltar para pendente** desfaz.
+- **Mais > Desconhecer** (não reconheço esta compra) e **Operação não realizada** avisam a Receita. A justificativa tem de 15 a 255 caracteres.
+- Selo **Cancelada pelo fornecedor**: a nota foi cancelada na Receita e fica só para consulta.
+> A busca na Receita conta no pacote da Focus NFe (100 notas por mês, somando as emitidas e as recebidas).
+`,
+    veja: ['compras-lancar-nota'],
+  },
+  {
+    id: 'compras-lancar-nota',
+    titulo: 'Dar entrada numa nota de compra',
+    secao: 'Estoque',
+    telas: ['estoque-notas'],
+    palavras: 'dar entrada lancar nota vincular produto catalogo fator caixa unidade conversao custo preco venda parcelas boleto contas a pagar desfazer entrada fornecedor novo',
+    texto: `
+1. Abra a nota pendente e clique em **Dar entrada** (na nota vinda da Receita, o sistema busca os itens; leva alguns segundos).
+2. **Fornecedor**: se o CNPJ ainda não está cadastrado, aparece **Fornecedor novo: será cadastrado**. **Trocar fornecedor** escolhe outro.
+3. Em cada linha, escolha o **Produto do catálogo**. O sistema sugere pelo que você usou da última vez com o mesmo fornecedor (selo **lembrado**) ou pelo código de barras (**cód. barras**). Produto que não existe: **+ Cadastrar este produto**.
+4. **Ação**: **Estoque** (entra no saldo), **Sem estoque** (custo, sem saldo: material de consumo) ou **Ignorar** (fica fora da entrada).
+5. **Fator**: quantas unidades do catálogo vêm em cada unidade da nota. Ex.: a nota diz 2 CX e cada caixa tem 15 peças: fator **15**, entram 30.
+6. **Atualizar custo** recalcula o custo médio. **Novo preço** muda o preço de venda já na entrada (opcional).
+7. **Contas a pagar**: as parcelas vêm do XML. Confira **Vencimento** e **Valor (R$)**, use **+ Parcela** para acrescentar e escolha a categoria (**Compra de materiais**). Sem parcela, o sistema pergunta se a compra já foi paga.
+8. **Lançar nota**. Marque **Confirmar a operação na Receita** para avisar que a compra foi recebida.
+- A soma das parcelas tem de bater com o valor da nota.
+- **Desfazer entrada** (pede o motivo): o estoque volta e as contas em aberto são canceladas. O custo do produto **não** volta. Se alguma parcela já foi paga, estorne o pagamento em **Contas a pagar** antes.
+`,
+    veja: ['compras-buscar-notas', 'contas-pagar', 'estoque-como-funciona'],
+  },
+  {
+    id: 'estoque-ajuste-contagem',
+    titulo: 'Ajustar o estoque e fazer a contagem',
+    secao: 'Estoque',
+    telas: ['estoque', 'estoque-contagem'],
+    palavras: 'ajuste ajustar perda quebra uso na loja achado contagem inventario balanco conferencia contar prateleira',
+    texto: `
+Ajuste e contagem são só do acesso financeiro **completo**.
+**Ajuste** (um produto, um motivo)
+1. Em **Estoque > Saldo**, clique em **Ajustar**.
+2. Escolha o **Produto** e informe a **Nova quantidade** (o que há de fato) ou a **Diferença** (+ entra, − sai).
+3. Escolha o **Motivo** (**Perda**, **Quebra**, **Uso na loja**, **Achado na conferência**, **Correção de lançamento** ou **Outro**) e **Salvar ajuste**.
+**Contagem** (vários produtos de uma vez, o inventário)
+1. Em **Estoque > Contagem**, escolha **Só os que controlam estoque** ou **Todos os produtos** e filtre por categoria, se quiser contar por partes.
+2. Digite o **Contado** de cada produto. Linha em branco não muda nada.
+3. **Aplicar contagem**, informe o motivo e **Confirmar e aplicar**. Só os produtos com diferença ganham movimentação.
+- Produto que ainda não controla estoque passa a controlar quando é contado (caixa **Controlar estoque**).
+- **Limpar contagem** apaga o que foi digitado, sem mexer no estoque.
+! Ajuste e contagem não se desfazem: errou, faça outro ajuste com o motivo **Correção de lançamento**.
+`,
+    veja: ['estoque-como-funciona'],
   },
   {
     id: 'orcamentos-sicweb',
@@ -2016,6 +2155,7 @@ Depois da visita, o relatório do mês fica disponível por **link público** (o
 const MODULO_DA_SECAO: Record<string, Modulo> = {
   Vendas: 'vendas',
   Financeiro: 'financeiro',
+  Estoque: 'estoque',
   Oficina: 'oficina',
   Placas: 'placas',
   PMOC: 'pmoc',
@@ -2028,6 +2168,7 @@ const MODULO_DO_TOPICO: Record<string, Modulo> = {
   'relatorio-vendas': 'vendas',
   'calor-vendas': 'vendas',
   'relatorio-produtos': 'vendas',
+  'relatorio-despesas': 'financeiro',
   'oficina-elgin-sem-sinal': 'oficina',
 };
 

@@ -70,9 +70,8 @@ export function CatalogoFormModal({
     item?.cost_price_cents != null ? centavosParaTextoInput(item.cost_price_cents) : '',
   );
   const [controlaEstoque, setControlaEstoque] = useState(item?.controls_stock ?? true);
-  const [estoqueAtual, setEstoqueAtual] = useState(
-    item ? String(item.stock_quantity) : '0',
-  );
+  // Saldo só para ler: muda pela nota de compra, venda, ajuste ou contagem (menu Estoque; o banco recusa editar aqui)
+  const estoqueAtual = item ? String(item.stock_quantity).replace('.', ',') : '0';
   const [estoqueMinimo, setEstoqueMinimo] = useState(
     item ? String(item.min_stock_quantity) : '0',
   );
@@ -166,7 +165,6 @@ export function CatalogoFormModal({
       sale_price_cents: vendaCentavos,
       cost_price_cents: custoCentavos,
       controls_stock: tipo === 'produto' ? controlaEstoque : false,
-      stock_quantity: tipo === 'produto' && controlaEstoque ? Number(estoqueAtual) || 0 : 0,
       min_stock_quantity: tipo === 'produto' && controlaEstoque ? Number(estoqueMinimo) || 0 : 0,
       active: ativo,
       is_frequent: frequente,
@@ -407,11 +405,12 @@ export function CatalogoFormModal({
                   <input
                     id="cat-est-atual"
                     type="text"
-                    inputMode="decimal"
                     value={estoqueAtual}
-                    onChange={(e) => setEstoqueAtual(e.target.value)}
-                    className={INPUT}
+                    readOnly
+                    title="O saldo muda pela nota de compra, pela venda, por ajuste ou pela contagem (menu Estoque)."
+                    className={`${INPUT} cursor-not-allowed bg-slate-100 text-slate-600`}
                   />
+                  <p className="mt-1 text-[11px] text-slate-500">Muda pela nota, venda, ajuste ou contagem (Estoque).</p>
                 </div>
                 <div>
                   <label htmlFor="cat-est-min" className="block text-xs font-medium text-slate-700">

@@ -64,9 +64,15 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 3. Auditoria do Claude (`docs/gemini/compras-estoque-auditoria.md`).
 4. Migration `20261220100000_compras_estoque.sql` + verificação `supabase/verificacao/compras_estoque.sql` (escritas em 2026-12-20;
    ensaio local em banco vazio passou: TUDO CERTO; inclui a função do relatório de despesas e as funções que a Edge Function da Focus vai
-   chamar, `compra_focus_registrar` e `compra_manifestacao_registrar`, só service_role). **Falta o usuário colar no SQL Editor.**
+   chamar, `compra_focus_registrar` e `compra_manifestacao_registrar`, só service_role). **Aplicada pelo usuário em 2026-12-20, verificação TUDO CERTO.**
    A venda baixa o estoque por gatilho (`sale_items_baixa_estoque`, `sales_devolve_estoque`): as funções `venda_*` não mudaram.
-   O saldo no catálogo deixa de ser editável (gatilho `catalog_items_protege_saldo`): a tela do catálogo precisa mostrar o saldo só para leitura.
-5. Services e ligação das telas (`USAR_BANCO_*`), baixa pela venda, Edge Function da Focus (NF-e recebidas).
-6. Relatório "Despesas do mês" (função no banco + tela em Relatórios).
-7. Ajuda F1 (seções Estoque, Financeiro e Relatórios) e teste com o usuário.
+   O saldo no catálogo deixa de ser editável (gatilho `catalog_items_protege_saldo`): a tela do catálogo mostra o saldo só para leitura.
+5. ~~Services e ligação das telas~~ (2026-12-20): `src/services/compras.ts`; `FONTE_DADOS_COMPRAS_DEMO = false` em `components/compras/fonteDeDados.ts`
+   (`true` volta à demonstração). Edge Function `supabase/functions/notas-recebidas` (ações `buscar`, `xml` e `manifestar`; **publicar com Verify JWT ligado**;
+   usa o token de **produção** da Focus, segredo `FOCUS_TOKEN_PRODUCAO`, porque em homologação não há notas recebidas de verdade; para testar em
+   homologação, segredo `FOCUS_RECEBIDAS_AMBIENTE=homologacao`; o CNPJ vem da Configuração fiscal). Sem a função publicada, **Buscar notas novas** avisa
+   e o resto (XML, digitar, estoque, contas a pagar) funciona.
+6. ~~Relatório "Despesas do mês"~~ (2026-12-20): `pages/RelatorioDespesas.tsx`, rota `/relatorios/despesas` (módulo `financeiro`), menu Relatórios > Despesas.
+7. ~~Ajuda F1~~ (2026-12-20): seção Estoque (`estoque-como-funciona`, `compras-buscar-notas`, `compras-lancar-nota`, `estoque-ajuste-contagem`),
+   `contas-pagar` e `relatorio-despesas`; tópicos do catálogo e da venda atualizados. Menu ligado (`MOSTRAR_MENU_ESTOQUE = true`).
+   **Falta:** publicar a Edge Function e o teste do usuário (lançar uma nota real por XML, conferir saldo, custo e contas a pagar).

@@ -485,3 +485,55 @@ export interface PayablesSummary {
   next_7_days_count: number;
   next_7_days_cents: number;
 }
+
+// ============================================================================
+// RELATÓRIO "DESPESAS DO MÊS" (função relatorio_despesas; só nível financeiro completo)
+// ============================================================================
+
+/** Uma categoria de despesa no mês. */
+export interface ExpenseReportCategory {
+  category_id: string;
+  category_name: string;
+  /** Pago no mês (saídas do extrato, sem estornos). */
+  pago_cents: number;
+  /** % do total pago no mês. */
+  percentual: number;
+  mes_anterior_cents: number;
+  /** Mesmo mês do ano anterior. */
+  ano_anterior_cents: number;
+  /** Contas em aberto que vencem no mês. */
+  a_pagar_count: number;
+  a_pagar_cents: number;
+}
+
+/** Uma saída do mês (pagamento de conta, despesa avulsa, tarifa de cartão). */
+export interface ExpenseReportItem {
+  movement_id: string;
+  occurred_date: string;
+  category_id: string;
+  category_name: string;
+  supplier_name: string | null;
+  description: string;
+  account_name: string;
+  method: FinancialPaymentMethod;
+  origin_type: string;
+  amount_cents: number;
+}
+
+export interface ExpenseReport {
+  /** `AAAA-MM` */
+  mes: string;
+  data_inicio: string;
+  data_fim: string;
+  total_pago_cents: number;
+  total_mes_anterior_cents: number;
+  total_ano_anterior_cents: number;
+  a_pagar_count: number;
+  a_pagar_cents: number;
+  /** Das contas a pagar do mês, quantas já venceram. */
+  a_pagar_vencidas_count: number;
+  categorias: ExpenseReportCategory[];
+  itens: ExpenseReportItem[];
+  /** Contas em aberto que vencem no mês. */
+  a_pagar: Payable[];
+}

@@ -87,10 +87,10 @@ const MOSTRAR_MENU_VENDAS = true;
 const MOSTRAR_MENU_FINANCEIRO = true;
 
 /**
- * Grupo "Estoque" e o item "Contas a pagar" (telas de 2026-12-20, docs/compras-estoque.md). Ainda com dados de demonstração
- * (`components/compras/fonteDeDados.ts`): fora do menu até o banco ser ligado; as rotas abrem por URL para conferir.
+ * Grupo "Estoque" e o item "Contas a pagar" (docs/compras-estoque.md). Ligados ao banco em 2026-12-20
+ * (migration 20261220100000_compras_estoque.sql); `false` esconde de novo, sem apagar nada.
  */
-const MOSTRAR_MENU_ESTOQUE = false;
+const MOSTRAR_MENU_ESTOQUE = true;
 
 const MENU: EntradaMenu[] = [
   { rota: '/', rotulo: 'Dashboard', icone: LayoutDashboard },
@@ -148,6 +148,7 @@ const MENU: EntradaMenu[] = [
     itens: [
       { rota: '/relatorios/vendas', rotulo: 'Vendas', icone: DollarSign, apenasAdmin: true },
       { rota: '/relatorios/produtos', rotulo: 'Produtos vendidos', icone: Package, apenasAdmin: true },
+      { rota: '/relatorios/despesas', rotulo: 'Despesas', icone: ReceiptText, apenasEscritorio: true, financeiroCompleto: true },
       { rota: '/relatorios/atividades', rotulo: 'Atividades', icone: ClipboardCheck, apenasEscritorio: true },
       { rota: '/relatorios/graficos', rotulo: 'Gráficos', icone: ChartColumn, apenasEscritorio: true },
       { rota: '/relatorios/tipos-de-servico', rotulo: 'Tipos de Serviços', icone: Layers, apenasEscritorio: true },

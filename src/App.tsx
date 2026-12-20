@@ -48,6 +48,7 @@ import Orcamentos from './pages/Orcamentos';
 import Vendas from './pages/Vendas';
 import RelatorioVendas from './pages/RelatorioVendas';
 import RelatorioProdutos from './pages/RelatorioProdutos';
+import RelatorioDespesas from './pages/RelatorioDespesas';
 import VendasSicweb from './pages/VendasSicweb';
 import FinanceiroVisaoGeral from './pages/FinanceiroVisaoGeral';
 import FinanceiroCaixa from './pages/FinanceiroCaixa';
@@ -141,6 +142,8 @@ export default function App() {
             <Route path="financeiro/movimentos" element={<FinanceiroMovimentos />} />
             <Route path="financeiro/contas-a-pagar" element={<FinanceiroContasPagar />} />
             <Route path="financeiro/cadastros" element={<FinanceiroCadastros />} />
+            {/* Só nível financeiro completo: a página e o banco conferem */}
+            <Route path="relatorios/despesas" element={<RelatorioDespesas />} />
             <Route path="estoque" element={<Estoque />} />
             <Route path="estoque/movimentacoes" element={<EstoqueMovimentacoes />} />
             <Route path="estoque/notas" element={<EstoqueNotas />} />

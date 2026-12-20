@@ -41,7 +41,7 @@ import {
 } from './cores';
 import {
   buscarNotaCompra,
-  buscarProdutosParaVinculo,
+  buscarProdutosPorIds,
   darEntradaNotaCompra,
   desfazerEntradaNotaCompra,
   ignorarNotaCompra,
@@ -156,7 +156,8 @@ export default function NotaCompraDetalhes({
       setConfirmarReceita(detalhe.source === 'focus');
 
       // Carrega candidatos atuais para preencher custo anterior e preço de venda dos itens já vinculados
-      const catalogo = await buscarProdutosParaVinculo('');
+      const idsVinculados = [...new Set(detalhe.items.map((it) => it.catalog_item_id).filter((id): id is string => !!id))];
+      const catalogo = await buscarProdutosPorIds(idsVinculados);
       const mapaCatalogo = new Map(catalogo.map((c) => [c.catalog_item_id, c]));
 
       setLinhas(

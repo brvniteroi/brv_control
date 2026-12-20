@@ -61,8 +61,10 @@ import {
   situacaoEstoque,
   somarMeses,
 } from './regrasCompras';
+import * as real from '../../services/compras';
 
-export const FONTE_DADOS_COMPRAS_DEMO = true;
+// Banco ligado em 2026-12-20 (migration 20261220100000_compras_estoque.sql). `true` volta para a demonstração.
+export const FONTE_DADOS_COMPRAS_DEMO = false;
 
 function clonar<T>(valor: T): T {
   return JSON.parse(JSON.stringify(valor)) as T;
@@ -195,6 +197,7 @@ export async function listarFornecedoresParaCompras(): Promise<Supplier[]> {
 export async function listarNotasCompra(
   filtro: PurchaseInvoiceFilter = {},
 ): Promise<PurchaseInvoiceListResult> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarNotasCompra(filtro);
   await atraso(70);
   const pagina = Math.max(0, filtro.pagina ?? 0);
   const termo = semAcentoCompras(filtro.busca ?? '');
@@ -241,6 +244,7 @@ export async function listarNotasCompra(
 }
 
 export async function buscarNotaCompra(id: string): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.buscarNotaCompra(id);
   await atraso(50);
   const nota = notasMemoria.find((n) => n.id === id);
   if (!nota) throw new Error('Nota de compra não encontrada.');
@@ -248,6 +252,7 @@ export async function buscarNotaCompra(id: string): Promise<PurchaseInvoiceDetai
 }
 
 export async function ultimaBuscaNotas(): Promise<string | null> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.ultimaBuscaNotas();
   await atraso(20);
   return ultimaBuscaEmMemoria;
 }
@@ -257,6 +262,7 @@ export async function ultimaBuscaNotas(): Promise<string | null> {
  * Na demonstração, aguarda 1 s e devolve contagens fictícias (adicionando 2 notas na primeira busca).
  */
 export async function sincronizarNotasRecebidas(): Promise<PurchaseSyncResult> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.sincronizarNotasRecebidas();
   await atraso(1000);
   const agora = new Date().toISOString();
   ultimaBuscaEmMemoria = agora;
@@ -353,6 +359,7 @@ export async function sincronizarNotasRecebidas(): Promise<PurchaseSyncResult> {
 
 /** Verifica rapidamente se uma chave de acesso já existe na base (usado pelo modal de Importar XML). */
 export async function verificarChavesExistentes(chaves: string[]): Promise<Set<string>> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.verificarChavesExistentes(chaves);
   await atraso(20);
   const existentes = new Set(notasMemoria.map((n) => n.access_key).filter((k): k is string => !!k));
   const encontradas = new Set<string>();
@@ -363,6 +370,7 @@ export async function verificarChavesExistentes(chaves: string[]): Promise<Set<s
 }
 
 export async function importarNotasXml(notas: NotaXmlNfe[]): Promise<PurchaseInvoice[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.importarNotasXml(notas);
   await atraso(120);
   if (notas.length === 0) throw new Error('Nenhuma nota válida para importar.');
 
@@ -465,6 +473,7 @@ export async function importarNotasXml(notas: NotaXmlNfe[]): Promise<PurchaseInv
 export async function criarNotaManual(
   dados: CreateManualPurchaseInput,
 ): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.criarNotaManual(dados);
   await atraso(100);
   if (!dados.supplier_id) throw new Error('Escolha o fornecedor da nota.');
   if (!dados.number.trim()) throw new Error('Informe o número da nota.');
@@ -596,6 +605,7 @@ export async function criarNotaManual(
  * Na demonstração, aguarda 1 s e devolve a nota preenchida com itens e vínculos sugeridos.
  */
 export async function prepararEntradaNotaCompra(id: string): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.prepararEntradaNotaCompra(id);
   await atraso(1000);
   const idx = notasMemoria.findIndex((n) => n.id === id);
   if (idx === -1) throw new Error('Nota de compra não encontrada.');
@@ -663,6 +673,7 @@ export async function prepararEntradaNotaCompra(id: string): Promise<PurchaseInv
 }
 
 export async function buscarProdutosParaVinculo(texto: string): Promise<CatalogLinkCandidate[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.buscarProdutosParaVinculo(texto);
   await atraso(30);
   const termo = semAcentoCompras(texto);
   const verCusto = podeVerCustoAtual();
@@ -685,10 +696,18 @@ export async function buscarProdutosParaVinculo(texto: string): Promise<CatalogL
   }));
 }
 
+/** Produtos de uma lista de ids (custo e preço dos itens já vinculados, sem trazer o catálogo inteiro). */
+export async function buscarProdutosPorIds(ids: string[]): Promise<CatalogLinkCandidate[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.buscarProdutosPorIds(ids);
+  const todos = await buscarProdutosParaVinculo('');
+  return todos.filter((p) => ids.includes(p.catalog_item_id));
+}
+
 export async function darEntradaNotaCompra(
   dados: EnterPurchaseInvoiceInput,
   atorNome = 'Usuário',
 ): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.darEntradaNotaCompra(dados);
   await atraso(150);
   const idx = notasMemoria.findIndex((n) => n.id === dados.invoice_id);
   if (idx === -1) throw new Error('Nota de compra não encontrada.');
@@ -918,6 +937,7 @@ export async function desfazerEntradaNotaCompra(
   motivo: string,
   atorNome = 'Usuário',
 ): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.desfazerEntradaNotaCompra(id, motivo);
   await atraso(130);
   const motivoLimpo = motivo.trim();
   if (!motivoLimpo) throw new Error('Informe o motivo para desfazer a entrada.');
@@ -992,6 +1012,7 @@ export async function desfazerEntradaNotaCompra(
 }
 
 export async function ignorarNotaCompra(id: string, motivo: string): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.ignorarNotaCompra(id, motivo);
   await atraso(80);
   const motivoLimpo = motivo.trim();
   if (!motivoLimpo) throw new Error('Informe o motivo para ignorar a nota.');
@@ -1009,6 +1030,7 @@ export async function ignorarNotaCompra(id: string, motivo: string): Promise<Pur
 }
 
 export async function voltarNotaParaPendente(id: string): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.voltarNotaParaPendente(id);
   await atraso(80);
   const idx = notasMemoria.findIndex((n) => n.id === id);
   if (idx === -1) throw new Error('Nota de compra não encontrada.');
@@ -1031,6 +1053,7 @@ export async function manifestarNotaCompra(
   tipo: 'desconhecimento' | 'nao_realizada',
   justificativa: string,
 ): Promise<PurchaseInvoiceDetail> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.manifestarNotaCompra(id, tipo, justificativa);
   await atraso(300);
   const idx = notasMemoria.findIndex((n) => n.id === id);
   if (idx === -1) throw new Error('Nota de compra não encontrada.');
@@ -1061,6 +1084,7 @@ export async function manifestarNotaCompra(
 // ============================================================================
 
 export async function listarEstoque(filtro: StockFilter = {}): Promise<StockListResult> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarEstoque(filtro);
   await atraso(60);
   const pagina = Math.max(0, filtro.pagina ?? 0);
   const termo = semAcentoCompras(filtro.busca ?? '');
@@ -1130,6 +1154,7 @@ export async function listarEstoque(filtro: StockFilter = {}): Promise<StockList
 }
 
 export async function listarCategoriasEstoque(): Promise<string[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarCategoriasEstoque();
   await atraso(20);
   const set = new Set<string>();
   for (const p of produtosMemoria) {
@@ -1139,6 +1164,7 @@ export async function listarCategoriasEstoque(): Promise<string[]> {
 }
 
 export async function salvarEstoqueMinimo(id: string, minimo: number): Promise<StockItem> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.salvarEstoqueMinimo(id, minimo);
   await atraso(70);
   if (!Number.isFinite(minimo) || minimo < 0) {
     throw new Error('O estoque mínimo não pode ser negativo.');
@@ -1170,6 +1196,7 @@ export async function salvarEstoqueMinimo(id: string, minimo: number): Promise<S
 export async function listarMovimentacoesEstoque(
   filtro: StockMovementFilter = {},
 ): Promise<StockMovementListResult> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarMovimentacoesEstoque(filtro);
   await atraso(60);
   const pagina = Math.max(0, filtro.pagina ?? 0);
   const termo = semAcentoCompras(filtro.busca ?? '');
@@ -1211,6 +1238,7 @@ export async function ajustarEstoque(
   dados: StockAdjustmentInput,
   atorNome = 'Usuário',
 ): Promise<StockMovement> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.ajustarEstoque(dados);
   await atraso(90);
   if (!dados.catalog_item_id) throw new Error('Escolha o produto.');
   if (!Number.isFinite(dados.quantity_delta) || dados.quantity_delta === 0) {
@@ -1260,6 +1288,7 @@ export async function listarProdutosParaContagem(filtro: {
   categoria?: string;
   apenasControlados?: boolean;
 } = {}): Promise<StockCountCandidate[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarProdutosParaContagem(filtro);
   await atraso(50);
   const termo = semAcentoCompras(filtro.busca ?? '');
   const categoria = (filtro.categoria ?? '').trim();
@@ -1293,6 +1322,7 @@ export async function aplicarContagem(
   dados: ApplyStockCountInput,
   atorNome = 'Usuário',
 ): Promise<{ atualizados: number }> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.aplicarContagem(dados);
   await atraso(140);
   const motivo = dados.reason.trim();
   if (!motivo) throw new Error('Informe o motivo da contagem.');
@@ -1352,6 +1382,7 @@ export async function aplicarContagem(
 export async function listarContasPagar(
   filtro: PayableFilter = {},
 ): Promise<PayableListResult> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.listarContasPagar(filtro);
   await atraso(60);
   const hoje = diaLocalCompras();
   const limite7 = deslocarDiaLocalCompras(hoje, 7);
@@ -1417,6 +1448,7 @@ export async function listarContasPagar(
 }
 
 export async function buscarContaPagar(id: string): Promise<Payable> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.buscarContaPagar(id);
   await atraso(40);
   const conta = contasPagarMemoria.find((c) => c.id === id);
   if (!conta) throw new Error('Conta a pagar não encontrada.');
@@ -1427,6 +1459,7 @@ export async function criarContaPagar(
   dados: CreatePayableInput,
   atorNome = 'Usuário',
 ): Promise<Payable[]> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.criarContaPagar(dados);
   await atraso(100);
   const desc = dados.description.trim();
   if (!desc) throw new Error('Informe a descrição da conta.');
@@ -1529,6 +1562,7 @@ export async function criarContaPagar(
 }
 
 export async function editarContaPagar(dados: UpdatePayableInput): Promise<Payable> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.editarContaPagar(dados);
   await atraso(80);
   const idx = contasPagarMemoria.findIndex((c) => c.id === dados.id);
   if (idx === -1) throw new Error('Conta a pagar não encontrada.');
@@ -1575,6 +1609,7 @@ export async function editarContaPagar(dados: UpdatePayableInput): Promise<Payab
 }
 
 export async function pagarContaPagar(dados: PayPayableInput): Promise<Payable> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.pagarContaPagar(dados);
   await atraso(100);
   const idx = contasPagarMemoria.findIndex((c) => c.id === dados.id);
   if (idx === -1) throw new Error('Conta a pagar não encontrada.');
@@ -1626,6 +1661,7 @@ export async function pagarContaPagar(dados: PayPayableInput): Promise<Payable> 
 }
 
 export async function estornarPagamentoConta(id: string, motivo: string): Promise<Payable> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.estornarPagamentoConta(id, motivo);
   await atraso(90);
   if (!motivo.trim()) throw new Error('Informe o motivo do estorno.');
   const idx = contasPagarMemoria.findIndex((c) => c.id === id);
@@ -1657,6 +1693,7 @@ export async function cancelarContaPagar(
   motivo: string,
   alcance: 'esta' | 'proximas' = 'esta',
 ): Promise<Payable> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.cancelarContaPagar(id, motivo, alcance);
   await atraso(90);
   const motivoLimpo = motivo.trim();
   if (!motivoLimpo) throw new Error('Informe o motivo do cancelamento.');
@@ -1690,6 +1727,7 @@ export async function cancelarContaPagar(
 }
 
 export async function resumoContasPagar(): Promise<PayablesSummary> {
+  if (!FONTE_DADOS_COMPRAS_DEMO) return real.resumoContasPagar();
   await atraso(50);
   const hoje = diaLocalCompras();
   const limite7 = deslocarDiaLocalCompras(hoje, 7);

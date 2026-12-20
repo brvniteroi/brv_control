@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261219110000` (2026-12-19) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261220100000` (2026-12-20) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -226,8 +226,11 @@ produção, apagar este lembrete.
 Plano e decisões em `docs/compras-estoque.md` (ler antes de continuar): entrada de nota por XML ou pela Focus (NF-e recebidas), sem digitar; só nível financeiro
 completo lança nota, ajusta/conta estoque e mexe em contas a pagar (os demais só consultam o saldo, sem custo); estoque baixa só pela venda; contas a pagar com
 repetição mensal. **Feito em 2026-12-20 (Claude):** contrato `src/types/compras.ts`, leitor `src/utils/xmlNfe.ts` (testado com XML de exemplo), origem
-`conta_pagar` no extrato e o briefing `docs/gemini/compras-estoque-briefing.md`. **Telas do Gemini entregues e auditadas em 2026-12-20** (`docs/gemini/compras-estoque-auditoria.md`; com dados de demonstração,
-menu escondido por `MOSTRAR_MENU_ESTOQUE = false`, rotas abrem por URL). Migration `20261220100000_compras_estoque.sql` + verificação `supabase/verificacao/compras_estoque.sql` escritas em 2026-12-20 (ensaio local passou; **falta o usuário colar e rodar a verificação**). **Próximo:** services, Edge Function da Focus, relatório de despesas e a ajuda F1. "NF-e recebidas" está no plano da Focus (100 notas/mês somando emitidas e recebidas;
+`conta_pagar` no extrato e o briefing `docs/gemini/compras-estoque-briefing.md`. **Telas do Gemini entregues e auditadas em 2026-12-20** (`docs/gemini/compras-estoque-auditoria.md`). Migration `20261220100000_compras_estoque.sql` **aplicada e verificada em 2026-12-20** (TUDO CERTO). **Ligado ao banco em 2026-12-20:** `services/compras.ts`,
+`FONTE_DADOS_COMPRAS_DEMO = false`, menu Estoque + Financeiro > Contas a pagar (`MOSTRAR_MENU_ESTOQUE = true`), Relatórios > Despesas (`/relatorios/despesas`),
+ajuda F1 (seção Estoque, `contas-pagar`, `relatorio-despesas`); a venda baixa o estoque e o saldo no catálogo é só leitura. **Falta:** o usuário publicar a Edge Function
+`notas-recebidas` (Verify JWT ligado; usa `FOCUS_TOKEN_PRODUCAO`) e testar com uma nota real (detalhes no passo 5 do `docs/compras-estoque.md`). Composição de produto
+(cantoneira -> suporte) ficou para depois. "NF-e recebidas" está no plano da Focus (100 notas/mês somando emitidas e recebidas;
 excedente R$ 0,11 por nota; confirmado em 2026-12-20). Ao concluir, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).

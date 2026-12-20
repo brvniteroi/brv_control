@@ -23,6 +23,7 @@ const ROTAS_DO_MODULO: [string, Modulo][] = [
   ['/catalogo', 'vendas'],
   ['/relatorios/vendas', 'vendas'],
   ['/relatorios/produtos', 'vendas'],
+  ['/relatorios/despesas', 'financeiro'],
   ['/relatorios/garantia-brv', 'garantiaBrv'],
   ['/financeiro', 'financeiro'],
   ['/placas', 'placas'],

@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261202100000` (2026-12-02) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261219110000` (2026-12-19) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -211,14 +211,13 @@ livre, fazer o **ensaio de restauração do backup** (pendente). Ao apagar o pro
 (1 projeto) e apagar este lembrete.
 
 **LEMBRETE (2026-12-17, atualizado em 2026-12-19; vale nos dois PCs; lembrar o usuário logo no início da conversa): continuar as notas fiscais pela Focus NFe.**
-O código está na branch `nfe-focus` (fase 1 NFS-e + fase 2 NFC-e/NF-e; a `nfse-focus` ficou contida nela; **não está na `main`** nem no site). Para continuar:
-`git fetch` e `git checkout nfe-focus`. Falta, nesta ordem: (1) usuário cria a conta na Focus (30 dias de teste), sobe o certificado A1, habilita no painel
-"Ambiente da NFSe Nacional – Homologação" (a opção "NFSe" desligada), NFC-e e NF-e em homologação, cadastra o CSC de homologação da SEFAZ-RJ e séries diferentes
-das do SicWeb, e copia o token de homologação; (2) usuário cola, nesta ordem, a migration `20261217100000_nfse_focus.sql` + verificação `supabase/verificacao/nfse_focus.sql`
-e a `20261219110000_nfe_focus.sql` + `supabase/verificacao/nfe_focus.sql` (cada uma TUDO CERTO; no PC da empresa dá para ensaiar antes com o psql); (3) Claude faz o
-merge da `nfe-focus` na `main` e push (só depois do passo 2); (4) publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e o segredo `FOCUS_TOKEN_HOMOLOGACAO`;
-(5) Configuração fiscal: CNPJ, inscrição municipal em branco, alíquota 12/2026 = 7,97%, ligar NFS-e e NFC-e/NF-e em homologação, preencher NCM que falta e testar.
-Roteiros na seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; perguntas 25 a 34 ao contador em `docs/perguntas-contador.md`. Ao ligar tudo em
+**Feito em 2026-12-19:** conta na Focus (30 dias de teste), certificado A1, tokens de homologação e produção, CSC de homologação da SEFAZ-RJ cadastrado no painel
+da Focus; migrations `20261217100000_nfse_focus.sql`, `20261219100000_virada_01_01_2027.sql` e `20261219110000_nfe_focus.sql` **aplicadas, as 3 verificações
+TUDO CERTO** e conferidas no banco; branch `nfe-focus` juntada na `main` e publicada (NFS-e + NFC-e/NF-e). Falta, nesta ordem: (1) publicar a Edge Function
+`notas-fiscais` (Verify JWT ligado) e os segredos `FOCUS_TOKEN_HOMOLOGACAO`/`FOCUS_TOKEN_PRODUCAO`; (2) Vendas > Configuração fiscal: CNPJ, inscrição municipal
+em branco, alíquota 12/2026 = 7,97%, ligar NFS-e e NFC-e/NF-e em **homologação**, preencher o NCM que falta (132 produtos); (3) testar com vendas de teste (cancelar
+depois) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; (4) produção só depois das respostas do contador (perguntas 25 a 34
+em `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Ao ligar tudo em
 produção, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).
@@ -255,7 +254,7 @@ caixa reais no Control** (a venda continua no SicWeb; teste no Control deve ser 
 **Contador, 1ª leva de respostas (2026-11-27):** registradas no fim de `docs/perguntas-contador.md` (com o que falta) e nos dois PDFs `docs/Parametrizacao NFS-e IBS-CBS ...`: instalação 14.06.01, manutenção/visita 14.01.01; alíquota efetiva do Simples informada na nota e recalculada todo mês (12/2026: 7,97%; no Control terá de ser um valor por mês, bloqueando a NFS-e sem ele); peça em nota de venda e serviço em nota de serviço; **não usar "mão de obra"**. No mesmo dia, 16 serviços do catálogo e o texto "Fio e serviço elétrico" foram renomeados no banco e criado o item "Serviço de instalação de ar-condicionado" (registro em `supabase/verificacao/renomeia_servicos_mao_de_obra.sql`).
 **Se a data da virada mudar:** refazer a função `virada_sicweb()` em migration nova e avisar o usuário para colar; senão o Relatório de vendas ignora as vendas do
 SicWeb a partir da data antiga e as do Control anteriores a ela. Data atual: **2027-01-01** (migration `20261219100000_virada_01_01_2027.sql` + verificação
-`supabase/verificacao/virada_01_01_2027.sql`; **escrita em 2026-12-19, falta o usuário colar**; a anterior, `20261127100000_virada_10_01_2027.sql`, está aplicada).
+`supabase/verificacao/virada_01_01_2027.sql`; **aplicada e verificada em 2026-12-19**).
 **Depois (não trava a virada):** recebimentos dos técnicos ("Recebeu do cliente?" no app de campo + tela `/financeiro/recebimentos`, hoje demonstração e escondida,
 `RECEBIMENTOS_DE_CAMPO_DISPONIVEIS = false`); renomear modelo de orçamento na tela (oferecido, sem resposta); baixa de estoque nas vendas (não existe; estoque
 não foi importado); estornar só o pagamento de uma venda (hoje cancela a venda inteira).

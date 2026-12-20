@@ -244,3 +244,8 @@ produção da NFC-e precisa ser gerado na SEFAZ-RJ. Quem faz e quando?
 que revende (não consumidor final) acontece?
 
 **34. Parte não paga da venda:** a nota informa o que falta pagar como "a receber" (forma 99, pagamento a prazo). Está certo?
+
+**35. NFS-e sem tomador identificado:** na venda de balcão (consumidor final, sem cadastro) o sistema emite a NFS-e com "Tomador não identificado"
+(sem CPF/CNPJ). O leiaute nacional permite e a nota de teste saiu autorizada em 19/12/2026 (NFS-e nº 2, homologação). A BRV pode emitir assim para
+pessoa física, ou o contador prefere que toda NFS-e tenha CPF/CNPJ?
+- *No sistema:* hoje a tela só avisa ("o tomador fica como não identificado"). Se o contador preferir, a NFS-e passa a ser bloqueada sem CPF/CNPJ.

@@ -249,8 +249,29 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   preenchido com 1.0106.32.00, pela parametrização); código municipal "001" (hoje o sistema não envia); série do emissor web 70000 (o sistema usa a 1);
   nota por parcela.
 
-**Fase 2 (até 01/03/2027):** NFC-e e NF-e pela mesma Edge Function e o mesmo cartão (o CSC vai só no painel da Focus); depois, um botão "Emitir notas" que
-emite as duas da venda de uma vez. Webhook da Focus no lugar da consulta, se o volume pedir.
+**Fase 2, NFC-e e NF-e (escrita em 2026-12-19 na branch `nfe-focus`, criada a partir da `nfse-focus`; falta aplicar e testar):**
+- Migration `20261219110000_nfe_focus.sql` + verificação `supabase/verificacao/nfe_focus.sql` (ensaio no Postgres em memória com as 83 migrations: TUDO CERTO;
+  sem ensaio no banco real, feito no PC de casa). Colar **depois** da `20261217100000_nfse_focus.sql`.
+  - `fiscal_config` ganha: `nfe_ativa`, natureza da operação, CSOSN padrão (102), CST de PIS/COFINS (49), PIX na nota (20 estático / 17 dinâmico),
+    informações adicionais, data do IBS/CBS nos produtos (01/03/2027) e as três alíquotas (CBS, IBS estadual, IBS municipal; sem elas a nota com IBS/CBS não sai).
+  - `nfe_previa` (resumo e o que bloqueia), `nfe_iniciar` (marca `emitindo` e devolve o corpo para a Focus) e `nfe_registrar_resultado` (só a Edge Function).
+  - Regras: produto sem NCM ou avulso bloqueia; NF-e exige CPF/CNPJ e endereço completo; cliente fora do RJ bloqueia (CFOP 6xxx/DIFAL não feitos);
+    NFC-e de R$ 10.000 ou mais exige CPF/CNPJ; desconto geral e frete rateados pelos itens; pagamentos proporcionais à nota e o que falta pagar vai
+    como "a receber" (forma 99); a Focus numera (série no painel dela); IE do cliente PJ vai quando está no cadastro ("isento" = indicador 2).
+- Edge Function `notas-fiscais`: a mesma, com `tipo = 'produtos'` (NFC-e é síncrona; NF-e é assíncrona, a função consulta até 5 vezes e depois o
+  "Atualizar situação" resolve). Consultar e cancelar servem às três notas.
+- Tela: cartão Produtos com **Emitir NFC-e/NF-e**, resumo antes de emitir (`EmissaoNotas.tsx`, que substitui o `EmissaoNfse.tsx`), faixa **Emitir as duas
+  notas** quando as duas emissões estão ligadas; Configuração fiscal com a seção de produtos e a lista de produtos sem NCM (132 de 716 em 2026-12-19).
+  Ajuda F1: `nfce-nfe-emitir` (e `venda-notas`, `configuracao-fiscal`, `catalogo-dados-fiscais` atualizados).
+- **Roteiro para ligar a fase 2** (depois da fase 1 funcionando em homologação):
+  1. Painel da Focus, aba Documentos Fiscais: habilitar **NFC-e** e **NF-e** em homologação; cadastrar o **CSC de homologação** da SEFAZ-RJ (id e código;
+     nunca no repositório) e escolher **séries diferentes das do SicWeb** (pergunta 31 ao contador).
+  2. Colar a migration e a verificação (TUDO CERTO); merge da `nfe-focus` na `main`, push e republicar a Edge Function `notas-fiscais`.
+  3. Configuração fiscal: conferir natureza, CSOSN, CST 49 e PIX; ligar "Emitir NFC-e e NF-e" em homologação; preencher o NCM que falta no catálogo.
+  4. Testar: NFC-e no balcão (dinheiro, PIX, cartão, parte a receber), NF-e para empresa com IE, erro (produto sem NCM), cancelamento dentro do prazo
+     (NFC-e 30 min, NF-e 24 h) e "Emitir as duas notas" numa venda com produto e serviço.
+  5. Produção só depois das respostas 29 a 34 do contador (`docs/perguntas-contador.md`) e do CSC de produção.
+- Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
 
 ## Data prevista da virada (2026-11-25)
 

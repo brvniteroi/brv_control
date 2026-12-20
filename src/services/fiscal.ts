@@ -1,10 +1,12 @@
-// Notas fiscais emitidas pelo sistema (Focus NFe) e configuração fiscal (migration 20261217100000_nfse_focus.sql).
-// Fase 1 = NFS-e nacional. A emissão passa pela Edge Function `notas-fiscais` (o token da Focus fica só no Supabase);
-// as regras e a montagem da nota ficam no banco (nfse_previa / nfse_iniciar), para a prévia e o envio serem iguais.
+// Notas fiscais emitidas pelo sistema (Focus NFe) e configuração fiscal (migrations 20261217100000_nfse_focus.sql e
+// 20261219110000_nfe_focus.sql): NFS-e nacional (serviços) e NFC-e/NF-e (produtos). A emissão passa pela Edge Function
+// `notas-fiscais` (o token da Focus fica só no Supabase); as regras e a montagem da nota ficam no banco
+// (nfse_previa/nfse_iniciar e nfe_previa/nfe_iniciar), para a prévia e o envio serem iguais.
 
 import { supabase } from './supabase';
 
 export type AmbienteFiscal = 'homologacao' | 'producao';
+export type ModeloNota = 'nfse' | 'nfce' | 'nfe';
 
 export interface ConfigFiscal {
   nfse_ativa: boolean;
@@ -21,6 +23,18 @@ export interface ConfigFiscal {
   ibs_cbs_class: string;
   consumidor_final: number;
   informacoes_complementares: string | null;
+  // Produtos (NFC-e/NF-e)
+  nfe_ativa: boolean;
+  natureza_operacao: string;
+  csosn_padrao: string;
+  pis_cofins_cst: string;
+  forma_pagamento_pix: '17' | '20';
+  informacoes_nota_produtos: string | null;
+  /** A partir de que dia a nota de produtos leva IBS/CBS (null = não leva). */
+  ibs_cbs_produtos_a_partir: string | null;
+  cbs_aliquota_produtos: number | null;
+  ibs_uf_aliquota_produtos: number | null;
+  ibs_mun_aliquota_produtos: number | null;
   updated_at: string;
 }
 
@@ -53,6 +67,26 @@ export interface PreviaNfse {
   };
 }
 
+export interface PreviaProdutos {
+  erros: string[];
+  avisos: string[];
+  nota_id?: string;
+  modelo?: 'nfce' | 'nfe';
+  payload?: Record<string, unknown>;
+  resumo?: {
+    ambiente: AmbienteFiscal;
+    modelo: 'nfce' | 'nfe';
+    destinatario: string;
+    documento: string | null;
+    endereco: string | null;
+    valor_cents: number;
+    natureza: string;
+    ibs_cbs: boolean;
+    itens: { descricao: string; ncm: string | null; quantidade: number; unidade: string; valor_cents: number }[];
+    pagamentos: { forma: string; valor_cents: number }[];
+  };
+}
+
 export interface RespostaNfse {
   situacao: 'autorizado' | 'processando' | 'erro' | 'cancelado' | 'erro_cancelamento';
   numero?: string | null;
@@ -62,10 +96,28 @@ export interface RespostaNfse {
 
 const COLUNAS_CONFIG =
   'nfse_ativa, ambiente, cnpj, inscricao_municipal, codigo_municipio, opcao_simples, regime_apuracao_simples, regime_especial, ' +
-  'serie_dps, ibs_cbs_a_partir, ibs_cbs_cst, ibs_cbs_class, consumidor_final, informacoes_complementares, updated_at';
+  'serie_dps, ibs_cbs_a_partir, ibs_cbs_cst, ibs_cbs_class, consumidor_final, informacoes_complementares, ' +
+  'nfe_ativa, natureza_operacao, csosn_padrao, pis_cofins_cst, forma_pagamento_pix, informacoes_nota_produtos, ' +
+  'ibs_cbs_produtos_a_partir, cbs_aliquota_produtos, ibs_uf_aliquota_produtos, ibs_mun_aliquota_produtos, updated_at';
+
+function numeroOuNulo(v: unknown): number | null {
+  return v === null || v === undefined || v === '' ? null : Number(v);
+}
+
+function normalizarConfig(c: ConfigFiscal): ConfigFiscal {
+  return {
+    ...c,
+    cbs_aliquota_produtos: numeroOuNulo(c.cbs_aliquota_produtos),
+    ibs_uf_aliquota_produtos: numeroOuNulo(c.ibs_uf_aliquota_produtos),
+    ibs_mun_aliquota_produtos: numeroOuNulo(c.ibs_mun_aliquota_produtos),
+  };
+}
 
 function traduzir(mensagem: string): string {
   if (mensagem.includes('fiscal_config_ativa_completa')) return 'Para ligar a emissão, preencha o CNPJ.';
+  if (mensagem.includes('fiscal_config_natureza_operacao_check')) return 'A natureza da operação tem de 1 a 60 caracteres.';
+  if (mensagem.includes('fiscal_config_pis_cofins_cst_check')) return 'O CST de PIS/COFINS tem 2 dígitos.';
+  if (mensagem.includes('fiscal_config_aliquotas_produtos_check')) return 'As alíquotas de IBS/CBS vão de 0 a 30%.';
   if (mensagem.includes('fiscal_config_cnpj_check')) return 'CNPJ inválido: informe os 14 caracteres, sem pontos.';
   if (mensagem.includes('fiscal_config_inscricao_municipal_check')) return 'Inscrição municipal inválida (só letras e números, até 15).';
   if (mensagem.includes('fiscal_config_serie_dps_check')) return 'A série da DPS vai de 1 a 49999.';
@@ -83,7 +135,7 @@ function falhou(error: { message: string } | null): void {
 export async function buscarConfigFiscal(): Promise<ConfigFiscal | null> {
   const { data, error } = await supabase.from('fiscal_config').select(COLUNAS_CONFIG).maybeSingle();
   falhou(error);
-  return (data as unknown as ConfigFiscal | null) ?? null;
+  return data ? normalizarConfig(data as unknown as ConfigFiscal) : null;
 }
 
 /** Só o admin grava (a RLS confere). */
@@ -95,10 +147,14 @@ export async function salvarConfigFiscal(dados: Omit<ConfigFiscal, 'updated_at'>
     codigo_municipio: dados.codigo_municipio.replace(/\D/g, ''),
     serie_dps: dados.serie_dps.replace(/\D/g, ''),
     informacoes_complementares: dados.informacoes_complementares?.trim() || null,
+    natureza_operacao: dados.natureza_operacao.trim(),
+    pis_cofins_cst: dados.pis_cofins_cst.replace(/\D/g, ''),
+    informacoes_nota_produtos: dados.informacoes_nota_produtos?.trim() || null,
+    ibs_cbs_produtos_a_partir: dados.ibs_cbs_produtos_a_partir || null,
   };
   const { data, error } = await supabase.from('fiscal_config').update(limpo).eq('id', true).select(COLUNAS_CONFIG).single();
   falhou(error);
-  return data as unknown as ConfigFiscal;
+  return normalizarConfig(data as unknown as ConfigFiscal);
 }
 
 export async function listarAliquotasSimples(): Promise<AliquotaSimples[]> {
@@ -149,11 +205,24 @@ export function emitirNfse(vendaId: string): Promise<RespostaNfse> {
   return chamarNotasFiscais({ acao: 'emitir', venda_id: vendaId });
 }
 
-export function consultarNfse(notaId: string): Promise<RespostaNfse> {
+/** Confere tudo e mostra o que vai na NFC-e/NF-e. */
+export async function previaNotaProdutos(vendaId: string, modelo: 'nfce' | 'nfe'): Promise<PreviaProdutos> {
+  const { data, error } = await supabase.rpc('nfe_previa', { p_venda: vendaId, p_modelo: modelo });
+  falhou(error);
+  return data as PreviaProdutos;
+}
+
+export function emitirNotaProdutos(vendaId: string, modelo: 'nfce' | 'nfe'): Promise<RespostaNfse> {
+  return chamarNotasFiscais({ acao: 'emitir', tipo: 'produtos', venda_id: vendaId, modelo });
+}
+
+/** Consulta na Focus a situação de qualquer nota emitida pelo sistema (NFS-e, NFC-e ou NF-e). */
+export function consultarNota(notaId: string): Promise<RespostaNfse> {
   return chamarNotasFiscais({ acao: 'consultar', nota_id: notaId });
 }
 
-export function cancelarNfse(notaId: string, motivo: string): Promise<RespostaNfse> {
+/** Cancela na prefeitura/SEFAZ uma nota emitida pelo sistema. */
+export function cancelarNota(notaId: string, motivo: string): Promise<RespostaNfse> {
   return chamarNotasFiscais({ acao: 'cancelar', nota_id: notaId, motivo: motivo.trim() });
 }
 
@@ -167,6 +236,20 @@ export async function listarServicosSemCodigoFiscal(): Promise<{ id: string; cod
     .or('service_code.is.null,nbs_code.is.null,operation_indicator.is.null')
     .order('name')
     .limit(200);
+  falhou(error);
+  return (data ?? []) as { id: string; code: string; name: string }[];
+}
+
+/** Produtos ativos do catálogo sem NCM (não saem em NFC-e/NF-e). */
+export async function listarProdutosSemNcm(): Promise<{ id: string; code: string; name: string }[]> {
+  const { data, error } = await supabase
+    .from('catalog_items')
+    .select('id, code, name')
+    .eq('kind', 'produto')
+    .eq('active', true)
+    .is('ncm', null)
+    .order('name')
+    .limit(300);
   falhou(error);
   return (data ?? []) as { id: string; code: string; name: string }[];
 }

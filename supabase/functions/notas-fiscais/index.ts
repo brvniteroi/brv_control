@@ -1,9 +1,10 @@
-// Edge Function das notas fiscais (Vendas > venda > Notas fiscais): emite, consulta e cancela a NFS-e nacional pela
-// Focus NFe (https://focusnfe.com.br/doc/#nfse-nacional). Fase 1 = NFS-e; NFC-e/NF-e entram aqui na fase 2.
+// Edge Function das notas fiscais (Vendas > venda > Notas fiscais): emite, consulta e cancela pela Focus NFe
+// (https://doc.focusnfe.com.br) a NFS-e nacional (serviços) e a NFC-e/NF-e (produtos).
 //
 // Quem pode: a permissão é conferida no banco pelas funções chamadas com o login de quem clicou (nfse_iniciar,
-// nfse_consulta_dados, nfse_cancelamento_iniciar: emite quem vende, cancela só o financeiro completo). O resultado da
-// prefeitura só é gravado por aqui (nfse_registrar_resultado, só service_role): ninguém marca nota como autorizada pela API.
+// nfe_iniciar, nfse_consulta_dados, nfse_cancelamento_iniciar: emite quem vende, cancela só o financeiro completo). O
+// resultado da prefeitura/SEFAZ só é gravado por aqui (nfse_registrar_resultado e nfe_registrar_resultado, só
+// service_role): ninguém marca nota como autorizada pela API.
 //
 // Segredos no Supabase (Edge Functions > Secrets):
 //   FOCUS_TOKEN_HOMOLOGACAO   token do ambiente de testes da Focus (painel da Focus > empresa > Tokens)
@@ -21,7 +22,10 @@ const BASE: Record<string, string> = {
   homologacao: 'https://homologacao.focusnfe.com.br',
   producao: 'https://api.focusnfe.com.br',
 };
-// Depois de enviar, consulta algumas vezes antes de responder (a NFS-e nacional costuma sair em poucos segundos)
+// Caminho da Focus de cada modelo
+const CAMINHO: Record<string, string> = { nfse: '/v2/nfsen', nfce: '/v2/nfce', nfe: '/v2/nfe' };
+// Depois de enviar, consulta algumas vezes antes de responder (NFS-e e NF-e costumam sair em poucos segundos;
+// a NFC-e responde já autorizada ou recusada)
 const CONSULTAS_APOS_ENVIO = 5;
 const INTERVALO_MS = 2000;
 
@@ -31,6 +35,7 @@ type Resultado = {
   numero?: string | null;
   codigo_verificacao?: string | null;
   chave?: string | null;
+  serie?: string | null;
   url_pdf?: string | null;
   url_xml?: string | null;
   data_emissao?: string | null;
@@ -51,17 +56,28 @@ function textoErros(corpo: Json | null, status: number): string {
       .join(' | ');
   }
   const msg = corpo?.mensagem_sefaz ?? corpo?.mensagem;
-  if (typeof msg === 'string' && msg.trim()) return msg;
+  if (typeof msg === 'string' && msg.trim()) return corpo?.status_sefaz ? `${corpo.status_sefaz}: ${msg}` : msg;
   return `A Focus respondeu ${status} sem detalhar o motivo.`;
 }
 
 /** Resposta da consulta da Focus -> resultado para o banco. */
-function interpretar(corpo: Json, base: string): Resultado {
+function interpretar(corpo: Json, base: string, modelo: string): Resultado {
   const status = String(corpo.status ?? '');
   const link = (v: unknown) => {
     if (typeof v !== 'string' || !v) return null;
     return v.startsWith('/') ? base + v : v;
   };
+  if (status === 'autorizado' && modelo !== 'nfse') {
+    return {
+      situacao: 'autorizado',
+      numero: corpo.numero != null ? String(corpo.numero) : null,
+      serie: corpo.serie != null ? String(corpo.serie) : null,
+      chave: (corpo.chave_nfe as string) ?? null,
+      url_pdf: link(corpo.caminho_danfe),
+      url_xml: link(corpo.caminho_xml_nota_fiscal),
+      data_emissao: (corpo.data_emissao as string) ?? null,
+    };
+  }
   if (status === 'autorizado') {
     return {
       situacao: 'autorizado',
@@ -144,8 +160,8 @@ Deno.serve(async (req) => {
       return { status: r.status, json, texto };
     };
 
-    const registrar = async (notaId: string, ref: string, resultado: Resultado) => {
-      const { error } = await admin.rpc('nfse_registrar_resultado', {
+    const registrar = async (notaId: string, ref: string, resultado: Resultado, modelo: string) => {
+      const { error } = await admin.rpc(modelo === 'nfse' ? 'nfse_registrar_resultado' : 'nfe_registrar_resultado', {
         p_nota: notaId,
         p_ref: ref,
         p_resultado: { ...resultado, ator_nome: ator },
@@ -154,20 +170,69 @@ Deno.serve(async (req) => {
     };
 
     /** Consulta na Focus e grava. */
-    const consultar = async (notaId: string, ref: string, ambiente: string): Promise<Resultado> => {
-      const r = await focus(ambiente, 'GET', `/v2/nfsen/${encodeURIComponent(ref)}`);
+    const consultar = async (notaId: string, ref: string, ambiente: string, modelo: string): Promise<Resultado> => {
+      const r = await focus(ambiente, 'GET', `${CAMINHO[modelo]}/${encodeURIComponent(ref)}`);
       if (r.status === 404) {
         const res: Resultado = { situacao: 'erro', mensagem: 'A nota não chegou à Focus. Pode emitir de novo.' };
-        await registrar(notaId, ref, res);
+        await registrar(notaId, ref, res, modelo);
         return res;
       }
       if (r.status >= 400 || !r.json) {
         return { situacao: 'processando', mensagem: `Não foi possível consultar agora (${textoErros(r.json, r.status)}).` };
       }
-      const res = interpretar(r.json, BASE[ambiente]);
-      await registrar(notaId, ref, res);
+      const res = interpretar(r.json, BASE[ambiente], modelo);
+      await registrar(notaId, ref, res, modelo);
       return res;
     };
+
+    /** Envia à Focus, grava e consulta até sair (ou desistir e deixar "emitindo"). */
+    const enviar = async (notaId: string, ref: string, ambiente: string, modelo: string, payload: Json, avisos: string[]) => {
+      const quem = modelo === 'nfse' ? 'A prefeitura' : 'A SEFAZ';
+      let envio;
+      try {
+        envio = await focus(ambiente, 'POST', `${CAMINHO[modelo]}?ref=${encodeURIComponent(ref)}`, payload);
+      } catch (e) {
+        // Sem resposta: pode ter chegado. Fica "emitindo" para consultar depois.
+        console.error('notas-fiscais: envio sem resposta', e);
+        await registrar(notaId, ref, { situacao: 'processando', payload }, modelo);
+        return responder(200, {
+          situacao: 'processando',
+          mensagem: 'A Focus não respondeu. Clique em "Atualizar situação" em alguns instantes.',
+          avisos,
+        });
+      }
+      if (envio.status >= 400 && !(envio.json && typeof envio.json.status === 'string')) {
+        const res: Resultado = { situacao: 'erro', mensagem: textoErros(envio.json, envio.status), payload };
+        await registrar(notaId, ref, res, modelo);
+        return responder(200, { ...res, avisos });
+      }
+      // A NFC-e (e a NF-e síncrona) já respondem com a situação final
+      let res: Resultado = envio.json ? interpretar(envio.json, BASE[ambiente], modelo) : { situacao: 'processando' };
+      await registrar(notaId, ref, { ...res, payload }, modelo);
+      for (let i = 0; i < CONSULTAS_APOS_ENVIO && res.situacao === 'processando'; i++) {
+        await esperar(INTERVALO_MS);
+        res = await consultar(notaId, ref, ambiente, modelo);
+      }
+      if (res.situacao === 'processando') {
+        res.mensagem = `${quem} ainda está processando. Clique em "Atualizar situação" em alguns instantes.`;
+      }
+      return responder(200, { ...res, avisos });
+    };
+
+    if (acao === 'emitir' && corpo?.tipo === 'produtos') {
+      const vendaId = corpo?.venda_id;
+      const modelo = corpo?.modelo;
+      if (typeof vendaId !== 'string') return responder(400, { erro: 'Venda não informada.' });
+      if (modelo !== 'nfce' && modelo !== 'nfe') return responder(400, { erro: 'Escolha NFC-e ou NF-e.' });
+      const { data: inicio, error } = await usuario.rpc('nfe_iniciar', { p_venda: vendaId, p_modelo: modelo });
+      if (error) return responder(400, { erro: error.message });
+      const { nota_id: notaId, ref, ambiente } = inicio as { nota_id: string; ref: string; ambiente: string };
+      const payload = { ...(inicio.payload as Json) };
+      // Município do cliente pelo CEP (sem ele, a Focus procura pelo nome da cidade)
+      const ibge = await ibgeDoCep(inicio.cep_destinatario);
+      if (ibge) payload.codigo_municipio_destinatario = ibge;
+      return await enviar(notaId, ref, ambiente, modelo, payload, []);
+    }
 
     if (acao === 'emitir') {
       const vendaId = corpo?.venda_id;
@@ -192,36 +257,7 @@ Deno.serve(async (req) => {
       }
       const ibgePrestacao = inicio.cep_prestacao === inicio.cep_tomador ? ibgeTomador : await ibgeDoCep(inicio.cep_prestacao);
       if (ibgePrestacao) payload.codigo_municipio_prestacao = ibgePrestacao;
-
-      let envio;
-      try {
-        envio = await focus(ambiente, 'POST', `/v2/nfsen?ref=${encodeURIComponent(ref)}`, payload);
-      } catch (e) {
-        // Sem resposta: pode ter chegado. Fica "emitindo" para consultar depois.
-        console.error('notas-fiscais: envio sem resposta', e);
-        await registrar(notaId, ref, { situacao: 'processando', payload });
-        return responder(200, {
-          situacao: 'processando',
-          mensagem: 'A Focus não respondeu. Clique em "Atualizar situação" em alguns instantes.',
-          avisos,
-        });
-      }
-      if (envio.status >= 400) {
-        const res: Resultado = { situacao: 'erro', mensagem: textoErros(envio.json, envio.status), payload };
-        await registrar(notaId, ref, res);
-        return responder(200, { ...res, avisos });
-      }
-      await registrar(notaId, ref, { situacao: 'processando', payload });
-
-      let res: Resultado = { situacao: 'processando' };
-      for (let i = 0; i < CONSULTAS_APOS_ENVIO && res.situacao === 'processando'; i++) {
-        await esperar(INTERVALO_MS);
-        res = await consultar(notaId, ref, ambiente);
-      }
-      if (res.situacao === 'processando') {
-        res.mensagem = 'A prefeitura ainda está processando. Clique em "Atualizar situação" em alguns instantes.';
-      }
-      return responder(200, { ...res, avisos });
+      return await enviar(notaId, ref, ambiente, 'nfse', payload, avisos);
     }
 
     if (acao === 'consultar') {
@@ -229,7 +265,7 @@ Deno.serve(async (req) => {
       if (typeof notaId !== 'string') return responder(400, { erro: 'Nota não informada.' });
       const { data, error } = await usuario.rpc('nfse_consulta_dados', { p_nota: notaId });
       if (error) return responder(400, { erro: error.message });
-      const res = await consultar(notaId, data.ref, data.ambiente);
+      const res = await consultar(notaId, data.ref, data.ambiente, data.modelo ?? 'nfse');
       return responder(200, res);
     }
 
@@ -238,15 +274,16 @@ Deno.serve(async (req) => {
       if (typeof notaId !== 'string') return responder(400, { erro: 'Nota não informada.' });
       const { data, error } = await usuario.rpc('nfse_cancelamento_iniciar', { p_nota: notaId, p_motivo: corpo?.motivo ?? '' });
       if (error) return responder(400, { erro: error.message });
-      const r = await focus(data.ambiente, 'DELETE', `/v2/nfsen/${encodeURIComponent(data.ref)}`, { justificativa: data.motivo });
+      const modelo = data.modelo ?? 'nfse';
+      const r = await focus(data.ambiente, 'DELETE', `${CAMINHO[modelo]}/${encodeURIComponent(data.ref)}`, { justificativa: data.motivo });
       const status = String(r.json?.status ?? '');
       if (r.status < 400 && status === 'cancelado') {
         const res: Resultado = { situacao: 'cancelado', motivo: data.motivo };
-        await registrar(notaId, data.ref, res);
+        await registrar(notaId, data.ref, res, modelo);
         return responder(200, res);
       }
       const res: Resultado = { situacao: 'erro_cancelamento', mensagem: textoErros(r.json, r.status) };
-      await registrar(notaId, data.ref, res);
+      await registrar(notaId, data.ref, res, modelo);
       return responder(200, res);
     }
 

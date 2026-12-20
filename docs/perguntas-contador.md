@@ -198,10 +198,10 @@ Cada pergunta diz **por que precisamos** e **onde a resposta entra no sistema**.
 - *No sistema:* o fechamento mensal (vendido, com nota, sem nota) sai no formato pedido; Visão geral e Movimentos já têm o financeiro.
 
 **23. SicWeb:** há algo para guardar ou exportar antes de desligar (XML antigos, inventário, livros)? Por quanto tempo?
-- *Por quê:* o SicWeb deixa de ser usado em 10/01/2027.
+- *Por quê:* o SicWeb deixa de ser usado em 01/01/2027 (data mudada em 19/12/2026).
 - *No sistema:* o histórico de vendas já foi importado; XML e livros precisam de cópia à parte.
 
-**24. Virada em 10/01/2027** (meio do mês): há problema? Entre 01/01 e a virada as notas saem pelo SicWeb e pelo Emissor Nacional. Depois da virada, **redigitar** no SicWeb as vendas só para emitir a NFC-e é aceitável?
+**24. Virada em 01/01/2027** (mudada de 10/01 em 19/12/2026; importação no fim do dia 31/12): há problema? Enquanto a NFC-e/NF-e do Control não estiver em produção, **redigitar** no SicWeb as vendas só para emitir a nota é aceitável?
 - *Por quê:* fixa o calendário de dezembro.
 - *No sistema:* a data decide a função `virada_sicweb()` e o relatório de vendas.
 
@@ -224,3 +224,23 @@ código municipal? O Emissor Nacional escolhe sozinho ou é preciso informar?
 
 **28. Nota parcelada:** a nota da igreja diz "Parcela 1 de 3": um contrato vira uma NFS-e por parcela? O sistema emite uma NFS-e por venda (lançar uma venda
 por parcela resolve, se for o caso).
+
+## NFC-e e NF-e pelo sistema (19/12/2026)
+
+O sistema já monta a NFC-e e a NF-e pela Focus NFe (falta testar em homologação). Valores que usamos e precisam de confirmação:
+
+**29. CST de PIS e COFINS** na NFC-e/NF-e do Simples: o sistema manda **49** (outras operações de saída). Está certo ou é outro (ex.: 99)?
+
+**30. IBS/CBS nos produtos:** a partir de quando a NFC-e/NF-e do Simples precisa levar IBS/CBS (o sistema está com **01/03/2027**)? Qual CST, cClassTrib e
+quais alíquotas de teste (CBS, IBS estadual, IBS municipal) usar em 2027?
+- *No sistema:* data e alíquotas ficam na Configuração fiscal; sem as alíquotas, a nota com IBS/CBS não sai.
+
+**31. Série da NFC-e e da NF-e:** quais séries o SicWeb usa hoje? A nota do Control precisa de **série diferente** (para não repetir número), e o CSC de
+produção da NFC-e precisa ser gerado na SEFAZ-RJ. Quem faz e quando?
+
+**32. Venda para outro estado:** o sistema bloqueia NF-e para cliente fora do RJ (CFOP 6xxx e DIFAL não estão prontos). Isso acontece na BRV? Se sim, como emitir?
+
+**33. Natureza da operação e consumidor final:** "Venda de mercadoria", consumidor final = sim e comprador presente em toda nota. Venda para empresa
+que revende (não consumidor final) acontece?
+
+**34. Parte não paga da venda:** a nota informa o que falta pagar como "a receber" (forma 99, pagamento a prazo). Está certo?

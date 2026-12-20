@@ -22,7 +22,13 @@ import type {
 import { formatarReais } from '../../utils/dinheiro';
 import { formatarDocumento } from '../../utils/documento';
 import { formatarDataHora } from '../../utils/ordens';
-import { buscarConfigFiscal, cancelarNfse, consultarNfse, type RespostaNfse } from '../../services/fiscal';
+import {
+  buscarConfigFiscal,
+  cancelarNota,
+  consultarNota,
+  type ModeloNota,
+  type RespostaNfse,
+} from '../../services/fiscal';
 import { EMPRESA_BRV } from '../pmoc/empresa';
 import {
   CORES_SITUACAO_VENDA,
@@ -39,7 +45,7 @@ import {
   emitirNotaVenda,
   registrarNotaManual,
 } from './fonteDeDados';
-import ConfirmarNfseModal from './EmissaoNfse';
+import ConfirmarNotasModal, { type ResultadoEmissao } from './EmissaoNotas';
 import ModalDialogoVendas from './ModalDialogoVendas';
 import { situacaoVenda, sugerirModeloNotaProdutos } from './regrasVendas';
 
@@ -86,17 +92,24 @@ export default function NotasFiscaisVenda({
   const [numeroNotaProdutos, setNumeroNotaProdutos] = useState('');
   const [salvandoNotaProdutos, setSalvandoNotaProdutos] = useState(false);
 
-  // NFS-e pelo sistema (Focus NFe; Vendas > Configuração fiscal)
+  // Notas pelo sistema (Focus NFe; Vendas > Configuração fiscal): NFS-e e NFC-e/NF-e
   const [nfseAtiva, setNfseAtiva] = useState(false);
-  const [previaNfseAberta, setPreviaNfseAberta] = useState(false);
-  const [atualizandoNfse, setAtualizandoNfse] = useState(false);
+  const [nfeAtiva, setNfeAtiva] = useState(false);
+  const [notasParaEmitir, setNotasParaEmitir] = useState<ModeloNota[] | null>(null);
+  const [atualizandoNota, setAtualizandoNota] = useState(false);
   const [avisoNfse, setAvisoNfse] = useState<string | null>(null);
 
   useEffect(() => {
     if (!USAR_BANCO_VENDAS) return;
     buscarConfigFiscal()
-      .then((c) => setNfseAtiva(Boolean(c?.nfse_ativa)))
-      .catch(() => setNfseAtiva(false));
+      .then((c) => {
+        setNfseAtiva(Boolean(c?.nfse_ativa));
+        setNfeAtiva(Boolean(c?.nfe_ativa));
+      })
+      .catch(() => {
+        setNfseAtiva(false);
+        setNfeAtiva(false);
+      });
   }, []);
 
   const recarregarVenda = async () => {
@@ -104,33 +117,55 @@ export default function NotasFiscaisVenda({
     if (atualizada) onVendaAtualizada(atualizada);
   };
 
-  /** Mensagem depois de falar com a prefeitura (a nota em si vem da venda recarregada). */
-  const mostrarResposta = (r: RespostaNfse) => {
+  /** Texto depois de falar com a prefeitura/SEFAZ (a nota em si vem da venda recarregada). */
+  const textoResposta = (r: RespostaNfse, modelo: ModeloNota): { aviso: string | null; erro: string | null } => {
+    const nome = ROTULO_MODELO_NOTA[modelo];
+    const quem = modelo === 'nfse' ? 'A prefeitura' : 'A SEFAZ';
     const avisos = r.avisos?.length ? ` ${r.avisos.join(' ')}` : '';
-    if (r.situacao === 'autorizado') setAvisoNfse(`NFS-e nº ${r.numero ?? ''} autorizada.${avisos}`);
-    else if (r.situacao === 'processando') setAvisoNfse((r.mensagem ?? 'A prefeitura ainda está processando.') + avisos);
-    else if (r.situacao === 'cancelado') setAvisoNfse('NFS-e cancelada na prefeitura.');
-    else setAvisoNfse(null);
-    if (r.situacao === 'erro_cancelamento') setErroFiscal(`A prefeitura não cancelou a nota: ${r.mensagem ?? ''}`);
+    if (r.situacao === 'autorizado') return { aviso: `${nome} nº ${r.numero ?? ''} autorizada.${avisos}`, erro: null };
+    if (r.situacao === 'processando') {
+      return { aviso: `${nome}: ${r.mensagem ?? `${quem} ainda está processando.`}${avisos}`, erro: null };
+    }
+    if (r.situacao === 'cancelado') return { aviso: `${nome} cancelada.`, erro: null };
+    if (r.situacao === 'erro_cancelamento') return { aviso: null, erro: `${quem} não cancelou a ${nome}: ${r.mensagem ?? ''}` };
+    return { aviso: null, erro: `${nome} recusada: ${r.mensagem ?? 'veja o motivo no cartão da nota.'}` };
   };
 
-  const handleNfseEnviada = async (r: RespostaNfse) => {
-    setPreviaNfseAberta(false);
-    setErroFiscal(null);
-    mostrarResposta(r);
+  const mostrarResposta = (r: RespostaNfse, modelo: ModeloNota) => {
+    const t = textoResposta(r, modelo);
+    setAvisoNfse(t.aviso);
+    if (t.erro) setErroFiscal(t.erro);
+  };
+
+  const handleNotasEnviadas = async (resultados: ResultadoEmissao[]) => {
+    setNotasParaEmitir(null);
+    const avisos: string[] = [];
+    const erros: string[] = [];
+    for (const res of resultados) {
+      if (res.erro) {
+        erros.push(`${ROTULO_MODELO_NOTA[res.modelo]}: ${res.erro}`);
+        continue;
+      }
+      if (!res.resposta) continue;
+      const t = textoResposta(res.resposta, res.modelo);
+      if (t.aviso) avisos.push(t.aviso);
+      if (t.erro) erros.push(t.erro);
+    }
+    setAvisoNfse(avisos.length ? avisos.join(' ') : null);
+    setErroFiscal(erros.length ? erros.join(' ') : null);
     await recarregarVenda().catch(() => {});
   };
 
-  const handleAtualizarNfse = async (nota: SaleDocument) => {
-    setAtualizandoNfse(true);
+  const handleAtualizarNota = async (nota: SaleDocument) => {
+    setAtualizandoNota(true);
     setErroFiscal(null);
     try {
-      mostrarResposta(await consultarNfse(nota.id));
+      mostrarResposta(await consultarNota(nota.id), nota.model);
       await recarregarVenda();
     } catch (e) {
       setErroFiscal(e instanceof Error ? e.message : 'Não foi possível consultar a nota.');
     } finally {
-      setAtualizandoNfse(false);
+      setAtualizandoNota(false);
     }
   };
 
@@ -155,8 +190,8 @@ export default function NotasFiscaisVenda({
     setErroFiscal(null);
     try {
       if (notaParaCancelar.provider_ref) {
-        const r = await cancelarNfse(notaParaCancelar.id, motivoCancelamento);
-        mostrarResposta(r);
+        const r = await cancelarNota(notaParaCancelar.id, motivoCancelamento);
+        mostrarResposta(r, notaParaCancelar.model);
         await recarregarVenda();
         if (r.situacao !== 'cancelado') return;
       } else {
@@ -222,6 +257,16 @@ export default function NotasFiscaisVenda({
     setTimeout(() => setCampoCopiado(null), 1800);
   };
 
+  const pendenteDoc = (doc: SaleDocument | null) => !doc || doc.status === 'nao_emitida' || doc.status === 'erro';
+  const podeEmitirAsDuas =
+    venda.status !== 'cancelada' &&
+    temProdutos &&
+    temServicos &&
+    nfeAtiva &&
+    nfseAtiva &&
+    pendenteDoc(docProdutos) &&
+    pendenteDoc(docServicos);
+
   const servicosVenda = venda.items.filter((i) => i.kind === 'servico');
   const descricaoPortalNfse = servicosVenda
     .map(
@@ -240,9 +285,11 @@ export default function NotasFiscaisVenda({
     const estiloStatus = CORES_STATUS_NOTA[status];
     const ehProd = grupo === 'produtos';
     const doSistema = Boolean(doc?.provider_ref);
-    const podeEmitirNfse = !ehProd && nfseAtiva && (status === 'nao_emitida' || status === 'erro');
+    const pendente = status === 'nao_emitida' || status === 'erro';
+    const podeEmitirNfse = !ehProd && nfseAtiva && pendente;
+    const podeEmitirProdutos = ehProd && nfeAtiva && pendente;
     const modeloExibido: SaleDocumentModel = ehProd
-      ? (doc?.status === 'emitida' || doc?.status === 'cancelada' ? doc.model : modeloProdutos)
+      ? (doc?.status === 'emitida' || doc?.status === 'cancelada' || doc?.status === 'emitindo' ? doc.model : modeloProdutos)
       : 'nfse';
 
     return (
@@ -272,7 +319,7 @@ export default function NotasFiscaisVenda({
             </p>
           )}
 
-          {ehProd && status !== 'emitida' && venda.status !== 'cancelada' && (
+          {ehProd && status !== 'emitida' && status !== 'emitindo' && venda.status !== 'cancelada' && (
             <div className="flex rounded-xl bg-slate-100 p-1">
               {(['nfce', 'nfe'] as const).map((mod) => (
                 <button
@@ -422,7 +469,35 @@ export default function NotasFiscaisVenda({
               </button>
             )}
 
-            {ehProd && status !== 'emitida' && (
+            {podeEmitirProdutos && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAvisoNfse(null);
+                  setNotasParaEmitir([modeloProdutos]);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white ${
+                  status === 'erro' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
+                }`}
+              >
+                {status === 'erro' ? <RefreshCw size={13} /> : <FileText size={13} />}
+                {status === 'erro' ? 'Tentar de novo' : `Emitir ${ROTULO_MODELO_NOTA[modeloProdutos]}`}
+              </button>
+            )}
+
+            {status === 'emitindo' && doSistema && doc && (
+              <button
+                type="button"
+                disabled={atualizandoNota}
+                onClick={() => void handleAtualizarNota(doc)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <RefreshCw size={13} className={atualizandoNota ? 'animate-spin' : ''} />
+                Atualizar situação
+              </button>
+            )}
+
+            {ehProd && status !== 'emitida' && status !== 'emitindo' && (
               <button
                 type="button"
                 onClick={() => setRegistrarProdutosAberto(true)}
@@ -438,7 +513,7 @@ export default function NotasFiscaisVenda({
                 type="button"
                 onClick={() => {
                   setAvisoNfse(null);
-                  setPreviaNfseAberta(true);
+                  setNotasParaEmitir(['nfse']);
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white ${
                   status === 'erro' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
@@ -446,18 +521,6 @@ export default function NotasFiscaisVenda({
               >
                 {status === 'erro' ? <RefreshCw size={13} /> : <FileText size={13} />}
                 {status === 'erro' ? 'Tentar de novo' : 'Emitir NFS-e'}
-              </button>
-            )}
-
-            {!ehProd && status === 'emitindo' && doSistema && doc && (
-              <button
-                type="button"
-                disabled={atualizandoNfse}
-                onClick={() => void handleAtualizarNfse(doc)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-              >
-                <RefreshCw size={13} className={atualizandoNfse ? 'animate-spin' : ''} />
-                Atualizar situação
               </button>
             )}
 
@@ -508,6 +571,26 @@ export default function NotasFiscaisVenda({
         </p>
       )}
 
+      {podeEmitirAsDuas && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5">
+          <p className="text-xs text-blue-900">
+            Esta venda tem produtos e serviços: as duas notas saem de uma vez ({ROTULO_MODELO_NOTA[modeloProdutos]} e NFS-e).
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setAvisoNfse(null);
+              setErroFiscal(null);
+              setNotasParaEmitir([modeloProdutos, 'nfse']);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <FileText size={13} />
+            Emitir as duas notas
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {temProdutos &&
           renderCartaoNota('produtos', docProdutos?.amount_cents ?? venda.products_subtotal_cents, docProdutos)}
@@ -515,11 +598,12 @@ export default function NotasFiscaisVenda({
           renderCartaoNota('servicos', docServicos?.amount_cents ?? venda.services_subtotal_cents, docServicos)}
       </div>
 
-      {previaNfseAberta && (
-        <ConfirmarNfseModal
+      {notasParaEmitir && (
+        <ConfirmarNotasModal
           vendaId={venda.id}
-          onFechar={() => setPreviaNfseAberta(false)}
-          onEnviada={(r) => void handleNfseEnviada(r)}
+          notas={notasParaEmitir}
+          onFechar={() => setNotasParaEmitir(null)}
+          onEnviadas={(r) => void handleNotasEnviadas(r)}
         />
       )}
 
@@ -533,7 +617,10 @@ export default function NotasFiscaisVenda({
           <form onSubmit={(e) => void handleConfirmarCancelarNota(e)} className="space-y-4">
             {notaParaCancelar.provider_ref ? (
               <p className="text-xs text-slate-600">
-                A nota é cancelada na prefeitura agora. O motivo vai para a prefeitura: escreva de 15 a 255 caracteres.
+                {notaParaCancelar.model === 'nfse'
+                  ? 'A nota é cancelada na prefeitura agora.'
+                  : `A nota é cancelada na SEFAZ agora. Prazo: ${notaParaCancelar.model === 'nfce' ? '30 minutos' : '24 horas'} depois da emissão; passado o prazo, fale com o contador.`}{' '}
+                O motivo vai junto: escreva de 15 a 255 caracteres.
               </p>
             ) : (
               !EMISSAO_FISCAL_DISPONIVEL && (
@@ -589,7 +676,7 @@ export default function NotasFiscaisVenda({
         >
           <form onSubmit={(e) => void handleRegistrarNotaProdutos(e)} className="space-y-3.5 text-xs">
             <p className="text-slate-600">
-              Emita a nota no emissor atual e informe aqui o número. O sistema ainda não emite notas.
+              Use quando a nota foi emitida fora do sistema (SicWeb ou emissor da SEFAZ): informe aqui o número.
             </p>
             <div>
               <label htmlFor="nota-produtos-num" className="block font-semibold text-slate-700">

@@ -6,6 +6,7 @@ import {
   buscarConfigFiscal,
   excluirAliquotaSimples,
   listarAliquotasSimples,
+  listarProdutosSemNcm,
   listarServicosSemCodigoFiscal,
   salvarAliquotaSimples,
   salvarConfigFiscal,
@@ -52,8 +53,9 @@ function rotuloMes(competencia: string): string {
 }
 
 /**
- * Vendas > Configuração fiscal: dados da emissão da NFS-e pela Focus NFe (só o admin altera) e a alíquota efetiva do
- * Simples de cada mês (acesso financeiro completo). Migration 20261217100000_nfse_focus.sql.
+ * Vendas > Configuração fiscal: dados da emissão da NFS-e e da NFC-e/NF-e pela Focus NFe (só o admin altera) e a alíquota
+ * efetiva do Simples de cada mês (acesso financeiro completo). Migrations 20261217100000_nfse_focus.sql e
+ * 20261219110000_nfe_focus.sql.
  */
 export default function ConfiguracaoFiscal() {
   const { profile } = useAuth();
@@ -63,6 +65,7 @@ export default function ConfiguracaoFiscal() {
   const [config, setConfig] = useState<ConfigFiscal | null>(null);
   const [aliquotas, setAliquotas] = useState<AliquotaSimples[]>([]);
   const [semCodigo, setSemCodigo] = useState<{ id: string; code: string; name: string }[]>([]);
+  const [semNcm, setSemNcm] = useState<{ id: string; code: string; name: string }[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<string | null>(null);
@@ -74,11 +77,14 @@ export default function ConfiguracaoFiscal() {
 
   const carregar = useCallback(
     () =>
-      Promise.all([buscarConfigFiscal(), listarAliquotasSimples(), listarServicosSemCodigoFiscal()]).then(([c, a, s]) => {
-        setConfig(c);
-        setAliquotas(a);
-        setSemCodigo(s);
-      }),
+      Promise.all([buscarConfigFiscal(), listarAliquotasSimples(), listarServicosSemCodigoFiscal(), listarProdutosSemNcm()]).then(
+        ([c, a, s, n]) => {
+          setConfig(c);
+          setAliquotas(a);
+          setSemCodigo(s);
+          setSemNcm(n);
+        },
+      ),
     [],
   );
 
@@ -96,7 +102,7 @@ export default function ConfiguracaoFiscal() {
   const salvar = async (e: FormEvent) => {
     e.preventDefault();
     if (!config) return;
-    if (config.ambiente === 'producao' && config.nfse_ativa) {
+    if (config.ambiente === 'producao' && (config.nfse_ativa || config.nfe_ativa)) {
       const ok = window.confirm(
         'Em PRODUÇÃO as notas valem de verdade e vão para a prefeitura e a Receita. Confirma que os testes em homologação deram certo?',
       );
@@ -156,7 +162,7 @@ export default function ConfiguracaoFiscal() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Configuração fiscal</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Emissão da NFS-e pelo sistema (Focus NFe). O certificado digital fica só no painel da Focus, nunca aqui.
+          Emissão da NFS-e (serviços) e da NFC-e/NF-e (produtos) pelo sistema (Focus NFe). O certificado digital fica só no painel da Focus, nunca aqui.
           <Link to="/vendas" className="ml-2 font-semibold text-blue-600 hover:underline">
             Voltar para Vendas
           </Link>
@@ -171,13 +177,19 @@ export default function ConfiguracaoFiscal() {
 
       {/* Situação */}
       {config && (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div
             className={`rounded-2xl border p-4 text-xs ${
-              config.nfse_ativa ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700'
+              config.nfse_ativa || config.nfe_ativa
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                : 'border-slate-200 bg-white text-slate-700'
             }`}
           >
-            <p className="font-bold">{config.nfse_ativa ? 'Emissão ligada' : 'Emissão desligada'}</p>
+            <p className="font-bold">
+              {config.nfse_ativa || config.nfe_ativa
+                ? `Emissão ligada: ${[config.nfse_ativa && 'NFS-e', config.nfe_ativa && 'NFC-e/NF-e'].filter(Boolean).join(' e ')}`
+                : 'Emissão desligada'}
+            </p>
             <p className="mt-0.5">
               {config.ambiente === 'producao' ? 'Produção (notas valem de verdade)' : 'Homologação (teste, sem valor fiscal)'}
             </p>
@@ -201,6 +213,14 @@ export default function ConfiguracaoFiscal() {
           >
             <p className="font-bold">Serviços sem código fiscal</p>
             <p className="mt-0.5">{semCodigo.length === 0 ? 'Nenhum.' : `${semCodigo.length} (não emitem NFS-e). Lista abaixo.`}</p>
+          </div>
+          <div
+            className={`rounded-2xl border p-4 text-xs ${
+              semNcm.length === 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'
+            }`}
+          >
+            <p className="font-bold">Produtos sem NCM</p>
+            <p className="mt-0.5">{semNcm.length === 0 ? 'Nenhum.' : `${semNcm.length} (não emitem NFC-e/NF-e). Lista abaixo.`}</p>
           </div>
         </div>
       )}
@@ -278,8 +298,8 @@ export default function ConfiguracaoFiscal() {
       {config && (
         <form onSubmit={(e) => void salvar(e)} className="space-y-6">
           <Secao
-            titulo="Emissão da NFS-e"
-            descricao={bloqueado ? 'Só o administrador altera estes dados.' : 'Comece em homologação e só passe para produção depois de testar.'}
+            titulo="Empresa, ambiente e NFS-e"
+            descricao={bloqueado ? 'Só o administrador altera estes dados.' : 'O ambiente vale para todas as notas. Comece em homologação e só passe para produção depois de testar.'}
           >
             <div className="flex flex-wrap gap-6">
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
@@ -444,6 +464,120 @@ export default function ConfiguracaoFiscal() {
             </Campo>
           </Secao>
 
+          <Secao
+            titulo="Emissão da NFC-e e da NF-e (produtos)"
+            descricao="NFC-e para consumidor no balcão; NF-e para empresa ou quando o cliente pede. A série e o CSC ficam no painel da Focus."
+          >
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <input
+                type="checkbox"
+                checked={config.nfe_ativa}
+                disabled={bloqueado}
+                onChange={(e) => alterar('nfe_ativa', e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-blue-600"
+              />
+              Emitir NFC-e e NF-e pelo sistema
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Campo rotulo="Natureza da operação" id="fis-natureza">
+                <input
+                  id="fis-natureza"
+                  maxLength={60}
+                  value={config.natureza_operacao}
+                  disabled={bloqueado}
+                  onChange={(e) => alterar('natureza_operacao', e.target.value)}
+                  className={CAMPO}
+                />
+              </Campo>
+              <Campo rotulo="CSOSN padrão" id="fis-csosn" dica="Usado no produto sem CSOSN no catálogo. Simples: 102.">
+                <select
+                  id="fis-csosn"
+                  value={config.csosn_padrao}
+                  disabled={bloqueado}
+                  onChange={(e) => alterar('csosn_padrao', e.target.value)}
+                  className={CAMPO}
+                >
+                  {['101', '102', '103', '300', '400', '500', '900'].map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
+              <Campo rotulo="CST de PIS/COFINS" id="fis-pis" dica="Simples: 49 (confirmar com o contador).">
+                <input
+                  id="fis-pis"
+                  inputMode="numeric"
+                  maxLength={2}
+                  value={config.pis_cofins_cst}
+                  disabled={bloqueado}
+                  onChange={(e) => alterar('pis_cofins_cst', e.target.value.replace(/\D/g, ''))}
+                  className={CAMPO}
+                />
+              </Campo>
+              <Campo rotulo="PIX na nota" id="fis-pix" dica="Estático: chave ou QR fixo. Dinâmico: QR gerado na hora.">
+                <select
+                  id="fis-pix"
+                  value={config.forma_pagamento_pix}
+                  disabled={bloqueado}
+                  onChange={(e) => alterar('forma_pagamento_pix', e.target.value as '17' | '20')}
+                  className={CAMPO}
+                >
+                  <option value="20">PIX estático (20)</option>
+                  <option value="17">PIX dinâmico (17)</option>
+                </select>
+              </Campo>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Campo
+                rotulo="IBS/CBS nos produtos a partir de"
+                id="fis-ibs-prod"
+                dica="Em branco = não envia. Simples: obrigatório a partir de 01/03/2027."
+              >
+                <input
+                  id="fis-ibs-prod"
+                  type="date"
+                  value={config.ibs_cbs_produtos_a_partir ?? ''}
+                  disabled={bloqueado}
+                  onChange={(e) => alterar('ibs_cbs_produtos_a_partir', e.target.value || null)}
+                  className={CAMPO}
+                />
+              </Campo>
+              {(
+                [
+                  ['cbs_aliquota_produtos', 'Alíquota CBS (%)'],
+                  ['ibs_uf_aliquota_produtos', 'Alíquota IBS estadual (%)'],
+                  ['ibs_mun_aliquota_produtos', 'Alíquota IBS municipal (%)'],
+                ] as const
+              ).map(([campo, rotulo]) => (
+                <Campo key={campo} rotulo={rotulo} id={`fis-${campo}`}>
+                  <input
+                    id={`fis-${campo}`}
+                    type="number"
+                    step="0.0001"
+                    min={0}
+                    max={30}
+                    value={config[campo] ?? ''}
+                    disabled={bloqueado}
+                    onChange={(e) => alterar(campo, e.target.value === '' ? null : Number(e.target.value))}
+                    className={CAMPO}
+                  />
+                </Campo>
+              ))}
+            </div>
+            <Campo rotulo="Informações adicionais (vai em toda NFC-e/NF-e)" id="fis-info-prod">
+              <textarea
+                id="fis-info-prod"
+                rows={2}
+                maxLength={2000}
+                value={config.informacoes_nota_produtos ?? ''}
+                disabled={bloqueado}
+                onChange={(e) => alterar('informacoes_nota_produtos', e.target.value || null)}
+                className={CAMPO}
+              />
+            </Campo>
+          </Secao>
+
           {!bloqueado && (
             <div className="flex items-center justify-end gap-3">
               {salvo && (
@@ -474,6 +608,24 @@ export default function ConfiguracaoFiscal() {
               <li key={s.id} className="flex items-center gap-1.5">
                 <AlertTriangle size={12} className="shrink-0 text-amber-500" />
                 <span className="truncate">{s.name}</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/catalogo" className="inline-block text-xs font-semibold text-blue-600 hover:underline">
+            Abrir o catálogo
+          </Link>
+        </Secao>
+      )}
+
+      {semNcm.length > 0 && (
+        <Secao titulo="Produtos sem NCM" descricao="Preencha em Catálogo > item > Dados fiscais. Sem NCM a NFC-e/NF-e não sai.">
+          <ul className="grid max-h-72 gap-1 overflow-y-auto text-xs text-slate-700 sm:grid-cols-2">
+            {semNcm.map((p) => (
+              <li key={p.id} className="flex items-center gap-1.5">
+                <AlertTriangle size={12} className="shrink-0 text-amber-500" />
+                <span className="truncate">
+                  {p.code} · {p.name}
+                </span>
               </li>
             ))}
           </ul>

@@ -311,7 +311,7 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   - **Pendente:** a NFC-e lista como obrigatórios no item `quantidade_tributavel`, `valor_unitario_tributavel` e `unidade_tributavel`. Não mandamos
     (a Focus copia da unidade comercial: as NFC-e nº 1 e 2 saíram autorizadas). Mandar explicitamente se alguma nota for recusada por isso.
 - Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
-- **XMLs do mês para o contador (2026-12-20, pedido do usuário):** tela **Financeiro > Notas fiscais** (`/financeiro/notas-fiscais`,
+- **XMLs do mês para o contador (2026-12-20, pedido do usuário; função `notas-fiscais` republicada e ZIP testado e aprovado pelo usuário com as notas de teste de dezembro):** tela **Financeiro > Notas fiscais** (`/financeiro/notas-fiscais`,
   `pages/FinanceiroNotasFiscais.tsx`, `services/notasContador.ts`; só financeiro completo; ajuda `notas-fiscais-contador`). Lista as notas de venda
   emitidas ou canceladas no mês (horário de Brasília) e, opcionalmente, as notas de compra emitidas no mês; **Baixar XMLs do mês (ZIP)** chama a ação
   `pacote_contador` da Edge Function `notas-fiscais` (confere `nivel_financeiro() = 'completo'`; baixa só de endereços da Focus; nada é gravado),

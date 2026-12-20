@@ -131,17 +131,14 @@ export function situacaoVenda(
 
 /** Verifica se um item do catálogo possui todos os dados fiscais essenciais preenchidos. */
 export function itemTemDadoFiscalCompleto(
-  item: Pick<CatalogItem, 'kind' | 'ncm' | 'cfop' | 'csosn' | 'service_code' | 'iss_rate'>,
+  item: Pick<CatalogItem, 'kind' | 'ncm' | 'cfop' | 'csosn' | 'service_code' | 'nbs_code' | 'operation_indicator'>,
 ): boolean {
+  const digitos = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '').length;
   if (item.kind === 'produto') {
-    const ncmOk = Boolean(item.ncm && item.ncm.replace(/\D/g, '').length === 8);
-    const cfopOk = Boolean(item.cfop && item.cfop.replace(/\D/g, '').length === 4);
-    const csosnOk = Boolean(item.csosn && item.csosn.replace(/\D/g, '').length === 3);
-    return ncmOk && cfopOk && csosnOk;
+    return digitos(item.ncm) === 8 && digitos(item.cfop) === 4 && digitos(item.csosn) === 3;
   }
-  const codOk = Boolean(item.service_code && item.service_code.trim().length >= 3);
-  const issOk = item.iss_rate !== null && item.iss_rate !== undefined && item.iss_rate > 0;
-  return codOk && issOk;
+  // NFS-e nacional: código de tributação nacional (6), NBS (9) e indicador da operação (6). Sem eles a nota não sai.
+  return digitos(item.service_code) === 6 && digitos(item.nbs_code) === 9 && digitos(item.operation_indicator) === 6;
 }
 
 /**
@@ -310,3 +307,13 @@ export function abrirLinkNaJanelaWhatsApp(
   }
 }
 
+/** '140601' -> '14.06.01'; '101063200' -> '1.0106.32.00' (só para mostrar). */
+export function formatarCodigoTributacao(codigo: string | null | undefined): string {
+  if (!codigo || codigo.length !== 6) return codigo ?? '';
+  return `${codigo.slice(0, 2)}.${codigo.slice(2, 4)}.${codigo.slice(4)}`;
+}
+
+export function formatarNbs(codigo: string | null | undefined): string {
+  if (!codigo || codigo.length !== 9) return codigo ?? '';
+  return `${codigo.slice(0, 1)}.${codigo.slice(1, 5)}.${codigo.slice(5, 7)}.${codigo.slice(7)}`;
+}

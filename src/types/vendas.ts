@@ -67,8 +67,12 @@ export interface CatalogItem {
   taxable_unit: string | null;
 
   // --- Dados fiscais de Serviço (NFS-e nacional) ---
-  /** Código de serviço nacional / LC 116 / NBS (ex.: 14.01). */
+  /** Código de tributação nacional da NFS-e, 6 dígitos (14.06.01 = '140601'). */
   service_code: string | null;
+  /** Código NBS, 9 dígitos (1.0106.32.00 = '101063200'). */
+  nbs_code?: string | null;
+  /** Indicador da operação (IBS/CBS), 6 dígitos (ex.: '020201'). */
+  operation_indicator?: string | null;
   /** Alíquota de ISS em percentual (ex.: 2.0 ou 5.0). */
   iss_rate: number | null;
   /** Descrição fiscal padrão para discriminação na NFS-e. */
@@ -102,6 +106,8 @@ export interface SaveCatalogItemInput {
   origin?: MerchandiseOrigin;
   taxable_unit?: string | null;
   service_code?: string | null;
+  nbs_code?: string | null;
+  operation_indicator?: string | null;
   iss_rate?: number | null;
   invoice_description?: string | null;
 }
@@ -439,6 +445,14 @@ export interface SaleDocument {
   cancel_reason: string | null;
   issued_at: string | null;
   cancelled_at: string | null;
+  /** Emitida pelo sistema (Focus NFe): referência no provedor. Sem ela, a nota foi registrada à mão. */
+  provider_ref?: string | null;
+  /** Ambiente da emissão: 'homologacao' = teste, sem valor fiscal. */
+  environment?: 'homologacao' | 'producao' | null;
+  dps_series?: string | null;
+  dps_number?: number | null;
+  verification_code?: string | null;
+  competence_date?: string | null;
 }
 
 /** Evento do histórico de uma venda. */

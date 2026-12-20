@@ -33,6 +33,9 @@ function traduzirErro(mensagem: string): string {
   if (mensagem.includes('catalog_items_ncm_check')) return 'O NCM precisa ter 8 dígitos.';
   if (mensagem.includes('catalog_items_cfop_check')) return 'O CFOP precisa ter 4 dígitos.';
   if (mensagem.includes('catalog_items_csosn_check')) return 'O CSOSN precisa ter 3 dígitos.';
+  if (mensagem.includes('catalog_items_service_code_check')) return 'O código de tributação nacional precisa ter 6 dígitos (ex.: 14.06.01).';
+  if (mensagem.includes('catalog_items_nbs_code_check')) return 'O código NBS precisa ter 9 dígitos (ex.: 1.0106.32.00).';
+  if (mensagem.includes('catalog_items_operation_indicator_check')) return 'O indicador da operação precisa ter 6 dígitos (ex.: 020201).';
   if (mensagem.includes('row-level security') || mensagem.includes('permission denied')) {
     return 'Você não tem permissão para esta ação.';
   }
@@ -218,7 +221,12 @@ export async function salvarItemCatalogo(dados: SaveCatalogItemInput): Promise<C
     csosn: produto ? dados.csosn?.replace(/\D/g, '') || null : null,
     origin: dados.origin ?? 0,
     taxable_unit: dados.taxable_unit?.trim() || unidade,
-    service_code: produto ? null : dados.service_code?.trim() || null,
+    // Códigos da NFS-e: só dígitos (14.06.01 -> 140601); o banco confere o tamanho
+    service_code: produto ? null : dados.service_code?.replace(/\D/g, '') || null,
+    ...(dados.nbs_code !== undefined ? { nbs_code: produto ? null : dados.nbs_code?.replace(/\D/g, '') || null } : {}),
+    ...(dados.operation_indicator !== undefined
+      ? { operation_indicator: produto ? null : dados.operation_indicator?.replace(/\D/g, '') || null }
+      : {}),
     iss_rate: produto ? null : (dados.iss_rate ?? null),
     invoice_description: produto ? null : dados.invoice_description?.trim() || null,
   };

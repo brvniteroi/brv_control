@@ -23,7 +23,7 @@ import {
   salvarItemCatalogo,
 } from './fonteDeDados';
 import ModalDialogoVendas from './ModalDialogoVendas';
-import { itemTemDadoFiscalCompleto } from './regrasVendas';
+import { formatarCodigoTributacao, formatarNbs, itemTemDadoFiscalCompleto } from './regrasVendas';
 
 const INPUT =
   'mt-1.5 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none';
@@ -87,10 +87,9 @@ export function CatalogoFormModal({
   const [unidadeTributavel, setUnidadeTributavel] = useState(
     item?.taxable_unit ?? item?.unit ?? 'UN',
   );
-  const [codigoServico, setCodigoServico] = useState(item?.service_code ?? '');
-  const [aliquotaIss, setAliquotaIss] = useState(
-    item?.iss_rate != null ? String(item.iss_rate).replace('.', ',') : '',
-  );
+  const [codigoServico, setCodigoServico] = useState(formatarCodigoTributacao(item?.service_code));
+  const [codigoNbs, setCodigoNbs] = useState(formatarNbs(item?.nbs_code));
+  const [indicadorOperacao, setIndicadorOperacao] = useState(item?.operation_indicator ?? '');
   const [descricaoNota, setDescricaoNota] = useState(item?.invoice_description ?? '');
 
   const [salvando, setSalvando] = useState(false);
@@ -102,7 +101,8 @@ export function CatalogoFormModal({
     cfop,
     csosn,
     service_code: codigoServico,
-    iss_rate: Number(aliquotaIss.replace(',', '.')) || null,
+    nbs_code: codigoNbs,
+    operation_indicator: indicadorOperacao,
   });
 
   const handleSubmit = async (e: FormEvent) => {
@@ -137,12 +137,20 @@ export function CatalogoFormModal({
       }
     }
 
-    const issNum = aliquotaIss.trim()
-      ? Number(aliquotaIss.trim().replace(',', '.'))
-      : null;
-    if (tipo === 'servico' && issNum !== null && (!Number.isFinite(issNum) || issNum < 0 || issNum > 10)) {
-      setErro('Informe uma alíquota de ISS válida entre 0% e 10%.');
-      return;
+    if (tipo === 'servico') {
+      const tam = (v: string) => v.replace(/\D/g, '').length;
+      if (codigoServico.trim() && tam(codigoServico) !== 6) {
+        setErro('O código de tributação nacional tem 6 dígitos (ex.: 14.06.01).');
+        return;
+      }
+      if (codigoNbs.trim() && tam(codigoNbs) !== 9) {
+        setErro('O código NBS tem 9 dígitos (ex.: 1.0106.32.00).');
+        return;
+      }
+      if (indicadorOperacao.trim() && tam(indicadorOperacao) !== 6) {
+        setErro('O indicador da operação tem 6 dígitos (ex.: 020201).');
+        return;
+      }
     }
 
     const payload: SaveCatalogItemInput = {
@@ -167,8 +175,11 @@ export function CatalogoFormModal({
       csosn: tipo === 'produto' ? csosn.replace(/\D/g, '') || null : null,
       origin: origem,
       taxable_unit: unidadeTributavel.trim() || unidade.trim() || 'UN',
-      service_code: tipo === 'servico' ? codigoServico.trim() || null : null,
-      iss_rate: tipo === 'servico' ? issNum : null,
+      service_code: tipo === 'servico' ? codigoServico.replace(/\D/g, '') || null : null,
+      nbs_code: tipo === 'servico' ? codigoNbs.replace(/\D/g, '') || null : null,
+      operation_indicator: tipo === 'servico' ? indicadorOperacao.replace(/\D/g, '') || null : null,
+      // ISS: no Simples a NFS-e usa a alíquota efetiva do mês (Configuração fiscal); o campo antigo fica como estava
+      iss_rate: tipo === 'servico' ? (item?.iss_rate ?? null) : null,
       invoice_description: tipo === 'servico' ? descricaoNota.trim() || null : null,
     };
 
@@ -580,35 +591,57 @@ export function CatalogoFormModal({
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
                     <label htmlFor="cat-cod-serv" className="block text-xs font-medium text-slate-700">
-                      Código de serviço (LC 116 / NBS)
+                      Tributação nacional
                     </label>
                     <input
                       id="cat-cod-serv"
                       type="text"
+                      inputMode="numeric"
                       value={codigoServico}
                       onChange={(e) => setCodigoServico(e.target.value)}
-                      placeholder="14.01"
+                      onBlur={() => setCodigoServico(formatarCodigoTributacao(codigoServico.replace(/\D/g, '')))}
+                      placeholder="14.06.01"
                       className={INPUT}
                     />
                   </div>
                   <div>
-                    <label htmlFor="cat-iss" className="block text-xs font-medium text-slate-700">
-                      Alíquota de ISS (%)
+                    <label htmlFor="cat-nbs" className="block text-xs font-medium text-slate-700">
+                      NBS
                     </label>
                     <input
-                      id="cat-iss"
+                      id="cat-nbs"
                       type="text"
-                      inputMode="decimal"
-                      value={aliquotaIss}
-                      onChange={(e) => setAliquotaIss(e.target.value)}
-                      placeholder="2,0"
+                      inputMode="numeric"
+                      value={codigoNbs}
+                      onChange={(e) => setCodigoNbs(e.target.value)}
+                      onBlur={() => setCodigoNbs(formatarNbs(codigoNbs.replace(/\D/g, '')))}
+                      placeholder="1.0106.32.00"
+                      className={INPUT}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cat-ind-op" className="block text-xs font-medium text-slate-700">
+                      Indicador da operação
+                    </label>
+                    <input
+                      id="cat-ind-op"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={indicadorOperacao}
+                      onChange={(e) => setIndicadorOperacao(e.target.value.replace(/\D/g, ''))}
+                      placeholder="020201"
                       className={INPUT}
                     />
                   </div>
                 </div>
+                <p className="text-[11px] text-slate-500">
+                  Instalação: 14.06.01 · Manutenção, limpeza, carga de gás e visita: 14.01.01 · NBS doméstico 1.0106.32.00 ·
+                  Indicador 020201 (fixado no imóvel) ou 050102 (no endereço do cliente). Na dúvida, pergunte ao contador.
+                </p>
 
                 <div>
                   <label htmlFor="cat-desc-nota" className="block text-xs font-medium text-slate-700">

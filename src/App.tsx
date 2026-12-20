@@ -39,6 +39,7 @@ import OrcamentoPlacaPublico from './pages/OrcamentoPlacaPublico';
 import OrcamentoPublico from './pages/OrcamentoPublico';
 import Catalogo from './pages/Catalogo';
 import Vendedores from './pages/Vendedores';
+import ConfiguracaoFiscal from './pages/ConfiguracaoFiscal';
 import OrcamentosAntigos from './pages/OrcamentosAntigos';
 import Orcamentos from './pages/Orcamentos';
 import Vendas from './pages/Vendas';
@@ -120,6 +121,7 @@ export default function App() {
               <Route path="orcamentos/sicweb" element={<OrcamentosAntigos />} />
               <Route path="vendas" element={<Vendas />} />
               <Route path="catalogo" element={<Catalogo />} />
+              <Route path="vendas/fiscal" element={<ConfiguracaoFiscal />} />
             </Route>
             <Route element={<RotaRestrita exige="admin" />}>
               <Route path="vendas/vendedores" element={<Vendedores />} />

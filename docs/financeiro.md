@@ -286,6 +286,9 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   **Resultado (2026-12-19, 22:40): NFS-e nº 1 AUTORIZADA em homologação** (VND-30005, instalação com CPF e endereço, IBS/CBS CST 000 /
   cClassTrib 000001, indicador 020201 com o imóvel), junto com a NFC-e nº 2. Falta testar: cancelar a NFS-e, NFS-e de manutenção (050102),
   NF-e para empresa com IE e a NFS-e com competência de dezembro sem IBS/CBS (data de volta para 01/01/2027).
+- **Logo das notas** (2026-12-19): fica no cadastro da empresa no painel da Focus (o sistema não manda imagem). A NFC-e a mostra no tamanho do
+  arquivo; a original (242 x 250 px) ficava enorme no cupom. Trocada pelo usuário por `assets/brv/logo-notas-130.png` (126 x 130 px), aprovada
+  (há também a de 100 px). Ao trocar de ambiente ou empresa na Focus, enviar a mesma.
 - **Documentação offline da Focus** (2026-12-19, trazida pelo usuário): `docs/focusnfe-api-docs/` (README com índice; 202 páginas em
   `docs/`; o arquivo único `FOCUSNFE_API_COMPLETO.md` do pacote ficou de fora por repetir tudo). Consultar antes de mexer na integração.
   O que ela confirmou ou acrescentou:

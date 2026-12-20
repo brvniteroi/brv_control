@@ -1154,7 +1154,7 @@ function montarOrcamentoDemo(p: {
     general_discount_cents: descGeral,
     freight_cents: frete,
     total_cents: totalCents,
-    payment_terms_note: p.paymentTerms ?? 'PIX à vista ou cartão de crédito em até 6x',
+    payment_terms_note: p.paymentTerms ?? 'PIX à vista ou cartão de crédito em até 3x (juros da maquininha por conta do contratante)',
     notes:
       p.notes ??
       `${OBSERVACOES_PADRAO_ORCAMENTO_INICIAIS[0].texto}\n${OBSERVACOES_PADRAO_ORCAMENTO_INICIAIS[1].texto}`,

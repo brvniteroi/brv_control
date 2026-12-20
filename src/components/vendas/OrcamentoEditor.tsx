@@ -143,7 +143,7 @@ export default function OrcamentoEditor({
   const [descontoGeralTexto, setDescontoGeralTexto] = useState('');
   const [freteTexto, setFreteTexto] = useState('');
   const [condicaoPagamento, setCondicaoPagamento] = useState(
-    'PIX à vista ou cartão de crédito em até 6x',
+    'PIX à vista ou cartão de crédito em até 3x (juros da maquininha por conta do contratante)',
   );
   const [observacoes, setObservacoes] = useState('');
   const [observacaoInterna, setObservacaoInterna] = useState('');
@@ -1081,7 +1081,7 @@ export default function OrcamentoEditor({
                     disabled={somenteLeitura}
                     value={condicaoPagamento}
                     onChange={(e) => setCondicaoPagamento(e.target.value)}
-                    placeholder="Ex.: PIX ou cartão em até 6x"
+                    placeholder="Ex.: PIX ou cartão em até 3x"
                     className={INPUT}
                   />
                 </div>

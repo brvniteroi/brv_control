@@ -256,7 +256,7 @@ export interface Quote {
   freight_cents: number;
   /** Total geral do orçamento em centavos (`produtos + servicos - desconto_geral + frete`). */
   total_cents: number;
-  /** Forma de pagamento prevista (texto curto livre, ex.: "PIX ou cartão em até 6x"). */
+  /** Forma de pagamento prevista (texto curto livre, ex.: "PIX ou cartão em até 3x"). */
   payment_terms_note: string | null;
   /** Observações que saem impressas no documento A4 e na página pública do cliente. */
   notes: string | null;

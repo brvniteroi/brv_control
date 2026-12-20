@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261220130000` (2026-12-20) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261221100000` (2026-12-21) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -531,9 +531,9 @@ OS concluídas (`service_types.maintenance_role`, editável em Tipos de serviço
 quantidade vendida de uma vez. Botão WhatsApp (mensagem pronta com a data, registra "enviado" sozinho) e **Registrar contato** (canal, resultado, data de retorno, observação) em `maintenance_offers`
 (escrita só por `manutencao_registrar_contato`; apaga quem registrou ou admin; `unir_clientes` leva junto). Abas pelo último contato: A contatar, Retornar hoje, Aguardando resposta (volta a
 "A contatar" após 90 dias), Outros (não quer: volta após 180 dias; agendou sem OS: 60; número errado). Migration `20261221100000_manutencao_a_oferecer.sql` + verificação
-`supabase/verificacao/manutencao_a_oferecer.sql` (passou no ensaio local em PGlite; **falta o usuário colar**). Estimativa no banco em 2026-12-20: ~1.330 clientes de 12 meses a 5 anos
-(438 instalados sem manutenção). Ajuda F1: `manutencao-oferecer`, `manutencao-contato`. **Código na branch `manutencao-oferecer`, fora da `main`** até a migration ser aplicada
-(a tela de Tipos de serviço grava a coluna nova). Ideias para depois: cartão no Dashboard, lembrete automático de "Retornar hoje", resultado por campanha.
+`supabase/verificacao/manutencao_a_oferecer.sql` (**aplicada e verificada em 2026-12-21**: TUDO CERTO; tipos marcados conferidos no banco). Estimativa no banco em 2026-12-20: ~1.330 clientes de 12 meses a 5 anos
+(438 instalados sem manutenção). Ajuda F1: `manutencao-oferecer`, `manutencao-contato`.
+Publicado em 2026-12-21. Ideias para depois: cartão no Dashboard, lembrete automático de "Retornar hoje", resultado por campanha.
 
 Ajuda do operador (só admin/escritório; 2026-11-07): **F1** (ou botão "Ajuda" do cabeçalho, ou menu "Ajuda (F1)") abre painel lateral com os
 tópicos da tela atual e busca sem acento; manual completo e imprimível em `/ajuda`. Conteúdo em `src/ajuda/topicos.ts` (escrito pelo Claude):

@@ -7,11 +7,13 @@ import {
   Landmark,
   Loader2,
   Plus,
+  ReceiptText,
   RefreshCw,
   Users,
   Wallet,
 } from 'lucide-react';
 import FiltroPeriodo from '../components/comum/FiltroPeriodo';
+import { FONTE_DADOS_COMPRAS_DEMO, resumoContasPagar } from '../components/compras/fonteDeDados';
 import {
   RECEBIMENTOS_DE_CAMPO_DISPONIVEIS,
   resumoFinanceiro,
@@ -22,6 +24,7 @@ import { diaLocalFinanceiro } from '../components/financeiro/regrasFinanceiro';
 import { ROTULO_FORMA_PAGAMENTO_CURTO } from '../components/vendas/cores';
 import NavegacaoVendas from '../components/vendas/NavegacaoVendas';
 import { useAuth } from '../contexts/useAuth';
+import type { PayablesSummary } from '../types/compras';
 import type {
   FinancialOverviewSummary,
   FinancialPaymentMethod,
@@ -50,6 +53,7 @@ export default function FinanceiroVisaoGeral() {
   const [dataFim, setDataFim] = useState(() => hoje);
 
   const [resumo, setResumo] = useState<FinancialOverviewSummary | null>(null);
+  const [resumoPagar, setResumoPagar] = useState<PayablesSummary | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [modalReceberOrigem, setModalReceberOrigem] = useState<OrigemRecebimentoModal | null>(null);
@@ -58,14 +62,19 @@ export default function FinanceiroVisaoGeral() {
     setCarregando(true);
     setErro(null);
     try {
-      const dados = await resumoFinanceiro({ dataInicio, dataFim });
+      const [dados, pagar] = await Promise.all([
+        resumoFinanceiro({ dataInicio, dataFim }),
+        // Cartão "A pagar" só com o banco ligado (não mostrar contas fictícias da demonstração na Visão geral real)
+        nivel === 'completo' && !FONTE_DADOS_COMPRAS_DEMO ? resumoContasPagar().catch(() => null) : Promise.resolve(null),
+      ]);
       setResumo(dados);
+      setResumoPagar(pagar);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível carregar o resumo financeiro.');
     } finally {
       setCarregando(false);
     }
-  }, [dataInicio, dataFim]);
+  }, [dataInicio, dataFim, nivel]);
 
   useEffect(() => {
     if (nivel === 'nenhum') return;
@@ -213,8 +222,8 @@ export default function FinanceiroVisaoGeral() {
             className={`grid grid-cols-1 gap-4 ${
               ehCompleto
                 ? RECEBIMENTOS_DE_CAMPO_DISPONIVEIS
-                  ? 'sm:grid-cols-2 lg:grid-cols-4'
-                  : 'sm:grid-cols-3'
+                  ? resumoPagar ? 'sm:grid-cols-2 lg:grid-cols-5' : 'sm:grid-cols-2 lg:grid-cols-4'
+                  : resumoPagar ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
                 : RECEBIMENTOS_DE_CAMPO_DISPONIVEIS
                   ? 'sm:grid-cols-3'
                   : 'sm:grid-cols-2'
@@ -303,6 +312,54 @@ export default function FinanceiroVisaoGeral() {
                       </strong>
                     </div>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* A pagar — resumo de contas a pagar (visível apenas para `completo`, seção 6) */}
+            {ehCompleto && resumoPagar && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">A pagar</span>
+                  <span className="rounded-lg bg-red-50 p-1.5 text-red-600">
+                    <ReceiptText size={15} />
+                  </span>
+                </div>
+                <p
+                  className={`mt-1 text-xl font-bold tabular-nums ${
+                    resumoPagar.overdue_cents > 0 ? 'text-red-700' : 'text-slate-900'
+                  }`}
+                >
+                  {formatarReais(resumoPagar.overdue_cents + resumoPagar.next_7_days_cents)}
+                </p>
+                <div className="mt-2.5 space-y-1.5 border-t border-slate-100 pt-2 text-[11px]">
+                  <Link
+                    to="/financeiro/contas-a-pagar?situacao=vencidas"
+                    className="flex items-center justify-between text-red-700 hover:underline"
+                  >
+                    <span>Vencidas ({resumoPagar.overdue_count})</span>
+                    <strong className="tabular-nums">
+                      {formatarReais(resumoPagar.overdue_cents)}
+                    </strong>
+                  </Link>
+                  <Link
+                    to={`/financeiro/contas-a-pagar?situacao=abertas&de=${hoje}&ate=${hoje}`}
+                    className="flex items-center justify-between text-slate-600 hover:underline"
+                  >
+                    <span>Hoje ({resumoPagar.due_today_count})</span>
+                    <strong className="tabular-nums text-slate-800">
+                      {formatarReais(resumoPagar.due_today_cents)}
+                    </strong>
+                  </Link>
+                  <Link
+                    to="/financeiro/contas-a-pagar?situacao=proximos_7"
+                    className="flex items-center justify-between text-slate-600 hover:underline"
+                  >
+                    <span>Próximos 7 dias ({resumoPagar.next_7_days_count})</span>
+                    <strong className="tabular-nums text-slate-800">
+                      {formatarReais(resumoPagar.next_7_days_cents)}
+                    </strong>
+                  </Link>
                 </div>
               </div>
             )}

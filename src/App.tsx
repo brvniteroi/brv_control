@@ -14,6 +14,9 @@ import Mapa from './pages/Mapa';
 import Equipe from './pages/Equipe';
 import OrdensServico from './pages/OrdensServico';
 import Estoque from './pages/Estoque';
+import EstoqueMovimentacoes from './pages/EstoqueMovimentacoes';
+import EstoqueNotas from './pages/EstoqueNotas';
+import EstoqueContagem from './pages/EstoqueContagem';
 import Oficina from './pages/Oficina';
 import Equipamentos from './pages/Equipamentos';
 import Formularios from './pages/Formularios';
@@ -50,6 +53,7 @@ import FinanceiroVisaoGeral from './pages/FinanceiroVisaoGeral';
 import FinanceiroCaixa from './pages/FinanceiroCaixa';
 import FinanceiroRecebimentos from './pages/FinanceiroRecebimentos';
 import FinanceiroMovimentos from './pages/FinanceiroMovimentos';
+import FinanceiroContasPagar from './pages/FinanceiroContasPagar';
 import FinanceiroCadastros from './pages/FinanceiroCadastros';
 import RelatorioPmocPublico from './pages/RelatorioPmocPublico';
 import EquipamentoPublico from './pages/EquipamentoPublico';
@@ -135,8 +139,12 @@ export default function App() {
             <Route path="financeiro/caixa" element={<FinanceiroCaixa />} />
             <Route path="financeiro/recebimentos" element={<FinanceiroRecebimentos />} />
             <Route path="financeiro/movimentos" element={<FinanceiroMovimentos />} />
+            <Route path="financeiro/contas-a-pagar" element={<FinanceiroContasPagar />} />
             <Route path="financeiro/cadastros" element={<FinanceiroCadastros />} />
             <Route path="estoque" element={<Estoque />} />
+            <Route path="estoque/movimentacoes" element={<EstoqueMovimentacoes />} />
+            <Route path="estoque/notas" element={<EstoqueNotas />} />
+            <Route path="estoque/contagem" element={<EstoqueContagem />} />
             <Route path="oficina" element={<Oficina />} />
             {/* Consulta de códigos de erro para o técnico da oficina (Gustavo): sem o resto do módulo Placas */}
             <Route path="codigos-de-erro" element={<PlacasErros simples />} />

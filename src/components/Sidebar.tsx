@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   BookOpen,
   BriefcaseBusiness,
   CalendarDays,
@@ -24,6 +25,7 @@ import {
   LogOut,
   Map as MapaIcone,
   Package,
+  ReceiptText,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -84,6 +86,12 @@ const MOSTRAR_MENU_VENDAS = true;
 /** Grupo "Financeiro" (liberado em 2026-11-26). Os itens seguem o nível financeiro da pessoa. */
 const MOSTRAR_MENU_FINANCEIRO = true;
 
+/**
+ * Grupo "Estoque" e o item "Contas a pagar" (telas de 2026-12-20, docs/compras-estoque.md). Ainda com dados de demonstração
+ * (`components/compras/fonteDeDados.ts`): fora do menu até o banco ser ligado; as rotas abrem por URL para conferir.
+ */
+const MOSTRAR_MENU_ESTOQUE = false;
+
 const MENU: EntradaMenu[] = [
   { rota: '/', rotulo: 'Dashboard', icone: LayoutDashboard },
   {
@@ -117,6 +125,7 @@ const MENU: EntradaMenu[] = [
       { rota: '/financeiro/caixa', rotulo: 'Caixa', icone: Wallet, apenasEscritorio: true },
       // "Recebimentos" dos técnicos volta ao menu quando existir no banco (RECEBIMENTOS_DE_CAMPO_DISPONIVEIS)
       { rota: '/financeiro/movimentos', rotulo: 'Movimentos', icone: FileBarChart, apenasEscritorio: true, financeiroCompleto: true },
+      { rota: '/financeiro/contas-a-pagar', rotulo: 'Contas a pagar', icone: ReceiptText, apenasEscritorio: true, financeiroCompleto: true },
       { rota: '/financeiro/cadastros', rotulo: 'Cadastros', icone: FolderOpen, apenasEscritorio: true, financeiroCompleto: true },
     ],
   },
@@ -159,7 +168,16 @@ const MENU: EntradaMenu[] = [
       { rota: '/placas/manuais', rotulo: 'Manuais', icone: FolderOpen, apenasEscritorio: true },
     ],
   },
-  { rota: '/estoque', rotulo: 'Estoque', icone: Package },
+  {
+    rotulo: 'Estoque',
+    icone: Package,
+    itens: [
+      { rota: '/estoque', rotulo: 'Saldo', icone: Package, apenasEscritorio: true },
+      { rota: '/estoque/movimentacoes', rotulo: 'Movimentações', icone: ArrowLeftRight, apenasEscritorio: true },
+      { rota: '/estoque/notas', rotulo: 'Notas de compra', icone: FileText, apenasEscritorio: true, financeiroCompleto: true },
+      { rota: '/estoque/contagem', rotulo: 'Contagem', icone: ClipboardCheck, apenasEscritorio: true, financeiroCompleto: true },
+    ],
+  },
   // Só nas instalações com o módulo 'dadosEmpresa' (rotaDisponivel); na BRV não aparece
   { rota: '/configuracoes', rotulo: 'Configurações', icone: Settings, apenasAdmin: true },
   { rota: '/ajuda', rotulo: 'Ajuda (F1)', icone: CircleHelp, apenasEscritorio: true },
@@ -187,6 +205,7 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
   const visivel = (item: ItemMenu) => {
     // Módulo desligado nesta instalação (src/config/instalacoes.ts)
     if (!rotaDisponivel(item.rota)) return false;
+    if (!MOSTRAR_MENU_ESTOQUE && item.rota === '/financeiro/contas-a-pagar') return false;
     if (item.vendas) return podeVender(profile);
     if (item.apenasAdmin) return profile?.role === 'admin';
     if (item.financeiroPlacas) return temFinanceiroPlacas;
@@ -233,7 +252,8 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
             (e) =>
               (MOSTRAR_MENU_PLACAS || !(ehGrupo(e) && e.rotulo === 'Placas')) &&
               (MOSTRAR_MENU_VENDAS || !(ehGrupo(e) && e.rotulo === 'Vendas')) &&
-              (MOSTRAR_MENU_FINANCEIRO || !(ehGrupo(e) && e.rotulo === 'Financeiro')),
+              (MOSTRAR_MENU_FINANCEIRO || !(ehGrupo(e) && e.rotulo === 'Financeiro')) &&
+              (MOSTRAR_MENU_ESTOQUE || !(ehGrupo(e) && e.rotulo === 'Estoque')),
           ).map((entrada) => {
             if (!ehGrupo(entrada)) {
               if (!visivel(entrada)) return null;
@@ -270,7 +290,7 @@ export default function Sidebar({ aberta, onFechar }: SidebarProps) {
                       <NavLink
                         key={rota}
                         to={rota}
-                        end={rota === '/placas' || rota === '/financeiro' || rota === '/vendas'}
+                        end={rota === '/placas' || rota === '/financeiro' || rota === '/vendas' || rota === '/estoque'}
                         onClick={onFechar}
                         className={classeLink}
                       >

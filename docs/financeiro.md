@@ -288,6 +288,9 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   NF-e para empresa com IE e a NFS-e com competência de dezembro sem IBS/CBS (data de volta para 01/01/2027).
 - **Mais testes (2026-12-19, 23:00):** NFS-e nº 1 **cancelada**. VND-30006 (consumidor final, sem cadastro): **NFS-e nº 2 autorizada sem tomador**
   ("Tomador não identificado"; o leiaute nacional permite, o grupo do tomador é opcional). Pergunta 35 ao contador: pode, ou toda NFS-e deve ter CPF/CNPJ?
+  **NF-e nº 1, série 10, autorizada** (23:07): empresa com CNPJ de São Gonçalo **sem IE** (não contribuinte), 2 tubos de cobre, CSOSN 102, CFOP 5102,
+  "Venda de mercadoria"; o DANFE já traz o quadro "Total do IBS/CBS/IS" zerado (produtos só com IBS/CBS a partir de 01/03/2027). Falta a NF-e para
+  empresa **com IE** (contribuinte).
 - **Logo das notas** (2026-12-19): fica no cadastro da empresa no painel da Focus (o sistema não manda imagem). A NFC-e a mostra no tamanho do
   arquivo; a original (242 x 250 px) ficava enorme no cupom. Trocada pelo usuário por `assets/brv/logo-notas-130.png` (126 x 130 px), aprovada
   (há também a de 100 px). Ao trocar de ambiente ou empresa na Focus, enviar a mesma.

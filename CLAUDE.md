@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261220100000` (2026-12-20) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261220110000` (2026-12-20; a `20261220120000_compras_ncm_pela_nota.sql` ainda não) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -218,7 +218,7 @@ em homologação. **Testes de homologação concluídos em 19/12** (detalhes no 
 sem tomador, de manutenção com tomador e cancelamento, NF-e para não contribuinte e para contribuinte com IE, NFS-e de dezembro sem IBS/CBS (migrations
 `20261219120000_nfse_imovel.sql` e `20261219130000_nfse_imovel_homologacao.sql`, aplicadas). "IBS/CBS a partir de" já voltou para 01/01/2027. Logo das notas
 no painel da Focus: `assets/brv/logo-notas-130.png`. Falta: (1) **cancelar as vendas de teste** (VND-30004, 30005, 30006, 30010, 30011 e as das NF-e 1 e 2);
-(2) preencher o NCM que falta (132 produtos); (3) produção só depois das respostas do contador (perguntas 25 a 36 em
+(2) NCM: em 2026-12-20 121 produtos sem NCM e sem venda havia 2 anos (inclusive todos os aparelhos de ar) foram inativados e 8 ganharam NCM pelos iguais do catálogo (registro `supabase/verificacao/catalogo_inativa_sem_ncm.sql`); faltam só "Ferragens" e as válvulas de serviço 1/4" e 3/8"; a nota de compra preenche NCM vazio (gatilho da `20261220120000`); (3) produção só depois das respostas do contador (perguntas 25 a 36 em
 `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Documentação offline da API da Focus em `docs/focusnfe-api-docs/` (consultar antes de mexer na integração). Ao ligar tudo em
 produção, apagar este lembrete.
 

@@ -248,7 +248,7 @@ caixa reais no Control** (a venda continua no SicWeb; teste no Control deve ser 
    OS 17565 executada pelo app, convertido na VND-30003 (PIX no Nubank), venda cancelada em 26/11 com estorno conferido no banco (o orçamento fica liberado para nova venda);
    **aviso de orçamento aprovado** testado com o ORC-30005 (ficou `aprovado`, sem OS nem venda: é de teste).
 2. ~~Mostrar os menus~~ feito em 2026-11-26.
-3. **Taxas** da Rede e da InfinitePay (o usuário vai informar depois) e **prazo real da InfinitePay** (hoje 1 dia útil; se cair na hora ou no fim de semana, ajustar
+3. ~~Taxas da Rede e da InfinitePay~~ (lançadas pelo usuário em 2026-12-20, débito, crédito à vista, 2x e 3x; acima de 3x fica 0 e a venda não oferece) e falta o **prazo real da InfinitePay** (hoje 1 dia útil; se cair na hora ou no fim de semana, ajustar
    `somar_dias_uteis`/o cadastro).
 4. **Contador** (`docs/perguntas-contador.md`; a lista de 02/12 ainda sem resposta em 2026-12-17) e certificado `.pfx`. Enquanto o Control não emite nota, o SicWeb continua só para isso.
    **Notas pelo sistema (2026-12-17, pedido do usuário: "emissão unificada, mais fácil"): provedor Focus NFe, NFS-e primeiro, NFC-e/NF-e até 01/03/2027.**

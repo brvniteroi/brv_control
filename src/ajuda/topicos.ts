@@ -1649,7 +1649,7 @@ Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador
 1. **Nova venda**.
 2. Inclua os itens: digite a **quantidade** (vazio = 1), Enter, e depois o código ou o nome. Com o leitor, é só ler o código de barras no próprio campo da quantidade (entra 1 unidade; para várias, leia de novo ou mude a quantidade na linha). **Item avulso** para o que não está no catálogo.
 3. **Cliente**: vazio é **Consumidor final**; para pôr o CPF ou CNPJ na nota, use **CPF/CNPJ na nota**.
-4. **Pagamento**: use os atalhos de forma de pagamento ou **Adicionar forma** para dividir. No cartão escolha a **Maquininha** e as **Parcelas**; no PIX, boleto, transferência ou cheque, a **Conta de destino**; no dinheiro, informe o **Recebido (R$)** e veja o troco.
+4. **Pagamento**: use os atalhos de forma de pagamento ou **Adicionar forma** para dividir. No cartão escolha a **Maquininha** e as **Parcelas** (aparecem só as parcelas com taxa cadastrada na maquininha); no PIX, boleto, transferência ou cheque, a **Conta de destino**; no dinheiro, informe o **Recebido (R$)** e veja o troco.
 5. **Concluir venda**.
 - Venda sem pagamento (**A receber**) ou paga em parte exige cliente cadastrado.
 - Registrar pagamento exige acesso financeiro (caixa ou completo). Desconto acima de **10%** exige acesso completo.
@@ -1830,7 +1830,7 @@ Todo o dinheiro que entra e sai das contas, só para o acesso **completo**. Esco
     texto: `
 Ficam nos cadastros do Financeiro, só para o acesso completo. Nada se exclui: desative o que não usar.
 - **Contas**: dinheiro vai para a conta do tipo caixa; PIX, boleto, transferência e cheque, para um banco.
-- **Maquininhas**: **Conta de liquidação**, **Prazo (dias úteis)** e as taxas de débito, crédito à vista e de cada número de parcelas.
+- **Maquininhas**: **Conta de liquidação**, **Prazo (dias úteis)** e as taxas de débito, crédito à vista e de cada número de parcelas. Na venda, o crédito só oferece as parcelas com taxa preenchida: deixe em 0 as que a loja não faz (ex.: acima de 3x).
 ! As maquininhas começam com **taxa zero**. Cadastre as taxas reais antes de registrar vendas no cartão: a venda já lançada não é recalculada.
 `,
     veja: ['venda-nova'],

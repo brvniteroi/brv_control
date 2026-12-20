@@ -71,6 +71,18 @@ function parseQtd(texto: string): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/**
+ * Parcelas oferecidas no crédito: 1x e as que têm taxa cadastrada na maquininha (Financeiro > Cadastros).
+ * Parcela com taxa 0 não é oferecida (a loja parcela só até onde cadastrou). Sem nenhuma taxa cadastrada, oferece todas.
+ */
+function parcelasPermitidas(maq: CardMachine | undefined): number[] {
+  const comTaxa = (maq?.credit_installment_rates ?? [])
+    .filter((r) => r.installments > 1 && r.fee_percent > 0)
+    .map((r) => r.installments)
+    .sort((a, b) => a - b);
+  return comTaxa.length > 0 ? [1, ...comTaxa] : [1, 2, 3, 4, 5, 6, 10, 12];
+}
+
 function parseDesc(modo: ModoDescontoLinha, texto: string): number {
   if (!texto.trim()) return 0;
   if (modo === 'percentual') {
@@ -973,11 +985,14 @@ export default function NovaVendaModal({
                                 </label>
                                 <select
                                   value={maquininhaDaLinha(pg)}
-                                  onChange={(e) =>
+                                  onChange={(e) => {
+                                    // Parcela que a outra maquininha não aceita volta para 1x
+                                    const outra = maquininhas.find((m) => m.id === e.target.value);
                                     atualizarPagamento(pg.uid, {
                                       machineId: e.target.value,
-                                    })
-                                  }
+                                      ...(parcelasPermitidas(outra).includes(pg.installments) ? {} : { installments: 1 }),
+                                    });
+                                  }}
                                   className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                                 >
                                   {maquininhas.map((m) => (
@@ -1001,7 +1016,7 @@ export default function NovaVendaModal({
                                     }
                                     className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                                   >
-                                    {[1, 2, 3, 4, 5, 6, 10, 12].map((n) => (
+                                    {parcelasPermitidas(maq).map((n) => (
                                       <option key={n} value={n}>
                                         {n}x
                                       </option>

@@ -222,6 +222,14 @@ no painel da Focus: `assets/brv/logo-notas-130.png`. Falta: (1) **cancelar as ve
 `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Documentação offline da API da Focus em `docs/focusnfe-api-docs/` (consultar antes de mexer na integração). Ao ligar tudo em
 produção, apagar este lembrete.
 
+**LEMBRETE (2026-12-20, vale nos dois PCs; lembrar o usuário logo no início da conversa): módulos Compras (notas de compra), Estoque e Contas a pagar.**
+Plano e decisões em `docs/compras-estoque.md` (ler antes de continuar): entrada de nota por XML ou pela Focus (NF-e recebidas), sem digitar; só nível financeiro
+completo lança nota, ajusta/conta estoque e mexe em contas a pagar (os demais só consultam o saldo, sem custo); estoque baixa só pela venda; contas a pagar com
+repetição mensal. **Feito em 2026-12-20 (Claude):** contrato `src/types/compras.ts`, leitor `src/utils/xmlNfe.ts` (testado com XML de exemplo), origem
+`conta_pagar` no extrato e o briefing `docs/gemini/compras-estoque-briefing.md`. **Próximo:** o Gemini faz as telas com demonstração e grava
+`docs/gemini/compras-estoque.md`; o Claude audita, escreve migration + verificação, services, Edge Function da Focus e a ajuda F1. Falta o usuário confirmar
+com a Focus se "NF-e recebidas" está no plano. Ao concluir, apagar este lembrete.
+
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).
 **Data da virada: 01/01/2027** (decidida pelo usuário em 2026-12-19; antes 10/01/2027 e 05/12/2026): backup do SICNET e importação **no fim do dia 31/12/2026** (PC da empresa),
 vendas e caixa no Control a partir de 01/01/2027 (sexta, feriado: o primeiro dia de loja aberta é o primeiro dia de uso). Notas em janeiro: NFS-e pelo Control quando a Focus estiver

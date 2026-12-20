@@ -112,7 +112,9 @@ export type FinancialOriginType =
   | 'avulso'
   | 'transferencia'
   | 'caixa'
-  | 'tarifa_cartao';
+  | 'tarifa_cartao'
+  /** Pagamento de conta a pagar (docs/compras-estoque.md). */
+  | 'conta_pagar';
 
 /** Movimento financeiro no extrato (`public.financial_movements`). */
 export interface FinancialMovement {

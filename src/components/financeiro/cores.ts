@@ -33,6 +33,7 @@ export const ROTULO_ORIGEM_MOVIMENTO: Record<FinancialOriginType, string> = {
   transferencia: 'Transferência',
   caixa: 'Caixa',
   tarifa_cartao: 'Tarifa de cartão',
+  conta_pagar: 'Conta a pagar',
 };
 
 export const ROTULO_TIPO_LANCAMENTO_CAIXA: Record<CashEntryKind, string> = {

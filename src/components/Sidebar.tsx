@@ -38,6 +38,7 @@ import {
   Wrench,
   X,
   type LucideIcon,
+  CalendarClock,
 } from 'lucide-react';
 import { EMPRESA, rotaDisponivel } from '../config/instalacao';
 import { useVersaoEmpresa } from '../hooks/useVersaoEmpresa';
@@ -151,6 +152,7 @@ const MENU: EntradaMenu[] = [
       { rota: '/relatorios/vendas', rotulo: 'Vendas', icone: DollarSign, apenasAdmin: true },
       { rota: '/relatorios/produtos', rotulo: 'Produtos vendidos', icone: Package, apenasAdmin: true },
       { rota: '/relatorios/despesas', rotulo: 'Despesas', icone: ReceiptText, apenasEscritorio: true, financeiroCompleto: true },
+      { rota: '/relatorios/manutencao-a-oferecer', rotulo: 'Manutenção a oferecer', icone: CalendarClock, apenasEscritorio: true },
       { rota: '/relatorios/atividades', rotulo: 'Atividades', icone: ClipboardCheck, apenasEscritorio: true },
       { rota: '/relatorios/graficos', rotulo: 'Gráficos', icone: ChartColumn, apenasEscritorio: true },
       { rota: '/relatorios/tipos-de-servico', rotulo: 'Tipos de Serviços', icone: Layers, apenasEscritorio: true },

@@ -4,6 +4,7 @@ export interface DadosTipoServico {
   name: string;
   default_duration_minutes: number | null;
   active: boolean;
+  maintenance_role: 'instalacao' | 'manutencao' | null;
 }
 
 const traduzirErro = (mensagem: string) => {

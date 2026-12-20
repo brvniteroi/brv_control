@@ -27,6 +27,7 @@ import RelatorioAtividades from './pages/RelatorioAtividades';
 import RelatorioGraficos from './pages/RelatorioGraficos';
 import RelatorioTiposServico from './pages/RelatorioTiposServico';
 import RelatorioGarantia from './pages/RelatorioGarantia';
+import RelatorioManutencao from './pages/RelatorioManutencao';
 import Pmoc from './pages/Pmoc';
 import PmocEditorPage from './pages/PmocEditorPage';
 import PmocModelo from './pages/PmocModelo';
@@ -168,6 +169,7 @@ export default function App() {
             <Route path="relatorios/graficos" element={<RelatorioGraficos />} />
             <Route path="relatorios/tipos-de-servico" element={<RelatorioTiposServico />} />
             <Route path="relatorios/garantia-brv" element={<RelatorioGarantia />} />
+            <Route path="relatorios/manutencao-a-oferecer" element={<RelatorioManutencao />} />
             <Route path="equipe" element={<Equipe />} />
             <Route path="ajuda" element={<Ajuda />} />
           </Route>

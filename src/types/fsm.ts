@@ -159,6 +159,8 @@ export interface ServiceType {
   name: string;
   default_duration_minutes: number | null;
   active: boolean;
+  /** Conta para "Manutenção a oferecer": instalação, manutenção ou null (não conta). */
+  maintenance_role?: 'instalacao' | 'manutencao' | null;
   field_control_id: string | null;
   created_at: string;
   updated_at: string;

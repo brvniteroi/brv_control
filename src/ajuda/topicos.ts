@@ -29,6 +29,7 @@ export type TelaAjuda =
   | 'relatorio-vendas'
   | 'relatorio-produtos'
   | 'relatorio-despesas'
+  | 'manutencao-oferecer'
   | 'vendas-sicweb'
   | 'equipe'
   | 'oficina'
@@ -114,6 +115,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   'relatorio-vendas': 'Relatório de vendas',
   'relatorio-produtos': 'Produtos vendidos',
   'relatorio-despesas': 'Despesas do mês',
+  'manutencao-oferecer': 'Manutenção a oferecer',
   'vendas-sicweb': 'Vendas antigas',
   equipe: 'Equipe',
   oficina: 'Oficina',
@@ -755,7 +757,9 @@ Use quando o cliente não tem e-mail ou não respondeu.
 2. Clique em **Novo tipo**, dê o nome e, se quiser, a duração padrão. Ela já vem preenchida ao agendar.
 - Tipo que não se usa mais: edite e desmarque ativo, em vez de excluir, para não afetar as OS antigas.
 ! Não renomeie o tipo **"Garantia BRV"**: o relatório de Garantia BRV reconhece o tipo por esse nome.
+- **No relatório Manutenção a oferecer, conta como**: marque **Instalação de ar-condicionado** ou **Manutenção (limpeza periódica)** nos tipos que entram nesse relatório. Conserto, visita e garantia ficam como **Não conta**. A coluna **Conta como** da lista mostra a marcação.
 `,
+    veja: ['manutencao-oferecer'],
   },
   {
     id: 'etiquetas',
@@ -1231,6 +1235,7 @@ Lista dos manuais usados nas consultas de erro e no cadastro de fichas. Busque p
 No menu **Relatórios**:
 - **Vendas** (só administrador): histórico de vendas ano a ano. Veja o tópico próprio.
 - **Produtos vendidos** (só administrador): quantidade e valor por produto, para as compras. Veja o tópico próprio.
+- **Manutenção a oferecer**: clientes com a última instalação ou manutenção de ar há um ano ou mais, para oferecer a limpeza. Veja o tópico próprio.
 - **Atividades**: por técnico no mês, com atividades realizadas, dias trabalhados, média por dia e média das avaliações.
 - **Gráficos**: atividades dos últimos 12 meses, com tabela.
 - **Tipos de Serviços**: quantas de cada tipo no mês e a porcentagem do total.
@@ -1238,6 +1243,46 @@ No menu **Relatórios**:
 - Conta como realizada a atividade **concluída**, no dia em que terminou. Dia trabalhado é o dia com pelo menos uma concluída.
 - A avaliação conta no mês em que o cliente respondeu.
 `,
+  },
+
+  {
+    id: 'manutencao-oferecer',
+    titulo: 'Manutenção a oferecer (clientes para ligar)',
+    secao: 'Relatórios',
+    telas: ['manutencao-oferecer', 'relatorios'],
+    palavras: 'manutencao preventiva limpeza higienizacao oferecer ligar cliente antigo um ano instalacao periodica fora da temporada inverno whatsapp crm retorno campanha reativar',
+    texto: `
+Em **Relatórios > Manutenção a oferecer**. Lista os clientes cuja **última instalação ou manutenção de ar** foi há um ano ou mais, para oferecer a limpeza periódica, principalmente fora da temporada de calor.
+- O sistema olha as **OS concluídas** (pelos tipos marcados em **Cadastros > Tipos de Serviço**) e as **vendas** de instalação e manutenção (as antigas do SicWeb e as do sistema).
+- **Instalado em**: o cliente instalou e nunca fez manutenção depois. **Manutenção em**: data da última manutenção.
+- **Aparelhos** é uma estimativa: a maior quantidade de instalação ou manutenção vendida de uma vez. Sem venda, aparece **—**.
+- Ficam de fora os clientes **inativos**, os com **PMOC vigente** e os que já têm **OS de instalação ou manutenção em aberto**.
+- Use **Sem serviço há pelo menos** e **até** para escolher a faixa (por exemplo, de 12 meses a 3 anos). Clientes muito antigos respondem menos.
+- **Só com celular** deixa só quem pode receber WhatsApp. Busque por nome, bairro, cidade ou telefone.
+- Clique no nome do cliente para abrir o cadastro dele por cima.
+- **Baixar planilha (CSV)** leva a lista da aba aberta, com os filtros.
+`,
+    veja: ['manutencao-contato', 'tipos-servico'],
+  },
+  {
+    id: 'manutencao-contato',
+    titulo: 'Oferecer pelo WhatsApp e registrar o contato',
+    secao: 'Relatórios',
+    telas: ['manutencao-oferecer'],
+    palavras: 'whatsapp mensagem ligar telefone retorno retornar depois agendou nao quer numero errado contato registrar historico',
+    texto: `
+1. Na linha do cliente, clique em **WhatsApp**. A conversa abre com a mensagem pronta, citando a data da instalação ou da última manutenção. Revise e envie.
+2. O contato fica registrado sozinho como **Mensagem enviada** e o cliente passa para a aba **Aguardando resposta**.
+3. Quando o cliente responder (ou depois de ligar), clique em **Registrar contato**, escolha **por onde** e o **resultado** e salve.
+- **Agendou**: crie a OS na Linha do Tempo. Com a OS em aberto, o cliente sai da lista.
+- **Retornar depois**: informe a data (há atalhos de 7 dias, 30 dias e abril, quando acaba o calor). No dia, o cliente aparece na aba **Retornar hoje**.
+- **Não quer agora**: o cliente vai para **Outros** e volta para **A contatar** depois de 6 meses.
+- **Não respondeu / Mensagem enviada**: depois de 90 dias sem novo registro, o cliente volta para **A contatar**.
+- **Número errado**: fica em **Outros** até corrigir o telefone no cadastro e registrar um novo contato.
+- A janela mostra os **contatos anteriores** com quem fez e quando. Quem registrou (ou o administrador) pode apagar um registro errado na lixeira.
+- O WhatsApp usa o **celular** do cliente: o do contato principal ou, se ele for fixo, o primeiro celular entre os contatos.
+`,
+    veja: ['manutencao-oferecer'],
   },
 
   {

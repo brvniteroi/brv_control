@@ -54,6 +54,7 @@ const ROTAS: [prefixo: string, tela: TelaAjuda][] = [
   ['/relatorios/vendas', 'relatorio-vendas'],
   ['/relatorios/produtos', 'relatorio-produtos'],
   ['/relatorios/despesas', 'relatorio-despesas'],
+  ['/relatorios/manutencao-a-oferecer', 'manutencao-oferecer'],
   ['/relatorios', 'relatorios'],
   ['/equipe', 'equipe'],
   ['/oficina', 'oficina'],

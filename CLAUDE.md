@@ -524,6 +524,17 @@ respondeu pelo e-mail ou pelo WhatsApp (`ratings.origem`, vem de `?origem=` no l
 
 Relatórios (menu só para admin/escritório; `services/relatorios.ts`, `utils/relatorios.ts`, `components/relatorios/`): `/relatorios/atividades` (`pages/RelatorioAtividades.tsx`, por técnico no mês: realizadas, dias trabalhados, média por dia, média e quantidade de avaliações) e `/relatorios/graficos` (`pages/RelatorioGraficos.tsx`, colunas dos últimos 12 meses, com tabela; gráfico em HTML/CSS, sem biblioteca) e `/relatorios/tipos-de-servico` (`pages/RelatorioTiposServico.tsx`, por tipo no mês: realizadas, % do total, média e quantidade de avaliações; o tipo vem da OS) e `/relatorios/garantia-brv` (`pages/RelatorioGarantia.tsx`, ranking de técnicos por mês ou ano; reconhece o tipo pelo nome "Garantia BRV" em `ehGarantiaBrv`: renomear o tipo quebra o relatório; "Garantia TCL" fica de fora). Atividade realizada = `concluida`, datada por `finished_at` (na importada sem término, `scheduled_start`); concluída sem nenhuma das duas não entra. Dia trabalhado = dia com ao menos uma concluída. Avaliação conta no mês do `created_at`. Sem migration: lê `tasks` e `ratings` em páginas de 1000 linhas.
 
+**Manutenção a oferecer (2026-12-21, pedido do usuário: "grande dor da BRV", oferecer serviço fora da temporada de calor; um começo de CRM):** `/relatorios/manutencao-a-oferecer`
+(`pages/RelatorioManutencao.tsx`, `services/manutencaoOferecer.ts`, admin/escritório). Clientes cuja última instalação ou manutenção de ar foi há N meses ou mais (padrão 12 a 60), vindas das
+OS concluídas (`service_types.maintenance_role`, editável em Tipos de serviço: instalação, manutenção ou não conta; conserto/visita/garantia não contam) e das vendas do SicWeb e do Control
+(pelo nome do serviço, `papel_servico_manutencao()`). Fora: inativos, PMOC vigente, OS de instalação/manutenção em aberto (agendada, em andamento, impedida). Aparelhos = estimativa pela maior
+quantidade vendida de uma vez. Botão WhatsApp (mensagem pronta com a data, registra "enviado" sozinho) e **Registrar contato** (canal, resultado, data de retorno, observação) em `maintenance_offers`
+(escrita só por `manutencao_registrar_contato`; apaga quem registrou ou admin; `unir_clientes` leva junto). Abas pelo último contato: A contatar, Retornar hoje, Aguardando resposta (volta a
+"A contatar" após 90 dias), Outros (não quer: volta após 180 dias; agendou sem OS: 60; número errado). Migration `20261221100000_manutencao_a_oferecer.sql` + verificação
+`supabase/verificacao/manutencao_a_oferecer.sql` (passou no ensaio local em PGlite; **falta o usuário colar**). Estimativa no banco em 2026-12-20: ~1.330 clientes de 12 meses a 5 anos
+(438 instalados sem manutenção). Ajuda F1: `manutencao-oferecer`, `manutencao-contato`. **Código na branch `manutencao-oferecer`, fora da `main`** até a migration ser aplicada
+(a tela de Tipos de serviço grava a coluna nova). Ideias para depois: cartão no Dashboard, lembrete automático de "Retornar hoje", resultado por campanha.
+
 Ajuda do operador (só admin/escritório; 2026-11-07): **F1** (ou botão "Ajuda" do cabeçalho, ou menu "Ajuda (F1)") abre painel lateral com os
 tópicos da tela atual e busca sem acento; manual completo e imprimível em `/ajuda`. Conteúdo em `src/ajuda/topicos.ts` (escrito pelo Claude):
 **ao mudar uma tela, nome de botão ou regra, atualizar o tópico no mesmo commit.**

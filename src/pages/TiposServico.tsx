@@ -8,6 +8,9 @@ import type { ServiceType } from '../types/fsm';
 const CAMPO =
   'block w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none';
 
+/** Como o tipo conta no relatório Manutenção a oferecer. */
+const PAPEL: Record<string, string> = { instalacao: 'Instalação', manutencao: 'Manutenção' };
+
 const formatarDuracao = (min: number | null) => {
   if (!min) return '—';
   const h = Math.floor(min / 60);
@@ -107,6 +110,7 @@ export default function TiposServico() {
                 <th className="px-4 py-3">Nome</th>
                 <th className="px-4 py-3">Duração padrão</th>
                 <th className="px-4 py-3">OS</th>
+                <th className="px-4 py-3" title="Usado no relatório Manutenção a oferecer">Conta como</th>
                 <th className="px-4 py-3">Situação</th>
                 <th className="px-4 py-3" />
               </tr>
@@ -119,6 +123,7 @@ export default function TiposServico() {
                     <td className="px-4 py-3 font-semibold">{t.name}</td>
                     <td className="px-4 py-3">{formatarDuracao(t.default_duration_minutes)}</td>
                     <td className="px-4 py-3">{n}</td>
+                    <td className="px-4 py-3 text-xs">{PAPEL[t.maintenance_role ?? ''] ?? '—'}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
@@ -177,6 +182,7 @@ function EditarTipoModal({
   const [horas, setHoras] = useState(tipo?.default_duration_minutes ? String(Math.floor(tipo.default_duration_minutes / 60)) : '');
   const [minutos, setMinutos] = useState(tipo?.default_duration_minutes ? String(tipo.default_duration_minutes % 60) : '');
   const [ativo, setAtivo] = useState(tipo?.active ?? true);
+  const [papel, setPapel] = useState<'' | 'instalacao' | 'manutencao'>(tipo?.maintenance_role ?? '');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -187,7 +193,12 @@ function EditarTipoModal({
     setSalvando(true);
     setErro(null);
     try {
-      await salvarTipoServico(tipo?.id ?? null, { name: nome, default_duration_minutes: total > 0 ? total : null, active: ativo });
+      await salvarTipoServico(tipo?.id ?? null, {
+        name: nome,
+        default_duration_minutes: total > 0 ? total : null,
+        active: ativo,
+        maintenance_role: papel || null,
+      });
       aoSalvar();
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não foi possível salvar.');
@@ -217,6 +228,15 @@ function EditarTipoModal({
               <input type="number" min={0} max={59} value={minutos} onChange={(e) => setMinutos(e.target.value)} className={`${CAMPO} w-20`} aria-label="Minutos" />
               <span className="text-xs text-slate-500">min</span>
             </div>
+          </div>
+          <div>
+            <label htmlFor="ts-papel" className="block text-xs font-semibold text-slate-700">No relatório Manutenção a oferecer, conta como</label>
+            <select id="ts-papel" value={papel} onChange={(e) => setPapel(e.target.value as typeof papel)} className={`${CAMPO} mt-1.5`}>
+              <option value="">Não conta</option>
+              <option value="instalacao">Instalação de ar-condicionado</option>
+              <option value="manutencao">Manutenção (limpeza periódica)</option>
+            </select>
+            <p className="mt-1 text-[11px] text-slate-500">Conserto, visita e garantia não contam: não substituem a limpeza periódica.</p>
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />

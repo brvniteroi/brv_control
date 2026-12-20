@@ -227,7 +227,7 @@ Plano e decisões em `docs/compras-estoque.md` (ler antes de continuar): entrada
 completo lança nota, ajusta/conta estoque e mexe em contas a pagar (os demais só consultam o saldo, sem custo); estoque baixa só pela venda; contas a pagar com
 repetição mensal. **Feito em 2026-12-20 (Claude):** contrato `src/types/compras.ts`, leitor `src/utils/xmlNfe.ts` (testado com XML de exemplo), origem
 `conta_pagar` no extrato e o briefing `docs/gemini/compras-estoque-briefing.md`. **Telas do Gemini entregues e auditadas em 2026-12-20** (`docs/gemini/compras-estoque-auditoria.md`; com dados de demonstração,
-menu escondido por `MOSTRAR_MENU_ESTOQUE = false`, rotas abrem por URL). **Próximo:** o Claude escreve migration + verificação, services, Edge Function da Focus e a ajuda F1. "NF-e recebidas" está no plano da Focus (100 notas/mês somando emitidas e recebidas;
+menu escondido por `MOSTRAR_MENU_ESTOQUE = false`, rotas abrem por URL). Migration `20261220100000_compras_estoque.sql` + verificação `supabase/verificacao/compras_estoque.sql` escritas em 2026-12-20 (ensaio local passou; **falta o usuário colar e rodar a verificação**). **Próximo:** services, Edge Function da Focus, relatório de despesas e a ajuda F1. "NF-e recebidas" está no plano da Focus (100 notas/mês somando emitidas e recebidas;
 excedente R$ 0,11 por nota; confirmado em 2026-12-20). Ao concluir, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).

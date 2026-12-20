@@ -62,7 +62,11 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 1. ~~Contrato de dados (`src/types/compras.ts`) e leitor de XML (`src/utils/xmlNfe.ts`)~~ (Claude, 2026-12-20).
 2. Telas com dados de demonstração (Gemini; briefing `docs/gemini/compras-estoque-briefing.md`, resumo de volta em `docs/gemini/compras-estoque.md`).
 3. Auditoria do Claude (`docs/gemini/compras-estoque-auditoria.md`).
-4. Migration + verificação + ensaio (Claude); o usuário cola no SQL Editor.
+4. Migration `20261220100000_compras_estoque.sql` + verificação `supabase/verificacao/compras_estoque.sql` (escritas em 2026-12-20;
+   ensaio local em banco vazio passou: TUDO CERTO; inclui a função do relatório de despesas e as funções que a Edge Function da Focus vai
+   chamar, `compra_focus_registrar` e `compra_manifestacao_registrar`, só service_role). **Falta o usuário colar no SQL Editor.**
+   A venda baixa o estoque por gatilho (`sale_items_baixa_estoque`, `sales_devolve_estoque`): as funções `venda_*` não mudaram.
+   O saldo no catálogo deixa de ser editável (gatilho `catalog_items_protege_saldo`): a tela do catálogo precisa mostrar o saldo só para leitura.
 5. Services e ligação das telas (`USAR_BANCO_*`), baixa pela venda, Edge Function da Focus (NF-e recebidas).
 6. Relatório "Despesas do mês" (função no banco + tela em Relatórios).
 7. Ajuda F1 (seções Estoque, Financeiro e Relatórios) e teste com o usuário.

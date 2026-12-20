@@ -1901,7 +1901,7 @@ Em **Estoque > Notas de compra**, só para o acesso **completo**. A nota entra d
     titulo: 'Dar entrada numa nota de compra',
     secao: 'Estoque',
     telas: ['estoque-notas'],
-    palavras: 'dar entrada lancar nota vincular produto catalogo fator caixa unidade conversao custo preco venda parcelas boleto contas a pagar desfazer entrada fornecedor novo',
+    palavras: 'dar entrada lancar nota vincular produto catalogo fator caixa unidade conversao custo preco venda parcelas boleto contas a pagar desfazer entrada fornecedor novo ncm fiscal',
     texto: `
 1. Abra a nota pendente e clique em **Dar entrada** (na nota vinda da Receita, o sistema busca os itens; leva alguns segundos).
 2. **Fornecedor**: se o CNPJ ainda não está cadastrado, aparece **Fornecedor novo: será cadastrado**. **Trocar fornecedor** escolhe outro.
@@ -1912,6 +1912,7 @@ Em **Estoque > Notas de compra**, só para o acesso **completo**. A nota entra d
 7. **Contas a pagar**: as parcelas vêm do XML. Confira **Vencimento** e **Valor (R$)**, use **+ Parcela** para acrescentar e escolha a categoria (**Compra de materiais**). Sem parcela, o sistema pergunta se a compra já foi paga.
 8. **Lançar nota**. Marque **Confirmar a operação na Receita** para avisar que a compra foi recebida.
 - A soma das parcelas tem de bater com o valor da nota.
+- **NCM**: se o produto do catálogo ainda não tem NCM, ao lançar a nota ele recebe o NCM que veio do fornecedor. Um NCM já preenchido nunca é trocado.
 - **Desfazer entrada** (pede o motivo): o estoque volta e as contas em aberto são canceladas. O custo do produto **não** volta. Se alguma parcela já foi paga, estorne o pagamento em **Contas a pagar** antes.
 `,
     veja: ['compras-buscar-notas', 'contas-pagar', 'estoque-como-funciona'],

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Plus, X } from 'lucide-react';
 import { useNavegacaoLista } from '../../hooks/useNavegacaoLista';
 import type { CatalogLinkCandidate, EnterPurchaseItemInput } from '../../types/compras';
@@ -33,6 +34,25 @@ export default function SeletorProdutoNota({
   const [busca, setBusca] = useState('');
   const [aberta, setAberta] = useState(false);
   const [resultados, setResultados] = useState<CatalogLinkCandidate[]>([]);
+  // A lista abre por portal, presa à tela (fixed): dentro da tabela, o overflow
+  // cortava a lista e escondia "Cadastrar este produto".
+  const campoRef = useRef<HTMLInputElement>(null);
+  const [posicao, setPosicao] = useState<{ top: number; left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!aberta) return;
+    const medir = () => {
+      const r = campoRef.current?.getBoundingClientRect();
+      if (r) setPosicao({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 280) });
+    };
+    medir();
+    window.addEventListener('scroll', medir, true);
+    window.addEventListener('resize', medir);
+    return () => {
+      window.removeEventListener('scroll', medir, true);
+      window.removeEventListener('resize', medir);
+    };
+  }, [aberta]);
 
   useEffect(() => {
     if (!aberta) return;
@@ -131,6 +151,7 @@ export default function SeletorProdutoNota({
   return (
     <div className="relative">
       <input
+        ref={campoRef}
         type="text"
         value={busca}
         onFocus={() => setAberta(true)}
@@ -144,10 +165,20 @@ export default function SeletorProdutoNota({
         className="block w-full rounded-md border border-amber-300 bg-white px-2 py-1 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
       />
 
-      {aberta && (
+      <button
+        type="button"
+        onClick={onAbrirCadastroNovo}
+        className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"
+      >
+        <Plus size={12} />
+        Cadastrar este produto
+      </button>
+
+      {aberta && posicao && createPortal(
         <div
           role="listbox"
-          className="absolute right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-sm"
+          style={{ top: posicao.top, left: posicao.left, width: posicao.width }}
+          className="fixed z-[70] max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-sm"
         >
           {resultados.map((p, idx) => (
             <button
@@ -200,7 +231,8 @@ export default function SeletorProdutoNota({
               Cadastrar este produto
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

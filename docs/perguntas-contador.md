@@ -254,3 +254,10 @@ pessoa física, ou o contador prefere que toda NFS-e tenha CPF/CNPJ?
 Nacional calculou **CBS 11,20% (R$ 36,38)** e **IBS 0,05% estadual + 0,05% municipal (R$ 0,32)**. O sistema da BRV só informa CST e cClassTrib: as
 alíquotas vêm do Sistema Nacional. Para o Simples Nacional, esses valores são só informativos (o imposto segue no DAS) e é isso que deve aparecer em
 2027? O cliente paga só o valor do serviço (R$ 324,80)?
+
+## Catálogo de produtos (20/12/2026)
+
+**37. Item genérico "Ferragens":** usamos um item só, "Ferragens", para miudezas compradas avulsas na hora do serviço (parafusos, buchas, pedaços de
+barra) e cobradas num valor total. Na nota de produto (NFC-e/NF-e) ele vai com o NCM **7318.12.00** (o mesmo dos nossos kits de parafusos). Pode ser
+assim, com um NCM só para o item genérico, ou precisamos lançar cada peça separada com o seu NCM?
+- *No sistema:* o NCM já está gravado no item; se o contador pedir outro jeito, troca-se no Catálogo.

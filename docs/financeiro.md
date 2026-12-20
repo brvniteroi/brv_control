@@ -319,8 +319,11 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   pela Focus (`/v2/nfes_recebidas/<chave>.xml`, token de produção). O ZIP é montado no navegador (`fflate`): pasta por tipo, notas de teste numa pasta
   "TESTE sem valor fiscal" (só com a opção marcada) e as planilhas `resumo-notas-de-venda.csv`/`resumo-notas-de-compra.csv` com a coluna "XML no
   pacote". Nota registrada à mão e compra importada de arquivo não têm XML no sistema (só na planilha). O backup mensal do painel da Focus cobre
-  NF-e/NFC-e, mas não NFS-e. **Limite conhecido:** nota cancelada e emitida de novo na mesma venda sobrescreve a linha de `sale_documents`
-  (`nfe_iniciar`/`nfse_iniciar` limpam número e links): a cancelada some da lista e do pacote. Corrigir guardando a nota anterior antes de reemitir.
+  NF-e/NFC-e, mas não NFS-e. **Nota cancelada e emitida de novo na mesma venda:** a linha de `sale_documents` é reaproveitada
+  (`nfe_iniciar`/`nfse_iniciar` limpam número e links); desde a migration `20261220130000_notas_canceladas_historico.sql` (+ verificação
+  `supabase/verificacao/notas_canceladas_historico.sql`, ensaio local TUDO CERTO) o gatilho `sale_documents_guarda_cancelada` copia a nota
+  cancelada (com número) para `sale_documents_canceladas` antes de ela mudar de situação; a tela e o pacote leem as duas tabelas (sem a tabela,
+  seguem só com as atuais). Notas sobrescritas antes da migration não voltam.
 
 ## Data prevista da virada (2026-11-25)
 

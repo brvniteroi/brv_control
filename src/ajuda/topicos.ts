@@ -1871,7 +1871,7 @@ Em **Financeiro > Contas a pagar**, só para o acesso **completo**. As parcelas 
 Em **Financeiro > Notas fiscais**, só para o acesso **completo**. Mostra as notas do mês e monta o pacote de XMLs para mandar ao contador.
 - Escolha o mês com as setas ou no campo do mês. Abre no mês atual; para o fechamento, volte uma vez para o mês passado.
 - Os cartões trazem o total de **NFC-e**, **NF-e** e **NFS-e** emitidas (sem as canceladas) e quantas foram canceladas; com **Incluir as notas de compra**, também as compras do mês.
-- **Notas de venda**: as emitidas no mês e as **canceladas no mês**, mesmo se emitidas antes. **Notas de compra**: as que os fornecedores emitiram no mês, em qualquer situação.
+- **Notas de venda**: as emitidas no mês e as **canceladas no mês**, mesmo se emitidas antes. A nota cancelada continua na lista mesmo quando a venda emitiu outra no lugar dela. **Notas de compra**: as que os fornecedores emitiram no mês, em qualquer situação.
 1. Confira a lista.
 2. Clique em **Baixar XMLs do mês (ZIP)**. Os XMLs são buscados na Focus na hora (pode levar alguns segundos).
 3. Mande o arquivo **notas-fiscais-AAAA-MM.zip** ao contador (e-mail ou WhatsApp).

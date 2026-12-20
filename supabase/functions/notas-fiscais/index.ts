@@ -174,7 +174,16 @@ async function pacoteContador(corpo: Json | null, usuario: Cliente, admin: Clien
     .in('status', ['emitida', 'cancelada'])
     .or(`and(issued_at.gte."${de}",issued_at.lt."${ate}"),and(cancelled_at.gte."${de}",cancelled_at.lt."${ate}")`);
   if (error) return { status: 500, corpo: { erro: 'Não foi possível ler as notas: ' + error.message } };
-  const doMes = (notas as Json[]).filter((n) => incluirTeste || n.environment !== 'homologacao');
+  // Notas canceladas que a venda substituiu por outra (migration 20261220130000; antes dela a tabela não existe)
+  const { data: guardadas, error: erroGuardadas } = await admin
+    .from('sale_documents_canceladas')
+    .select('id, model, environment, provider, provider_ref, xml_url')
+    .or(`and(issued_at.gte."${de}",issued_at.lt."${ate}"),and(cancelled_at.gte."${de}",cancelled_at.lt."${ate}")`);
+  if (erroGuardadas && !/sale_documents_canceladas/.test(erroGuardadas.message)) {
+    return { status: 500, corpo: { erro: 'Não foi possível ler as notas canceladas: ' + erroGuardadas.message } };
+  }
+  const todas: Json[] = [...(notas as Json[]), ...((erroGuardadas ? [] : guardadas) as Json[]).map((g): Json => ({ ...g, status: 'cancelada' }))];
+  const doMes = todas.filter((n) => incluirTeste || n.environment !== 'homologacao');
 
   await emParalelo(doMes, 6, async (n) => {
     const id = n.id as string;

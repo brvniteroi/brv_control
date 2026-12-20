@@ -57,25 +57,34 @@ function limitesDoMes(mes: string): { de: string; ate: string } {
 /** Notas de venda emitidas ou canceladas no mês (a cancelada no mês entra mesmo se foi emitida antes). */
 export async function listarNotasDoMes(mes: string): Promise<NotaDoMes[]> {
   const { de, ate } = limitesDoMes(mes);
-  const { data, error } = await supabase
-    .from('sale_documents')
-    .select(
-      'id, model, status, number, series, access_key, verification_code, environment, provider, amount_cents, issued_at, cancelled_at, cancel_reason, sale_id, sales(number, customer_name, customer_document, invoice_document)',
-    )
-    .in('status', ['emitida', 'cancelada'])
-    .or(`and(issued_at.gte."${de}",issued_at.lt."${ate}"),and(cancelled_at.gte."${de}",cancelled_at.lt."${ate}")`)
-    .order('issued_at', { ascending: true });
-  if (error) throw new Error('Não foi possível carregar as notas: ' + error.message);
-  type Linha = Omit<NotaDoMes, 'sale_number' | 'customer_name' | 'customer_document'> & {
+  const colunas =
+    'id, model, number, series, access_key, verification_code, environment, provider, amount_cents, issued_at, cancelled_at, cancel_reason, sale_id, sales(number, customer_name, customer_document, invoice_document)';
+  const doMes = `and(issued_at.gte."${de}",issued_at.lt."${ate}"),and(cancelled_at.gte."${de}",cancelled_at.lt."${ate}")`;
+  const [atuais, guardadas] = await Promise.all([
+    supabase.from('sale_documents').select(`${colunas}, status`).in('status', ['emitida', 'cancelada']).or(doMes),
+    // Notas canceladas que a venda substituiu por outra (migration 20261220130000)
+    supabase.from('sale_documents_canceladas').select(colunas).or(doMes),
+  ]);
+  if (atuais.error) throw new Error('Não foi possível carregar as notas: ' + atuais.error.message);
+  // Antes de a migration ser aplicada a tabela não existe: segue só com as atuais
+  if (guardadas.error && !/sale_documents_canceladas/.test(guardadas.error.message)) {
+    throw new Error('Não foi possível carregar as notas canceladas: ' + guardadas.error.message);
+  }
+  type Linha = Omit<NotaDoMes, 'sale_number' | 'customer_name' | 'customer_document' | 'status'> & {
+    status?: NotaDoMes['status'];
     sales: { number: string; customer_name: string; customer_document: string | null; invoice_document: string | null } | null;
   };
-  return ((data ?? []) as unknown as Linha[]).map(({ sales, ...n }) => ({
-    ...n,
-    amount_cents: Number(n.amount_cents ?? 0),
-    sale_number: sales?.number ?? '',
-    customer_name: sales?.customer_name ?? '',
-    customer_document: sales?.invoice_document || sales?.customer_document || null,
-  }));
+  const linhas = [...((atuais.data ?? []) as unknown as Linha[]), ...((guardadas.error ? [] : guardadas.data ?? []) as unknown as Linha[])];
+  return linhas
+    .map(({ sales, ...n }) => ({
+      ...n,
+      status: n.status ?? 'cancelada',
+      amount_cents: Number(n.amount_cents ?? 0),
+      sale_number: sales?.number ?? '',
+      customer_name: sales?.customer_name ?? '',
+      customer_document: sales?.invoice_document || sales?.customer_document || null,
+    }))
+    .sort((a, b) => (a.issued_at ?? '').localeCompare(b.issued_at ?? ''));
 }
 
 /** Notas de compra emitidas no mês (todas as situações). */

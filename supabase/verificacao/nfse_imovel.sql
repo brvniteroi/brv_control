@@ -1,5 +1,6 @@
 -- =====================================================================
--- Verificação do indicador do destinatário e do grupo do imóvel na NFS-e (migration 20261219120000_nfse_imovel.sql).
+-- Verificação do indicador do destinatário e do grupo do imóvel na NFS-e (migrations 20261219120000_nfse_imovel.sql e
+-- 20261219130000_nfse_imovel_homologacao.sql).
 -- Colar no SQL Editor DEPOIS de aplicar a migration e clicar em Run. É UM bloco DO que DÁ ERRO DE PROPÓSITO
 -- no fim para desfazer tudo (nada fica no banco):
 --   * "TUDO CERTO ..." = passou em todas as verificações (o "erro" é só o desfazer).
@@ -57,7 +58,7 @@ BEGIN
   v_json := public.nfse_previa(v_venda);
   IF jsonb_array_length(v_json->'erros') <> 0 THEN RAISE EXCEPTION 'FALHOU 1: prévia com erro %', v_json->'erros'; END IF;
   IF v_json->'payload'->>'indicador_destinatario' IS DISTINCT FROM '0' OR v_json->'payload' ? 'cep_imovel'
-     OR v_json->'payload' ? 'ibs_cbs_situacao_tributaria' THEN
+     OR v_json->'payload' ? 'unidades_imobiliarias' OR v_json->'payload' ? 'ibs_cbs_situacao_tributaria' THEN
     RAISE EXCEPTION 'FALHOU 1b: sem IBS/CBS o JSON está errado %', v_json->'payload';
   END IF;
   -- venda de balcão sem IBS/CBS não exige o imóvel
@@ -78,6 +79,16 @@ BEGIN
      OR v_json->'payload'->>'codigo_indicador_operacao' IS DISTINCT FROM '020201' THEN
     RAISE EXCEPTION 'FALHOU 2b: grupo do imóvel errado %', v_json->'payload';
   END IF;
+  -- formato da homologação (NT 009): município do imóvel e a lista unidades_imobiliarias com o endereço
+  IF v_json->'payload'->>'codigo_municipio_imovel' IS DISTINCT FROM (SELECT codigo_municipio FROM public.fiscal_config WHERE id)
+     OR jsonb_array_length(v_json->'payload'->'unidades_imobiliarias') <> 1
+     OR v_json->'payload'->'unidades_imobiliarias'->0->>'cep' IS DISTINCT FROM '24020000'
+     OR v_json->'payload'->'unidades_imobiliarias'->0->>'logradouro' IS DISTINCT FROM 'Rua de Teste'
+     OR v_json->'payload'->'unidades_imobiliarias'->0->>'numero' IS DISTINCT FROM '10'
+     OR v_json->'payload'->'unidades_imobiliarias'->0->>'complemento' IS DISTINCT FROM 'Apto 101'
+     OR v_json->'payload'->'unidades_imobiliarias'->0->>'bairro' IS DISTINCT FROM 'Centro' THEN
+    RAISE EXCEPTION 'FALHOU 2c: unidades_imobiliarias errado %', v_json->'payload';
+  END IF;
 
   -- 3. Instalação sem endereço (balcão) é bloqueada, com explicação
   v_json := public.nfse_previa(v_balcao);
@@ -87,7 +98,7 @@ BEGIN
 
   -- 4. Manutenção (050102) não é serviço ligado ao imóvel: sai sem o grupo, mesmo sem endereço
   v_json := public.nfse_previa(v_balcao_manut);
-  IF jsonb_array_length(v_json->'erros') <> 0 OR v_json->'payload' ? 'cep_imovel'
+  IF jsonb_array_length(v_json->'erros') <> 0 OR v_json->'payload' ? 'cep_imovel' OR v_json->'payload' ? 'unidades_imobiliarias'
      OR v_json->'payload'->>'codigo_indicador_operacao' IS DISTINCT FROM '050102' THEN
     RAISE EXCEPTION 'FALHOU 4: manutenção errada %', v_json;
   END IF;

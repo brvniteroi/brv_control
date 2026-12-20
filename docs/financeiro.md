@@ -279,6 +279,10 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   indicador 02xxxx, o endereço da venda nos campos `cep_imovel`, `logradouro_imovel`, `numero_imovel`, `complemento_imovel` e `bairro_imovel`
   (nomes da página de campos de produção da Focus; a de homologação usa outros nomes, a conferir no teste). Instalação sem endereço com CEP, rua e
   bairro fica bloqueada na prévia. **Depois dos testes, voltar "IBS/CBS a partir de" para 01/01/2027.**
+  Segundo teste (VND-30005, cliente com CPF e endereço): NFC-e nº 2 autorizada; NFS-e de novo E0932, porque a Focus em homologação ignora os
+  nomes `*_imovel`. A página de campos de **homologação** (NT 009) usa `codigo_municipio_imovel` na raiz e a coleção `unidades_imobiliarias`
+  (`inscricao_imobiliaria`, `codigo_cib`, `cep`, `logradouro`, `numero`, `complemento`, `bairro`). Migration `20261219130000_nfse_imovel_homologacao.sql`
+  manda os dois formatos; a Edge Function troca o município do imóvel pelo do CEP (republicar).
 - Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
 
 ## Data prevista da virada (2026-11-25)

@@ -257,6 +257,8 @@ Deno.serve(async (req) => {
       }
       const ibgePrestacao = inicio.cep_prestacao === inicio.cep_tomador ? ibgeTomador : await ibgeDoCep(inicio.cep_prestacao);
       if (ibgePrestacao) payload.codigo_municipio_prestacao = ibgePrestacao;
+      // O imóvel (instalação) é o endereço do atendimento: mesmo município do local da prestação
+      if (ibgePrestacao && payload.codigo_municipio_imovel) payload.codigo_municipio_imovel = ibgePrestacao;
       return await enviar(notaId, ref, ambiente, 'nfse', payload, avisos);
     }
 

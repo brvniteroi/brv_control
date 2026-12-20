@@ -249,3 +249,8 @@ que revende (não consumidor final) acontece?
 (sem CPF/CNPJ). O leiaute nacional permite e a nota de teste saiu autorizada em 19/12/2026 (NFS-e nº 2, homologação). A BRV pode emitir assim para
 pessoa física, ou o contador prefere que toda NFS-e tenha CPF/CNPJ?
 - *No sistema:* hoje a tela só avisa ("o tomador fica como não identificado"). Se o contador preferir, a NFS-e passa a ser bloqueada sem CPF/CNPJ.
+
+**36. Valores de IBS/CBS na NFS-e:** na NFS-e de teste (homologação, 19/12/2026, manutenção de R$ 324,80, CST 000 / cClassTrib 000001) o Sistema
+Nacional calculou **CBS 11,20% (R$ 36,38)** e **IBS 0,05% estadual + 0,05% municipal (R$ 0,32)**. O sistema da BRV só informa CST e cClassTrib: as
+alíquotas vêm do Sistema Nacional. Para o Simples Nacional, esses valores são só informativos (o imposto segue no DAS) e é isso que deve aparecer em
+2027? O cliente paga só o valor do serviço (R$ 324,80)?

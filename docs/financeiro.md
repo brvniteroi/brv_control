@@ -271,6 +271,14 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   4. Testar: NFC-e no balcão (dinheiro, PIX, cartão, parte a receber), NF-e para empresa com IE, erro (produto sem NCM), cancelamento dentro do prazo
      (NFC-e 30 min, NF-e 24 h) e "Emitir as duas notas" numa venda com produto e serviço.
   5. Produção só depois das respostas 29 a 34 do contador (`docs/perguntas-contador.md`) e do CSC de produção.
+- **Primeiro teste em homologação (2026-12-19, VND-30004, consumidor sem CPF):** NFC-e nº 1 série 10 **autorizada** (PDF e XML ok) e
+  **cancelada** com sucesso. A NFS-e foi recusada duas vezes: (1) "Expected is one of (toma, indDest)": no leiaute novo (NT 009) o `indDest` é
+  obrigatório em toda DPS, não só com IBS/CBS; (2) com a data do IBS/CBS antecipada para 01/12/2026 só para o teste, "E0932: É obrigatório o grupo
+  de informações relativo ao imóvel ... quando o código indicador da operação for relacionado à imóvel" (instalação = 020201). Correção na migration
+  `20261219120000_nfse_imovel.sql` + verificação `supabase/verificacao/nfse_imovel.sql`: `indicador_destinatario` = 0 sempre e, com IBS/CBS e
+  indicador 02xxxx, o endereço da venda nos campos `cep_imovel`, `logradouro_imovel`, `numero_imovel`, `complemento_imovel` e `bairro_imovel`
+  (nomes da página de campos de produção da Focus; a de homologação usa outros nomes, a conferir no teste). Instalação sem endereço com CEP, rua e
+  bairro fica bloqueada na prévia. **Depois dos testes, voltar "IBS/CBS a partir de" para 01/01/2027.**
 - Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
 
 ## Data prevista da virada (2026-11-25)

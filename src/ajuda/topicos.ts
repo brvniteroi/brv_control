@@ -1683,6 +1683,7 @@ Uma venda com produtos e serviços tem **duas notas**: produtos em NFC-e ou NF-e
 - **Emitindo**: a prefeitura ainda está processando. Clique em **Atualizar situação** depois de alguns instantes. Enquanto isso, a venda não pode ser cancelada.
 - **Com erro**: a mensagem da prefeitura aparece no cartão. Corrija (cadastro do cliente, catálogo ou Configuração fiscal) e clique em **Tentar de novo**: sai com um número de DPS novo.
 - **Cancelar nota** (acesso completo): pede o motivo, de 15 a 255 caracteres, e cancela na prefeitura.
+- **Instalação** (serviço ligado ao imóvel): com IBS/CBS, a nota leva o endereço do local do serviço. A venda precisa de cliente com endereço completo (CEP, rua e bairro); venda de balcão sem endereço não emite NFS-e de instalação.
 - Uma venda sai com **uma NFS-e**. Se ela tiver serviços com códigos diferentes (instalação e manutenção), emita pelo portal ou faça duas vendas.
 - O texto da nota usa a **Descrição para a NFS-e** do catálogo (ou o nome do item) e termina com o número da venda e da OS.
 ! Com a configuração em **homologação**, a nota é de TESTE e não tem valor fiscal (aparece um aviso amarelo no cartão).

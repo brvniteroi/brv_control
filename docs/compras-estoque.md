@@ -41,6 +41,11 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 - **Contagem (inventário):** digita o contado, o sistema grava a diferença. Serve também para o **estoque inicial** (o SicWeb tem estoque de ~259 itens, que
   **não** foi importado; ver se vale importar a `TABEST1` na virada ou contar).
 - Venda deixa o saldo ficar negativo (aviso, não bloqueia; regra já combinada em Vendas).
+- **Composição de produto (pedido do usuário, 2026-12-20):** produto fabricado na loja (ex.: suporte de condensadora feito de cantoneira de alumínio
+  comprada em KG, barras de 6 m) tem uma "receita" (`catalog_item_components`: material + quantidade por unidade). Vender o produto baixa os materiais
+  (`saida_venda` de cada componente; cancelar a venda devolve); o custo do produto é a soma do custo médio dos materiais (só nível completo vê).
+  Bloco "Composição" no cadastro do produto. Sem quantidade preenchida, o produto não baixa nada. O usuário vai pesar a cantoneira para saber quanto
+  vai em cada suporte. Baixa na venda, não na fabricação; registro de "fabricação" (estoque de suportes prontos) fica para depois, se fizer falta.
 
 ## Contas a pagar
 - `payables` (uma linha por parcela): aberta / paga / cancelada; na tela, "Vencida" e "Vence hoje" pela data.

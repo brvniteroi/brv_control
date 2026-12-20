@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261221100000` (2026-12-21) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261221120000` (2026-12-21) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -533,7 +533,9 @@ quantidade vendida de uma vez. Botão WhatsApp (mensagem pronta com a data, regi
 "A contatar" após 90 dias), Outros (não quer: volta após 180 dias; agendou sem OS: 60; número errado). Migration `20261221100000_manutencao_a_oferecer.sql` + verificação
 `supabase/verificacao/manutencao_a_oferecer.sql` (**aplicada e verificada em 2026-12-21**: TUDO CERTO; tipos marcados conferidos no banco). Estimativa no banco em 2026-12-20: ~1.330 clientes de 12 meses a 5 anos
 (438 instalados sem manutenção). Ajuda F1: `manutencao-oferecer`, `manutencao-contato`.
-Publicado em 2026-12-21. Ideias para depois: cartão no Dashboard, lembrete automático de "Retornar hoje", resultado por campanha.
+Publicado em 2026-12-21. **Desempenho:** a 1ª versão estourava o tempo limite (18 s); `20261221110000` e `20261221120000` (aplicadas) põem um pré-filtro por regex
+antes de `papel_servico_manutencao` (unaccent, ~0,24 ms por chamada) e materializam os nomes distintos: 0,6 s no banco real. A RPC passa de 1000 linhas (~3.850): a tela busca em
+páginas com `.range()` (o cabeçalho `Range` num POST de RPC é ignorado e repete a 1ª página). Para medir função lenta sem psql: carregar as tabelas reais num PGlite (ensaio local) e rodar EXPLAIN ANALYZE. Ideias para depois: cartão no Dashboard, lembrete automático de "Retornar hoje", resultado por campanha.
 
 Ajuda do operador (só admin/escritório; 2026-11-07): **F1** (ou botão "Ajuda" do cabeçalho, ou menu "Ajuda (F1)") abre painel lateral com os
 tópicos da tela atual e busca sem acento; manual completo e imprimível em `/ajuda`. Conteúdo em `src/ajuda/topicos.ts` (escrito pelo Claude):

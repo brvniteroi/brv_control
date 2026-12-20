@@ -59,15 +59,33 @@ export const NOME_RESULTADO: Record<ResultadoContato, string> = {
   numero_errado: 'Número errado',
 };
 
+/** A API devolve no máximo 1000 linhas por resposta: busca em páginas até vir tudo. */
+const PAGINA = 1000;
+
 export async function listarManutencaoAOferecer(meses: number): Promise<ClienteManutencao[]> {
-  const { data, error } = await supabase.rpc('manutencao_a_oferecer', { p_meses: meses });
-  if (error) {
-    if (error.message.includes('manutencao_a_oferecer')) {
-      throw new Error('O relatório ainda não foi instalado no banco (migration 20261221100000).');
+  const todos: ClienteManutencao[] = [];
+  const vistos = new Set<string>();
+  for (let de = 0; ; de += PAGINA) {
+    const { data, error } = await supabase.rpc('manutencao_a_oferecer', { p_meses: meses }).range(de, de + PAGINA - 1);
+    if (error) {
+      if (error.message.includes('manutencao_a_oferecer')) {
+        throw new Error('O relatório ainda não foi instalado no banco (migration 20261221100000).');
+      }
+      throw new Error(error.message);
     }
-    throw new Error(error.message);
+    const pagina = (data ?? []) as ClienteManutencao[];
+    // Cada página roda a consulta de novo: evita repetir cliente se a ordem empatar na divisa entre páginas
+    let novos = 0;
+    for (const c of pagina) {
+      if (!vistos.has(c.customer_id)) {
+        vistos.add(c.customer_id);
+        todos.push(c);
+        novos += 1;
+      }
+    }
+    // Página incompleta = acabou. Página sem cliente novo = a paginação não andou: para, em vez de repetir para sempre
+    if (pagina.length < PAGINA || novos === 0) return todos;
   }
-  return (data ?? []) as ClienteManutencao[];
 }
 
 export async function registrarContatoManutencao(dados: {

@@ -210,12 +210,15 @@ painel do Supabase (reversível; libera a vaga do gratuito); (3) **apagar** depo
 livre, fazer o **ensaio de restauração do backup** (pendente). Ao apagar o projeto: tirar `EQUIP_SERVICE_ROLE_KEY` do `.env`, atualizar a seção "Supabase: plano e uso"
 (1 projeto) e apagar este lembrete.
 
-**LEMBRETE (2026-12-17, vale nos dois PCs; lembrar o usuário logo no início da conversa): continuar a NFS-e pela Focus NFe.** O código está na
-branch `nfse-focus` (commit `cb83a28`; **não está na `main`** nem no site). Para continuar: `git fetch` e `git checkout nfse-focus`. Falta, nesta ordem: (1) usuário
-cria a conta na Focus, sobe o certificado A1 e copia o token de homologação; (2) usuário cola a migration `20261217100000_nfse_focus.sql` e a verificação
-`supabase/verificacao/nfse_focus.sql` (TUDO CERTO; no PC da empresa dá para ensaiar antes com o psql); (3) Claude faz o merge na `main` e push (só depois do passo 2);
-(4) publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e o segredo `FOCUS_TOKEN_HOMOLOGACAO`; (5) Configuração fiscal: CNPJ, inscrição municipal,
-alíquota 12/2026 = 7,97%, ligar em homologação e testar. Roteiro completo na seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`. Ao ligar em
+**LEMBRETE (2026-12-17, atualizado em 2026-12-19; vale nos dois PCs; lembrar o usuário logo no início da conversa): continuar as notas fiscais pela Focus NFe.**
+O código está na branch `nfe-focus` (fase 1 NFS-e + fase 2 NFC-e/NF-e; a `nfse-focus` ficou contida nela; **não está na `main`** nem no site). Para continuar:
+`git fetch` e `git checkout nfe-focus`. Falta, nesta ordem: (1) usuário cria a conta na Focus (30 dias de teste), sobe o certificado A1, habilita no painel
+"Ambiente da NFSe Nacional – Homologação" (a opção "NFSe" desligada), NFC-e e NF-e em homologação, cadastra o CSC de homologação da SEFAZ-RJ e séries diferentes
+das do SicWeb, e copia o token de homologação; (2) usuário cola, nesta ordem, a migration `20261217100000_nfse_focus.sql` + verificação `supabase/verificacao/nfse_focus.sql`
+e a `20261219110000_nfe_focus.sql` + `supabase/verificacao/nfe_focus.sql` (cada uma TUDO CERTO; no PC da empresa dá para ensaiar antes com o psql); (3) Claude faz o
+merge da `nfe-focus` na `main` e push (só depois do passo 2); (4) publicar a Edge Function `notas-fiscais` (Verify JWT ligado) e o segredo `FOCUS_TOKEN_HOMOLOGACAO`;
+(5) Configuração fiscal: CNPJ, inscrição municipal em branco, alíquota 12/2026 = 7,97%, ligar NFS-e e NFC-e/NF-e em homologação, preencher NCM que falta e testar.
+Roteiros na seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; perguntas 25 a 34 ao contador em `docs/perguntas-contador.md`. Ao ligar tudo em
 produção, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).

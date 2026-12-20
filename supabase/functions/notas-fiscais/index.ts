@@ -5,6 +5,8 @@
 // nfe_iniciar, nfse_consulta_dados, nfse_cancelamento_iniciar: emite quem vende, cancela só o financeiro completo). O
 // resultado da prefeitura/SEFAZ só é gravado por aqui (nfse_registrar_resultado e nfe_registrar_resultado, só
 // service_role): ninguém marca nota como autorizada pela API.
+// Ação `pacote_contador` (Financeiro > Notas fiscais, só financeiro completo): devolve os XMLs do mês para o contador
+// (vendas, cancelamentos e, se pedido, compras recebidas pela Focus); não grava nada.
 //
 // Segredos no Supabase (Edge Functions > Secrets):
 //   FOCUS_TOKEN_HOMOLOGACAO   token do ambiente de testes da Focus (painel da Focus > empresa > Tokens)
@@ -107,6 +109,140 @@ async function ibgeDoCep(cep: unknown): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+type Focus = (ambiente: string, metodo: string, caminho: string, envio?: unknown) => Promise<{ status: number; json: Json | null; texto: string }>;
+// deno-lint-ignore no-explicit-any
+type Cliente = any;
+
+/** Só baixa XML dos servidores da Focus (o link vem do banco, mas não se busca endereço qualquer). */
+function linkDaFocus(link: unknown): string | null {
+  if (typeof link !== 'string') return null;
+  try {
+    const u = new URL(link);
+    const ok = u.protocol === 'https:' &&
+      (u.hostname === 'focusnfe.com.br' || u.hostname.endsWith('.focusnfe.com.br') || u.hostname === 'focusnfe.s3.sa-east-1.amazonaws.com');
+    return ok ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function baixarTexto(link: string): Promise<string> {
+  const r = await fetch(link, { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`a Focus respondeu ${r.status}`);
+  const texto = await r.text();
+  if (!texto.trimStart().startsWith('<')) throw new Error('o arquivo não é um XML');
+  return texto;
+}
+
+/** Roda as tarefas com no máximo `n` ao mesmo tempo. */
+async function emParalelo<T>(itens: T[], n: number, tarefa: (item: T) => Promise<void>) {
+  let i = 0;
+  const trabalhador = async () => {
+    while (i < itens.length) await tarefa(itens[i++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(n, itens.length) }, trabalhador));
+}
+
+/**
+ * XMLs do mês para o contador (Financeiro > Notas fiscais). Só nível financeiro completo.
+ * Notas de venda emitidas ou canceladas no mês (com o XML do cancelamento) e, se pedido, as notas de compra
+ * recebidas pela Focus. Devolve o texto de cada XML; a tela monta o ZIP. Nada é gravado.
+ */
+async function pacoteContador(corpo: Json | null, usuario: Cliente, admin: Cliente, focus: Focus): Promise<{ status: number; corpo: unknown }> {
+  const mes = corpo?.mes;
+  if (typeof mes !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return { status: 400, corpo: { erro: 'Mês inválido.' } };
+  const { data: nivel, error: erroNivel } = await usuario.rpc('nivel_financeiro');
+  if (erroNivel || nivel !== 'completo') {
+    return { status: 403, corpo: { erro: 'Só o acesso financeiro completo baixa os XMLs do mês.' } };
+  }
+  const incluirTeste = corpo?.incluir_teste === true;
+  const incluirCompras = corpo?.incluir_compras === true;
+  const [a, m] = mes.split('-').map(Number);
+  const proximo = m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`;
+  // Mês no horário de Brasília
+  const de = `${mes}-01T00:00:00-03:00`;
+  const ate = `${proximo}-01T00:00:00-03:00`;
+
+  const arquivos: { id: string; tipo: 'nota' | 'cancelamento' | 'compra'; conteudo: string }[] = [];
+  const faltas: { id: string; tipo: 'nota' | 'cancelamento' | 'compra'; motivo: string }[] = [];
+
+  const { data: notas, error } = await admin
+    .from('sale_documents')
+    .select('id, model, status, environment, provider, provider_ref, xml_url')
+    .in('status', ['emitida', 'cancelada'])
+    .or(`and(issued_at.gte."${de}",issued_at.lt."${ate}"),and(cancelled_at.gte."${de}",cancelled_at.lt."${ate}")`);
+  if (error) return { status: 500, corpo: { erro: 'Não foi possível ler as notas: ' + error.message } };
+  const doMes = (notas as Json[]).filter((n) => incluirTeste || n.environment !== 'homologacao');
+
+  await emParalelo(doMes, 6, async (n) => {
+    const id = n.id as string;
+    const ambiente = n.environment === 'homologacao' ? 'homologacao' : 'producao';
+    let linkNota = linkDaFocus(n.xml_url);
+    let linkCancelamento: string | null = null;
+    // Nota da Focus: a consulta dá o XML do cancelamento (e o da nota, se o link não ficou gravado)
+    if (n.provider === 'focus' && n.provider_ref && (n.status === 'cancelada' || !linkNota)) {
+      try {
+        const r = await focus(ambiente, 'GET', `${CAMINHO[n.model as string]}/${encodeURIComponent(n.provider_ref as string)}`);
+        const caminho = (v: unknown) => (typeof v === 'string' && v ? linkDaFocus(v.startsWith('/') ? BASE[ambiente] + v : v) : null);
+        linkNota ??= caminho(r.json?.caminho_xml_nota_fiscal);
+        if (n.status === 'cancelada') linkCancelamento = caminho(r.json?.caminho_xml_cancelamento);
+      } catch (e) {
+        console.error('pacote_contador: consulta', e);
+      }
+    }
+    if (!linkNota) {
+      faltas.push({ id, tipo: 'nota', motivo: n.provider === 'focus' ? 'XML não encontrado na Focus' : 'Nota registrada à mão: o XML não está no sistema' });
+    } else {
+      try {
+        arquivos.push({ id, tipo: 'nota', conteudo: await baixarTexto(linkNota) });
+      } catch (e) {
+        faltas.push({ id, tipo: 'nota', motivo: 'Não foi possível baixar o XML: ' + (e instanceof Error ? e.message : String(e)) });
+      }
+    }
+    if (n.status === 'cancelada' && n.provider === 'focus') {
+      if (!linkCancelamento) {
+        faltas.push({ id, tipo: 'cancelamento', motivo: 'XML do cancelamento não encontrado na Focus' });
+      } else {
+        try {
+          arquivos.push({ id, tipo: 'cancelamento', conteudo: await baixarTexto(linkCancelamento) });
+        } catch (e) {
+          faltas.push({ id, tipo: 'cancelamento', motivo: 'Não foi possível baixar o XML do cancelamento: ' + (e instanceof Error ? e.message : String(e)) });
+        }
+      }
+    }
+  });
+
+  if (incluirCompras) {
+    const { data: compras, error: erroCompras } = await admin
+      .from('purchase_invoices')
+      .select('id, source, access_key')
+      .gte('issued_at', de)
+      .lt('issued_at', ate);
+    if (erroCompras) return { status: 500, corpo: { erro: 'Não foi possível ler as notas de compra: ' + erroCompras.message } };
+    await emParalelo(compras as Json[], 6, async (c) => {
+      const id = c.id as string;
+      const chave = typeof c.access_key === 'string' && /^\d{44}$/.test(c.access_key) ? c.access_key : null;
+      if (c.source !== 'focus' || !chave) {
+        faltas.push({ id, tipo: 'compra', motivo: c.source === 'xml' ? 'Importada de arquivo: o XML está com quem importou' : 'Lançada sem XML' });
+        return;
+      }
+      try {
+        // As NF-e recebidas só existem em produção
+        const r = await focus('producao', 'GET', `/v2/nfes_recebidas/${chave}.xml`);
+        if (r.status >= 400 || !r.texto.trimStart().startsWith('<')) {
+          faltas.push({ id, tipo: 'compra', motivo: `XML completo indisponível na Focus (${r.status}); abra a nota em Notas de compra para dar ciência` });
+        } else {
+          arquivos.push({ id, tipo: 'compra', conteudo: r.texto });
+        }
+      } catch (e) {
+        faltas.push({ id, tipo: 'compra', motivo: 'Não foi possível baixar o XML: ' + (e instanceof Error ? e.message : String(e)) });
+      }
+    });
+  }
+
+  return { status: 200, corpo: { arquivos, faltas } };
 }
 
 Deno.serve(async (req) => {
@@ -287,6 +423,11 @@ Deno.serve(async (req) => {
       const res: Resultado = { situacao: 'erro_cancelamento', mensagem: textoErros(r.json, r.status) };
       await registrar(notaId, data.ref, res, modelo);
       return responder(200, res);
+    }
+
+    if (acao === 'pacote_contador') {
+      const r = await pacoteContador(corpo, usuario, admin, focus);
+      return responder(r.status, r.corpo);
     }
 
     return responder(400, { erro: 'Ação desconhecida.' });

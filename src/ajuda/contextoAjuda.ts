@@ -78,6 +78,7 @@ const ROTAS: [prefixo: string, tela: TelaAjuda][] = [
   ['/financeiro/movimentos', 'financeiro-movimentos'],
   ['/financeiro/cadastros', 'financeiro-cadastros'],
   ['/financeiro/contas-a-pagar', 'financeiro-contas-pagar'],
+  ['/financeiro/notas-fiscais', 'financeiro-notas-fiscais'],
   ['/estoque/movimentacoes', 'estoque-movimentacoes'],
   ['/estoque/notas', 'estoque-notas'],
   ['/estoque/contagem', 'estoque-contagem'],

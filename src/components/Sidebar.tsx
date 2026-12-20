@@ -16,6 +16,7 @@ import {
   DollarSign,
   FileBarChart,
   FileCheck2,
+  FileArchive,
   FileText,
   FolderOpen,
   Hammer,
@@ -126,6 +127,7 @@ const MENU: EntradaMenu[] = [
       // "Recebimentos" dos técnicos volta ao menu quando existir no banco (RECEBIMENTOS_DE_CAMPO_DISPONIVEIS)
       { rota: '/financeiro/movimentos', rotulo: 'Movimentos', icone: FileBarChart, apenasEscritorio: true, financeiroCompleto: true },
       { rota: '/financeiro/contas-a-pagar', rotulo: 'Contas a pagar', icone: ReceiptText, apenasEscritorio: true, financeiroCompleto: true },
+      { rota: '/financeiro/notas-fiscais', rotulo: 'Notas fiscais', icone: FileArchive, apenasEscritorio: true, financeiroCompleto: true },
       { rota: '/financeiro/cadastros', rotulo: 'Cadastros', icone: FolderOpen, apenasEscritorio: true, financeiroCompleto: true },
     ],
   },

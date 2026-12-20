@@ -56,6 +56,7 @@ import FinanceiroRecebimentos from './pages/FinanceiroRecebimentos';
 import FinanceiroMovimentos from './pages/FinanceiroMovimentos';
 import FinanceiroContasPagar from './pages/FinanceiroContasPagar';
 import FinanceiroCadastros from './pages/FinanceiroCadastros';
+import FinanceiroNotasFiscais from './pages/FinanceiroNotasFiscais';
 import RelatorioPmocPublico from './pages/RelatorioPmocPublico';
 import EquipamentoPublico from './pages/EquipamentoPublico';
 import PortalRoute from './components/portal/PortalRoute';
@@ -142,6 +143,7 @@ export default function App() {
             <Route path="financeiro/movimentos" element={<FinanceiroMovimentos />} />
             <Route path="financeiro/contas-a-pagar" element={<FinanceiroContasPagar />} />
             <Route path="financeiro/cadastros" element={<FinanceiroCadastros />} />
+            <Route path="financeiro/notas-fiscais" element={<FinanceiroNotasFiscais />} />
             {/* Só nível financeiro completo: a página e o banco conferem */}
             <Route path="relatorios/despesas" element={<RelatorioDespesas />} />
             <Route path="estoque" element={<Estoque />} />

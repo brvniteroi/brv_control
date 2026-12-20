@@ -54,6 +54,7 @@ export type TelaAjuda =
   | 'financeiro-movimentos'
   | 'financeiro-cadastros'
   | 'financeiro-contas-pagar'
+  | 'financeiro-notas-fiscais'
   | 'estoque'
   | 'estoque-movimentacoes'
   | 'estoque-notas'
@@ -138,6 +139,7 @@ export const NOME_TELA: Record<TelaAjuda, string> = {
   'financeiro-movimentos': 'Movimentos',
   'financeiro-cadastros': 'Cadastros do financeiro',
   'financeiro-contas-pagar': 'Contas a pagar',
+  'financeiro-notas-fiscais': 'Notas fiscais do mês',
   estoque: 'Saldo do estoque',
   'estoque-movimentacoes': 'Movimentações do estoque',
   'estoque-notas': 'Notas de compra',
@@ -209,6 +211,7 @@ O menu fica à esquerda. No celular, toque no ícone ☰ no alto para abrir.
 - **Relatórios**: atividades por técnico, gráficos, tipos de serviço e Garantia BRV.
 - **Oficina**: equipamentos recolhidos para conserto na loja, da entrada à devolução.
 - **Placas**: reparo de placas eletrônicas do laboratório (Kanban, clientes de placas e, só para quem tem acesso, o financeiro) e o apoio técnico (fichas, códigos de erro e manuais).
+- **Vendas** e **Financeiro**: orçamentos, vendas, caixa e, para o acesso completo, **Movimentos**, **Contas a pagar**, **Notas fiscais** do mês (XMLs para o contador) e **Cadastros**.
 - **Estoque**: **Saldo** e **Movimentações** dos produtos; para o acesso financeiro completo, também **Notas de compra** e **Contagem**.
 Clique no nome de um grupo (Serviços, Cadastros, Relatórios, Placas, Estoque) para abrir ou fechar a lista.
 `,
@@ -1699,7 +1702,7 @@ Uma venda com produtos e serviços tem **duas notas**: produtos em NFC-e ou NF-e
 - O desconto geral é repartido entre as duas notas e o frete vai na de produtos: somadas, dão o total da venda.
 - **Cancelar nota** (acesso completo): a nota emitida pelo sistema é cancelada na prefeitura ou na SEFAZ; a nota registrada à mão só é marcada como cancelada (o cancelamento fiscal é feito onde ela foi emitida).
 `,
-    veja: ['nfse-emitir', 'nfce-nfe-emitir', 'venda-receber-cancelar'],
+    veja: ['nfse-emitir', 'nfce-nfe-emitir', 'venda-receber-cancelar', 'notas-fiscais-contador'],
   },
   {
     id: 'nfse-emitir',
@@ -1857,6 +1860,28 @@ Em **Financeiro > Contas a pagar**, só para o acesso **completo**. As parcelas 
 ! Conta paga não se apaga: para corrigir, estorne e pague de novo.
 `,
     veja: ['relatorio-despesas', 'compras-lancar-nota', 'financeiro-movimentos'],
+  },
+  {
+    id: 'notas-fiscais-contador',
+    titulo: 'Notas fiscais do mês e XMLs para o contador',
+    secao: 'Financeiro',
+    telas: ['financeiro-notas-fiscais', 'financeiro', 'venda'],
+    palavras: 'contador contabilidade xml zip pacote mes notas emitidas canceladas nfce nfe nfse compra fechamento mensal baixar enviar',
+    texto: `
+Em **Financeiro > Notas fiscais**, só para o acesso **completo**. Mostra as notas do mês e monta o pacote de XMLs para mandar ao contador.
+- Escolha o mês com as setas ou no campo do mês. Abre no mês atual; para o fechamento, volte uma vez para o mês passado.
+- Os cartões trazem o total de **NFC-e**, **NF-e** e **NFS-e** emitidas (sem as canceladas) e quantas foram canceladas; com **Incluir as notas de compra**, também as compras do mês.
+- **Notas de venda**: as emitidas no mês e as **canceladas no mês**, mesmo se emitidas antes. **Notas de compra**: as que os fornecedores emitiram no mês, em qualquer situação.
+1. Confira a lista.
+2. Clique em **Baixar XMLs do mês (ZIP)**. Os XMLs são buscados na Focus na hora (pode levar alguns segundos).
+3. Mande o arquivo **notas-fiscais-AAAA-MM.zip** ao contador (e-mail ou WhatsApp).
+- Dentro do ZIP: uma pasta por tipo (**NFC-e**, **NF-e**, **NFS-e**, **Compras**), o XML do **cancelamento** junto de cada nota cancelada e as planilhas **resumo-notas-de-venda.csv** e **resumo-notas-de-compra.csv**, com a coluna **XML no pacote**.
+- Se algum XML ficar de fora, a tela mostra a lista com o motivo, em amarelo.
+! Nota **registrada à mão** (emitida no portal ou no SicWeb) e nota de compra **importada de arquivo** não têm XML no sistema: entram só na planilha. Mande esses XMLs à parte.
+- **Incluir notas de teste (homologação)** mostra e baixa as notas de teste, numa pasta separada "TESTE sem valor fiscal". Não mande essa pasta ao contador.
+- O painel da Focus também guarda um backup mensal das NF-e e NFC-e (a partir do dia 2), mas sem as NFS-e: por aqui vão as três.
+`,
+    veja: ['venda-notas', 'compras-lancar-nota', 'relatorio-despesas'],
   },
   // ───────────── Estoque e notas de compra (2026-12-20, docs/compras-estoque.md) ─────────────
   {

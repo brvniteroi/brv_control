@@ -283,6 +283,9 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   nomes `*_imovel`. A página de campos de **homologação** (NT 009) usa `codigo_municipio_imovel` na raiz e a coleção `unidades_imobiliarias`
   (`inscricao_imobiliaria`, `codigo_cib`, `cep`, `logradouro`, `numero`, `complemento`, `bairro`). Migration `20261219130000_nfse_imovel_homologacao.sql`
   manda os dois formatos; a Edge Function troca o município do imóvel pelo do CEP (republicar).
+  **Resultado (2026-12-19, 22:40): NFS-e nº 1 AUTORIZADA em homologação** (VND-30005, instalação com CPF e endereço, IBS/CBS CST 000 /
+  cClassTrib 000001, indicador 020201 com o imóvel), junto com a NFC-e nº 2. Falta testar: cancelar a NFS-e, NFS-e de manutenção (050102),
+  NF-e para empresa com IE e a NFS-e com competência de dezembro sem IBS/CBS (data de volta para 01/01/2027).
 - Fica para depois: carta de correção da NF-e, venda para outro estado, devolução, webhook da Focus no lugar da consulta e baixa de estoque.
 
 ## Data prevista da virada (2026-11-25)

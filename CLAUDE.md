@@ -213,10 +213,11 @@ livre, fazer o **ensaio de restauração do backup** (pendente). Ao apagar o pro
 **LEMBRETE (2026-12-17, atualizado em 2026-12-19; vale nos dois PCs; lembrar o usuário logo no início da conversa): continuar as notas fiscais pela Focus NFe.**
 **Feito em 2026-12-19:** conta na Focus (30 dias de teste), certificado A1, tokens de homologação e produção, CSC de homologação da SEFAZ-RJ cadastrado no painel
 da Focus; migrations `20261217100000_nfse_focus.sql`, `20261219100000_virada_01_01_2027.sql` e `20261219110000_nfe_focus.sql` **aplicadas, as 3 verificações
-TUDO CERTO** e conferidas no banco; branch `nfe-focus` juntada na `main` e publicada (NFS-e + NFC-e/NF-e). Falta, nesta ordem: (1) publicar a Edge Function
-`notas-fiscais` (Verify JWT ligado) e os segredos `FOCUS_TOKEN_HOMOLOGACAO`/`FOCUS_TOKEN_PRODUCAO`; (2) Vendas > Configuração fiscal: CNPJ, inscrição municipal
-em branco, alíquota 12/2026 = 7,97%, ligar NFS-e e NFC-e/NF-e em **homologação**, preencher o NCM que falta (132 produtos); (3) testar com vendas de teste (cancelar
-depois) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; (4) produção só depois das respostas do contador (perguntas 25 a 34
+TUDO CERTO** e conferidas no banco; branch `nfe-focus` juntada na `main` e publicada (NFS-e + NFC-e/NF-e); Edge Function `notas-fiscais` e segredos publicados; Configuração fiscal
+em homologação. **Testes de 19/12:** NFC-e nº 1 autorizada e cancelada, NFC-e nº 2 e **NFS-e nº 1 autorizadas** (VND-30005), depois das migrations
+`20261219120000_nfse_imovel.sql` e `20261219130000_nfse_imovel_homologacao.sql` (indDest e grupo do imóvel; aplicadas). **"IBS/CBS a partir de" está em
+01/12/2026 só para os testes: voltar para 01/01/2027.** Vendas de teste VND-30004 e VND-30005 a cancelar. Falta: (1) preencher o NCM que falta (132 produtos);
+(2) terminar os testes (cancelar NFS-e, manutenção 050102, NF-e para empresa com IE, NFS-e de dezembro sem IBS/CBS) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md`; (3) produção só depois das respostas do contador (perguntas 25 a 34
 em `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Ao ligar tudo em
 produção, apagar este lembrete.
 

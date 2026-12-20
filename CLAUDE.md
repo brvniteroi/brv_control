@@ -214,12 +214,12 @@ livre, fazer o **ensaio de restauração do backup** (pendente). Ao apagar o pro
 **Feito em 2026-12-19:** conta na Focus (30 dias de teste), certificado A1, tokens de homologação e produção, CSC de homologação da SEFAZ-RJ cadastrado no painel
 da Focus; migrations `20261217100000_nfse_focus.sql`, `20261219100000_virada_01_01_2027.sql` e `20261219110000_nfe_focus.sql` **aplicadas, as 3 verificações
 TUDO CERTO** e conferidas no banco; branch `nfe-focus` juntada na `main` e publicada (NFS-e + NFC-e/NF-e); Edge Function `notas-fiscais` e segredos publicados; Configuração fiscal
-em homologação. **Testes de 19/12:** NFC-e nº 1 autorizada e cancelada, NFC-e nº 2 e **NFS-e nº 1 autorizadas** (VND-30005), depois das migrations
-`20261219120000_nfse_imovel.sql` e `20261219130000_nfse_imovel_homologacao.sql` (indDest e grupo do imóvel; aplicadas). **"IBS/CBS a partir de" está em
-01/12/2026 só para os testes: voltar para 01/01/2027.** Vendas de teste VND-30004 e VND-30005 a cancelar. Falta: (1) preencher o NCM que falta (132 produtos);
-(2) terminar os testes (cancelar NFS-e, manutenção 050102, NF-e para empresa com IE, NFS-e de dezembro sem IBS/CBS) seguindo os roteiros da seção "Emissão pelo sistema: Focus NFe" do `docs/financeiro.md` (documentação offline da API da Focus em
-`docs/focusnfe-api-docs/`, consultar antes de mexer na integração); (3) produção só depois das respostas do contador (perguntas 25 a 34
-em `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Ao ligar tudo em
+em homologação. **Testes de homologação concluídos em 19/12** (detalhes no `docs/financeiro.md`): NFC-e (emitir e cancelar), NFS-e de instalação com imóvel,
+sem tomador, de manutenção com tomador e cancelamento, NF-e para não contribuinte e para contribuinte com IE, NFS-e de dezembro sem IBS/CBS (migrations
+`20261219120000_nfse_imovel.sql` e `20261219130000_nfse_imovel_homologacao.sql`, aplicadas). "IBS/CBS a partir de" já voltou para 01/01/2027. Logo das notas
+no painel da Focus: `assets/brv/logo-notas-130.png`. Falta: (1) **cancelar as vendas de teste** (VND-30004, 30005, 30006, 30010, 30011 e as das NF-e 1 e 2);
+(2) preencher o NCM que falta (132 produtos); (3) produção só depois das respostas do contador (perguntas 25 a 36 em
+`docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Documentação offline da API da Focus em `docs/focusnfe-api-docs/` (consultar antes de mexer na integração). Ao ligar tudo em
 produção, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).

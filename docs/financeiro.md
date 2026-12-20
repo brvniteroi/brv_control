@@ -293,6 +293,9 @@ documentação de campos da NF-e/NFC-e (campos.focusnfe.com.br/nfe/NotaFiscalXML
   (contribuinte, IE 85791982 no DANFE), CFOP 5102, R$ 549,70. NF-e testada nos dois casos.
   **NFS-e nº 4 autorizada** (23:15, manutenção 050102, cliente cadastrado com CPF): tomador completo (documento, endereço, telefone, e-mail),
   NBS 1.0106.32.00, 14.01.01; o Sistema Nacional calculou CBS 11,20% e IBS 0,05% + 0,05% (o sistema só manda CST/cClassTrib; pergunta 36 ao contador).
+  **"IBS/CBS a partir de" de volta em 01/01/2027** e **NFS-e nº 5 autorizada** (23:20, competência 19/12/2026, R$ 420,00, com tomador): quadro do IBS/CBS
+  vazio, como deve ser em 2026. O pedido levou o percentual do Simples (7,97%), mas o DANFSe imprime "Totais aproximados dos tributos: Federais: -"
+  (texto montado pelo Sistema Nacional; conferir no XML se o `pTotTribSN` foi aceito, se o contador cobrar). **Testes de homologação concluídos.**
 - **Logo das notas** (2026-12-19): fica no cadastro da empresa no painel da Focus (o sistema não manda imagem). A NFC-e a mostra no tamanho do
   arquivo; a original (242 x 250 px) ficava enorme no cupom. Trocada pelo usuário por `assets/brv/logo-notas-130.png` (126 x 130 px), aprovada
   (há também a de 100 px). Ao trocar de ambiente ou empresa na Focus, enviar a mesma.

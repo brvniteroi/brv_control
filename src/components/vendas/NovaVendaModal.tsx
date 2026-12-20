@@ -825,20 +825,34 @@ export default function NovaVendaModal({
 
                 {totais.totalCentavos > 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {(['pix', 'credito', 'debito', 'dinheiro'] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => pagarTotalEm(m)}
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-                      >
-                        {ROTULO_FORMA_PAGAMENTO_CURTO[m]}
-                      </button>
-                    ))}
+                    {(['pix', 'credito', 'debito', 'dinheiro'] as const).map((m) => {
+                      // Só indicativo visual: a forma em uso em alguma linha de pagamento fica marcada.
+                      const emUso = pagamentos.some((p) => p.method === m);
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => pagarTotalEm(m)}
+                          aria-pressed={emUso}
+                          className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                            emUso
+                              ? 'border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100'
+                              : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {ROTULO_FORMA_PAGAMENTO_CURTO[m]}
+                        </button>
+                      );
+                    })}
                     <button
                       type="button"
                       onClick={() => setPagamentos([])}
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      aria-pressed={pagamentos.length === 0}
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                        pagamentos.length === 0
+                          ? 'border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
                     >
                       A receber
                     </button>

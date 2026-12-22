@@ -76,3 +76,11 @@ A mesma leitura serve para a Focus: a Edge Function traz o XML e o navegador o l
 7. ~~Ajuda F1~~ (2026-12-20): seção Estoque (`estoque-como-funciona`, `compras-buscar-notas`, `compras-lancar-nota`, `estoque-ajuste-contagem`),
    `contas-pagar` e `relatorio-despesas`; tópicos do catálogo e da venda atualizados. Menu ligado (`MOSTRAR_MENU_ESTOQUE = true`).
    **Falta:** publicar a Edge Function e o teste do usuário (lançar uma nota real por XML, conferir saldo, custo e contas a pagar).
+8. **Busca pela Focus vazia (2026-12-21): chamado aberto no suporte da Focus.** A função `notas-recebidas` está publicada e funciona: a busca chega
+   à Focus, que aceita token e CNPJ (só dígitos em `fiscal_config.cnpj`) e responde 200 com **lista vazia** (`purchase_sync_state.last_version` = 0;
+   última busca em 2026-12-21 20:53). Painel da Focus conferido com o usuário: Documentos fiscais > **Recebimento de NFes ligado**, data de início
+   **01/12/2026** (travada depois de salva; notas anteriores são descartadas e não cobradas), **(MDE) filtro de destinatário ligado**, certificado
+   sem "Exclusivo" (a BRV tem um CNPJ só). O painel não mostra as notas baixadas (tudo vai pela API). Prova de que a Focus deveria ter achado:
+   NF-e 1388 da ADELPE ALUMINIO, chave `33261205638943000168550100000013881000184999`, emitida em 11/12/2026, produção, autorizada, destinatária a BRV.
+   Perguntado também se a conta em período de teste faz o recebimento em produção. **Aguardando resposta.** Enquanto isso, notas por **Importar XML**
+   (a busca reconhece pela chave e não duplica). A NF 1388 é alumínio em kg (matéria-prima das cantoneiras): importar depende da composição, que ficou para depois.

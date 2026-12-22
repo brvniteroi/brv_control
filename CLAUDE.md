@@ -228,8 +228,9 @@ completo lança nota, ajusta/conta estoque e mexe em contas a pagar (os demais s
 repetição mensal. **Feito em 2026-12-20 (Claude):** contrato `src/types/compras.ts`, leitor `src/utils/xmlNfe.ts` (testado com XML de exemplo), origem
 `conta_pagar` no extrato e o briefing `docs/gemini/compras-estoque-briefing.md`. **Telas do Gemini entregues e auditadas em 2026-12-20** (`docs/gemini/compras-estoque-auditoria.md`). Migration `20261220100000_compras_estoque.sql` **aplicada e verificada em 2026-12-20** (TUDO CERTO). **Ligado ao banco em 2026-12-20:** `services/compras.ts`,
 `FONTE_DADOS_COMPRAS_DEMO = false`, menu Estoque + Financeiro > Contas a pagar (`MOSTRAR_MENU_ESTOQUE = true`), Relatórios > Despesas (`/relatorios/despesas`),
-ajuda F1 (seção Estoque, `contas-pagar`, `relatorio-despesas`); a venda baixa o estoque e o saldo no catálogo é só leitura. **Falta:** o usuário publicar a Edge Function
-`notas-recebidas` (Verify JWT ligado; usa `FOCUS_TOKEN_PRODUCAO`) e testar com uma nota real (detalhes no passo 5 do `docs/compras-estoque.md`). Composição de produto
+ajuda F1 (seção Estoque, `contas-pagar`, `relatorio-despesas`); a venda baixa o estoque e o saldo no catálogo é só leitura. Edge Function
+`notas-recebidas` publicada e funcionando, mas **a Focus devolve a lista vazia** (painel conferido e certo; a NF-e 1388 da Adelpe, de 11/12, prova que deveria vir):
+**chamado aberto no suporte da Focus em 2026-12-21, aguardando** (passo 8 do `docs/compras-estoque.md`). Falta também testar com uma nota real por XML. Composição de produto
 (cantoneira -> suporte) ficou para depois. "NF-e recebidas" está no plano da Focus (100 notas/mês somando emitidas e recebidas;
 excedente R$ 0,11 por nota; confirmado em 2026-12-20). Ao concluir, apagar este lembrete.
 

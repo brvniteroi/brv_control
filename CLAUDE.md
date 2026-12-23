@@ -28,7 +28,7 @@ O usuário fala português; código, comentários e mensagens de commit também 
 - Schema completo em `supabase/migrations/20261029000000_schema_inicial.sql` (já aplicado no
   projeto `kxznmsadntuihzlizlyp`). Mudanças novas = nova migration, nunca editar a inicial.
 - O usuário aplica as migrations colando o SQL no SQL Editor do Supabase (não usa a CLI). Todas as que estão em
-  `supabase/migrations/` até `20261221120000` (2026-12-21) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
+  `supabase/migrations/` até `20261222100000` (2026-12-22) já foram aplicadas; ao criar uma nova, avisar que precisa ser colada lá.
 - Perfis em `public.profiles.role`: `admin` (tudo, inclusive excluir), `escritorio`
   (cadastros, OS, linha do tempo), `tecnico` (só as próprias atividades). Usuário novo
   nasce com `active = FALSE`.
@@ -403,7 +403,7 @@ O valor fica em `board_orders.quote_amount` (a saída já sugere esse valor) e a
 `board_orders_regras`: a marca só vale com a mudança para Pronto, dispensa o orçamento só para Pronto/Entregue, e voltar para Entrada/Diagnóstico a limpa). Verificação com ROLLBACK em `supabase/verificacao/placas_sem_defeito.sql`
 (rodada pelo usuário em 2026-11-12: TUDO CERTO, 10 verificações). Cartão com selo "Sem defeito" (`CartaoPlaca.tsx`); a seção Orçamento some nessa placa. Serviço `marcarSemDefeito` em `services/placas.ts`. Ajuda F1 atualizada (`placas-como-funciona`).
 
-**Placa recebida por venda, para a NFS-e (2026-12-22, pedido do usuário; branch `placas-venda-nfse`, NÃO está na `main`):** antes a entrega só gravava o
+**Placa recebida por venda, para a NFS-e (2026-12-22, pedido do usuário; migration aplicada e verificada em 2026-12-22, publicado):** antes a entrega só gravava o
 valor cobrado em `board_finance` (só o Braulio via), sem caixa nem nota. Agora o recebimento gera uma **venda** (`sales.origin_type = 'placa'`, `sales.board_order_id`,
 uma venda valendo por placa) com um item de serviço do catálogo **SRV-PLACA** ("Conserto de placa eletrônica", código fiscal copiado do serviço de manutenção, 14.01.01;
 o nome da linha traz aparelho, marca/modelo, código e número da placa e vai na NFS-e; sem defeito = "Avaliação de placa eletrônica em bancada"); pagamentos por
@@ -417,8 +417,8 @@ podem ver e receber; **sinal de 50% = 1º pagamento** (venda com o total do orç
 Clientes pelo telefone). `board_finance.charged_amount` passa a ser o total da venda. Tela: seção "Recebimento e nota fiscal" em
 `PlacaDetalhes.tsx` (Receber sinal / Receber e gerar venda / Receber saldo / Abrir venda) e o recebimento abre sozinho na entrega, antes do termo; o modal reaproveitado é
 `RegistrarRecebimentoModal` (props `gravar`, `titulo`, `rotuloValor`, `valorMaximo`, `aviso`). Funções `placa_receber` e `placa_venda`. Migration
-`20261222100000_placas_venda_nfse.sql` + verificação `supabase/verificacao/placas_venda_nfse.sql` (17 testes, passou no ensaio local em PGlite; **falta o usuário colar**; depois,
-juntar a branch na `main` e publicar). Ajuda F1: `placas-recebimento`. A competência da NFS-e é a data da venda: com sinal, é o dia do sinal.
+`20261222100000_placas_venda_nfse.sql` + verificação `supabase/verificacao/placas_venda_nfse.sql` (17 testes; **aplicada e verificada em 2026-12-22**
+). Ajuda F1: `placas-recebimento`. A competência da NFS-e é a data da venda: com sinal, é o dia do sinal.
 
 **Retirar placa no app de campo (2026-12-03, pedido do usuário):** antes a placa retirada em campo só existia quando o escritório a cadastrava na loja.
 Agora o técnico registra na atividade (cartão "Levar para a loja", botão **Retirar placa eletrônica**, `components/campo/RetirarPlaca.tsx`, só online, mesmo critério do

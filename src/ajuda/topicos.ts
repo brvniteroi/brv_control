@@ -1110,7 +1110,7 @@ O conserto da placa é recebido por uma **venda**: o dinheiro entra no caixa ou 
 - Na **entrega**, o recebimento abre sozinho: gera a venda (se ainda não há) ou recebe o **saldo** da venda do sinal.
 - Com a venda feita, a seção mostra **Venda**, **Total**, **Recebido**, **Falta** e a situação da NFS-e, com **Receber saldo** e **Abrir venda (nota fiscal)**. Emita a NFS-e na venda, em **Notas fiscais**, depois de receber tudo.
 - A linha da venda sai como "Conserto de placa eletrônica - <aparelho> <marca e modelo>, código <código> (placa OS-...)"; na placa sem defeito, "Avaliação de placa eletrônica em bancada". É esse texto que vai na nota, com o código de serviço do item **SRV-PLACA** do catálogo (não excluir nem trocar o código dele).
-- O cliente da nota é o da placa: nome, CPF/CNPJ (o informado no orçamento ou o do cadastro de clientes de placas) e o endereço em texto. Cliente de placas sem CPF/CNPJ sai como tomador não identificado.
+- O cliente da nota é o do **cadastro de Clientes** ligado ao cliente de placas (ou o da OS, na placa retirada em campo), com CPF/CNPJ, endereço com CEP e e-mail. A seção avisa o que falta (**ligar ao cadastro de Clientes**, **CPF/CNPJ**, **endereço com CEP**) e deixa ligar, criar ou completar o cadastro ali mesmo (veja "Clientes de placas"). Dá para receber assim mesmo: sem ligação, vale o nome e o CPF/CNPJ do cadastro das placas; sem CPF/CNPJ, a nota sai com o tomador não identificado.
 ! Uma placa tem **uma venda valendo**. Valor errado: cancele a venda em **Vendas** (o recebimento é estornado) e receba de novo pela placa.
 > A venda aparece na lista de Vendas com a origem **Placa**, e o valor cobrado do Financeiro das placas passa a ser o total dela.
 `,
@@ -1174,7 +1174,13 @@ Cadastro **à parte** dos clientes do sistema, para os instaladores parceiros e 
 - **Novo cliente**: nome, telefone, tipo, cidade, CPF/CNPJ, endereço e observações. **Cadastrar cliente** salva; **Salvar alterações** grava a edição.
 - **Ver placas** mostra todas as placas do cliente; **Abrir placa** leva ao detalhe.
 - **Excluir cadastro** só funciona se o cliente não tiver nenhuma placa.
-> A mesma pessoa pode estar aqui e em **Clientes**; os dois cadastros não se misturam.
+## Cadastro para a nota fiscal
+Para a NFS-e sair com CPF/CNPJ, endereço com CEP e e-mail, o cliente de placas (técnico parceiro ou cliente final) é **ligado a um cliente de Clientes**, onde ficam esses dados. Na lista, quem ainda não está ligado tem o selo **Sem cadastro p/ nota**.
+- Clique no nome do cliente. Em **Cadastro para a nota fiscal**, o sistema mostra quem **pode ser o mesmo** no cadastro (mesmo CPF/CNPJ, telefone ou nome): clique em **Ligar**.
+- Não achou? **Buscar no cadastro de Clientes** (nome, telefone ou CPF/CNPJ) e **Ligar**, ou **Criar no cadastro de Clientes**: cria o cliente com o nome, o telefone e o CPF/CNPJ daqui e abre o cadastro para completar o **endereço com CEP** e o **e-mail**.
+- Ligado: **Abrir cadastro (endereço, CPF/CNPJ, e-mail)** para corrigir os dados; **Desligar** desfaz a ligação.
+- Um cliente de Clientes liga a um só cliente de placas.
+> Nada é obrigatório no cadastro: a placa avisa o que falta na hora de receber. Ligar ou completar depois atualiza a venda da placa enquanto a NFS-e não foi emitida.
 `,
   },
   {

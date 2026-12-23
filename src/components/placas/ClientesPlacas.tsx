@@ -24,6 +24,7 @@ import { documentoValido, formatarDocumento, limparDocumento } from '../../utils
 import { valorEmReais } from '../../utils/oficina';
 import { formatarData } from '../../utils/ordens';
 import { formatarTelefone } from '../../utils/telefone';
+import CadastroNotaClientePlaca from './CadastroNotaClientePlaca';
 import { CORES_ETAPA_PLACA, CORES_TIPO_CLIENTE_PLACA } from './cores';
 import {
   excluirClientePlaca,
@@ -107,6 +108,9 @@ export default function ClientesPlacas() {
       cancelado = true;
     };
   }, [busca, filtroTipo, chaveRecarga]);
+
+  // Depois de ligar/criar o cadastro, o painel aberto acompanha a lista recarregada
+  const clienteDetalheAtual = clienteDetalhe ? (clientes.find((c) => c.id === clienteDetalhe.id) ?? clienteDetalhe) : null;
 
   const abrirDetalheCliente = async (cli: BoardClient) => {
     setClienteDetalhe(cli);
@@ -401,6 +405,11 @@ export default function ClientesPlacas() {
                       className="text-left text-sm font-bold text-slate-900 hover:text-blue-700"
                     >
                       {cli.name}
+                      {!cli.customer_id && (
+                        <span className="ml-1.5 align-middle rounded-full border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-semibold text-amber-800">
+                          Sem cadastro p/ nota
+                        </span>
+                      )}
                     </button>
                     <span
                       className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${seloTipo.selo}`}
@@ -512,6 +521,14 @@ export default function ClientesPlacas() {
                         >
                           {cli.name}
                         </button>
+                        {!cli.customer_id && (
+                          <span
+                            title="Sem cadastro completo para a NFS-e: abra o cliente e ligue a Clientes"
+                            className="ml-1.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-semibold text-amber-800"
+                          >
+                            Sem cadastro p/ nota
+                          </span>
+                        )}
                         {cli.notes && (
                           <p className="mt-0.5 max-w-xs truncate font-normal text-slate-400">
                             {cli.notes}
@@ -613,6 +630,12 @@ export default function ClientesPlacas() {
                 </div>
               )}
             </div>
+
+            <CadastroNotaClientePlaca
+              clientePlacas={clienteDetalheAtual ?? clienteDetalhe}
+              podeEditar={podeEditar}
+              onAlterado={() => setChaveRecarga((c) => c + 1)}
+            />
 
             <div className="space-y-2.5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">

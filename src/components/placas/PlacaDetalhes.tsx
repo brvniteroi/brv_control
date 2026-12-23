@@ -39,6 +39,8 @@ import { podeVerFinanceiroPlacas } from '../../utils/acessoPlacas';
 import { formatarReais } from '../../utils/dinheiro';
 import { useNivelFinanceiro } from '../financeiro/fonteDeDados';
 import RegistrarRecebimentoModal from '../financeiro/RegistrarRecebimentoModal';
+import ClienteDetalhes from '../clientes/ClienteDetalhes';
+import CadastroNotaClientePlaca from './CadastroNotaClientePlaca';
 import { documentoValido, formatarDocumento, limparDocumento } from '../../utils/documento';
 import { valorEmReais } from '../../utils/oficina';
 import { formatarData, formatarDataHora } from '../../utils/ordens';
@@ -69,6 +71,9 @@ import {
   registrarRespostaOrcamento,
   receberPlaca,
   vendaDaPlaca,
+  tomadorDaPlaca,
+  atualizarTomadorDaPlaca,
+  type TomadorPlaca,
   type VendaDaPlaca,
 } from './fonteDeDados';
 import FotosPlaca from './FotosPlaca';
@@ -134,6 +139,9 @@ export default function PlacaDetalhes({
   const { nivel: nivelFinanceiro } = useNivelFinanceiro(perfil);
   const podeReceber = ehEscritorioOuAdmin && (nivelFinanceiro === 'caixa' || nivelFinanceiro === 'completo');
   const [venda, setVenda] = useState<VendaDaPlaca | null>(null);
+  // Cliente da NFS-e e o que falta (cadastro ligado, CPF/CNPJ, endereço com CEP)
+  const [tomador, setTomador] = useState<TomadorPlaca | null>(null);
+  const [clienteNotaAberto, setClienteNotaAberto] = useState<string | null>(null);
   const [valorVendaTexto, setValorVendaTexto] = useState('');
   // Modal de recebimento: sinal (venda nova com o total do orçamento), total (venda nova) ou saldo (venda existente)
   const [recebimento, setRecebimento] = useState<
@@ -316,9 +324,11 @@ export default function PlacaDetalhes({
   useEffect(() => {
     if (!placaId || !ehEscritorioOuAdmin) return;
     let cancelado = false;
-    vendaDaPlaca(placaId)
-      .then((v) => {
-        if (!cancelado) setVenda(v);
+    Promise.all([vendaDaPlaca(placaId), tomadorDaPlaca(placaId).catch(() => null)])
+      .then(([v, t]) => {
+        if (cancelado) return;
+        setVenda(v);
+        setTomador(t);
       })
       .catch(() => {
         if (!cancelado) setVenda(null);
@@ -331,6 +341,7 @@ export default function PlacaDetalhes({
   // Fecha com Esc apenas quando não há submodal aberto por cima
   const temSubmodalAberto =
     recebimento !== null ||
+    clienteNotaAberto !== null ||
     verComprovante ||
     verOrcamentoDoc ||
     verTermoGarantia ||
@@ -357,6 +368,19 @@ export default function PlacaDetalhes({
   if (!placaId) return null;
 
   const somenteLeitura = placa ? ehEtapaFinalPlaca(placa.status) || placa.archived : true;
+
+  // Depois de ligar ou completar o cadastro: a venda ainda sem nota pega os dados novos e o aviso se atualiza
+  const recarregarTomador = async () => {
+    if (!placa) return;
+    try {
+      await atualizarTomadorDaPlaca(placa.id);
+    } catch {
+      // sem venda ou sem permissão: só recarrega o aviso
+    }
+    const [t, v] = await Promise.all([tomadorDaPlaca(placa.id).catch(() => null), vendaDaPlaca(placa.id).catch(() => null)]);
+    setTomador(t);
+    setVenda(v);
+  };
 
   const notificarSucesso = (msg: string) => {
     setAvisoErro(null);
@@ -1616,6 +1640,55 @@ export default function PlacaDetalhes({
                       <h3 className="text-sm font-bold text-slate-900">Recebimento e nota fiscal</h3>
                     </div>
 
+                    {/* Cliente da nota: o que falta para a NFS-e identificar (só antes de emitir) */}
+                    {tomador && (!venda || (venda.nfse_status !== 'emitida' && venda.nfse_status !== 'emitindo')) && (
+                      tomador.falta.length === 0 ? (
+                        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
+                          Cliente da nota: <strong>{tomador.nome}</strong>, com CPF/CNPJ e endereço com CEP.
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                            Para a NFS-e identificar o cliente, falta:{' '}
+                            <strong>
+                              {tomador.falta
+                                .map((f) =>
+                                  f === 'cadastro'
+                                    ? 'ligar ao cadastro de Clientes'
+                                    : f === 'documento'
+                                      ? 'CPF/CNPJ'
+                                      : 'endereço com CEP',
+                                )
+                                .join(', ')}
+                            </strong>
+                            . Dá para receber assim mesmo; sem CPF/CNPJ a nota sai com o tomador não identificado.
+                          </p>
+                          {tomador.board_client_id ? (
+                            <CadastroNotaClientePlaca
+                              clientePlacas={{
+                                id: tomador.board_client_id,
+                                name: placa.customer_name,
+                                customer_id: tomador.customer_id,
+                                customer_name: tomador.customer_id ? tomador.nome : null,
+                              }}
+                              podeEditar={ehEscritorioOuAdmin}
+                              onAlterado={() => void recarregarTomador()}
+                            />
+                          ) : (
+                            tomador.customer_id && (
+                              <button
+                                type="button"
+                                onClick={() => setClienteNotaAberto(tomador.customer_id)}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                              >
+                                Completar o cadastro do cliente
+                              </button>
+                            )
+                          )}
+                        </div>
+                      )
+                    )}
+
                     {venda ? (
                       <>
                         <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
@@ -2362,6 +2435,19 @@ export default function PlacaDetalhes({
         </div>
       </ModalDialogoPlacas>
 
+      {clienteNotaAberto && (
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-50 pb-10 text-left">
+          <ClienteDetalhes
+            clienteId={clienteNotaAberto}
+            onFechar={() => {
+              setClienteNotaAberto(null);
+              void recarregarTomador();
+            }}
+            onSalvo={() => undefined}
+          />
+        </div>
+      )}
+
       {/* Recebimento pela venda (sinal, total ou saldo) */}
       {recebimento && placa && (
         <RegistrarRecebimentoModal
@@ -2413,6 +2499,7 @@ export default function PlacaDetalhes({
           onRegistrado={() => {
             setValorVendaTexto('');
             void vendaDaPlaca(placa.id).then(setVenda).catch(() => undefined);
+            void tomadorDaPlaca(placa.id).then(setTomador).catch(() => undefined);
             void recarregarHistorico(placa.id);
             onListaAlterada();
             notificarSucesso(

@@ -7,7 +7,7 @@ DECLARE
   v_admin UUID := (SELECT id FROM public.profiles WHERE role = 'admin' AND active ORDER BY created_at LIMIT 1);
   v_banco UUID := (SELECT id FROM public.financial_accounts WHERE active AND kind = 'banco' ORDER BY sort_order, name LIMIT 1);
   v_cat public.catalog_items%ROWTYPE;
-  v_cli UUID; v_placa UUID; v_placa2 UUID;
+  v_cli UUID; v_cli2 UUID; v_placa UUID; v_placa2 UUID; v_cust UUID;
   v_venda UUID; v_venda2 UUID; v_venda3 UUID;
   s public.sales%ROWTYPE;
   v_j JSONB;
@@ -28,7 +28,7 @@ BEGIN
 
   -- Placas de teste (sem login: as regras de etapa não se aplicam)
   INSERT INTO public.board_clients (name, phone, kind, document, person_type, address)
-  VALUES ('ZZ Verif Instalador', '(21) 99999-0000', 'instalador', '11222333000181', 'PJ', 'Rua Teste, 10 - Centro, Niterói')
+  VALUES ('ZZ Verif Instalador', '(21) 90909-0101', 'instalador', 'ZZVERIF0000199', 'PJ', 'Rua Teste, 10 - Centro, Niterói')
   RETURNING id INTO v_cli;
   INSERT INTO public.board_orders (board_number, status, board_client_id, customer_person_type, equipment_type, brand_model, board_code,
                                    reported_defect, quote_status, quote_amount)
@@ -55,7 +55,7 @@ BEGIN
 
   -- 3. Cliente das placas vira o tomador (nome, PJ, CNPJ e endereço em texto)
   IF s.customer_id IS NOT NULL OR s.customer_name <> 'ZZ Verif Instalador' OR s.customer_person_type <> 'PJ'
-     OR s.invoice_document <> '11222333000181' OR s.address_text IS NULL THEN
+     OR s.invoice_document <> 'ZZVERIF0000199' OR s.address_text IS NULL THEN
     RAISE EXCEPTION 'FALHOU 3: o cliente da placa não foi para a venda (%, %, %).', s.customer_name, s.customer_person_type, s.invoice_document;
   END IF;
 
@@ -146,6 +146,57 @@ BEGIN
   END;
   IF NOT v_ok THEN RAISE EXCEPTION 'FALHOU 12: venda de origem placa ficou sem placa.'; END IF;
 
-  RAISE EXCEPTION 'TUDO CERTO: 12 verificações passaram (nada foi gravado).';
+  -- 13. Sem ligação ao cadastro: a tela avisa que falta o cadastro e o endereço com CEP (o CNPJ veio das placas)
+  INSERT INTO public.board_clients (name, phone, kind) VALUES ('ZZ Verif Outro', '(21) 90909-0202', 'final') RETURNING id INTO v_cli2;
+  SET LOCAL ROLE authenticated;
+  v_j := public.placa_tomador(v_placa);
+  IF NOT (v_j->'falta' ? 'cadastro') OR NOT (v_j->'falta' ? 'endereco') OR (v_j->'falta' ? 'documento') THEN
+    RAISE EXCEPTION 'FALHOU 13: placa_tomador sem ligação não avisou o que falta (%).', v_j;
+  END IF;
+
+  -- 14. Criar o cadastro a partir do cliente de placas: cliente PJ com o CNPJ e o telefone, ligado; a venda sem nota acompanha
+  v_cust := public.placa_cliente_criar_cadastro(v_cli);
+  RESET ROLE;
+  IF NOT EXISTS (SELECT 1 FROM public.customers c WHERE c.id = v_cust AND c.document = 'ZZVERIF0000199' AND c.person_type = 'PJ')
+     OR NOT EXISTS (SELECT 1 FROM public.customer_contacts ct WHERE ct.customer_id = v_cust AND ct.is_primary AND ct.phone = '(21) 90909-0101')
+     OR (SELECT customer_id FROM public.board_clients WHERE id = v_cli) IS DISTINCT FROM v_cust THEN
+    RAISE EXCEPTION 'FALHOU 14: o cadastro criado a partir do cliente de placas não ficou certo ou não foi ligado.';
+  END IF;
+  IF (SELECT customer_id FROM public.sales WHERE id = v_venda) IS DISTINCT FROM v_cust THEN
+    RAISE EXCEPTION 'FALHOU 14b: a venda da placa (sem nota) não passou a usar o cliente do cadastro.';
+  END IF;
+
+  -- 15. Com endereço e CEP no cadastro, não falta nada; a venda pega o endereço ao atualizar
+  INSERT INTO public.customer_addresses (customer_id, street, number, district, city, state, zip_code, is_primary)
+  VALUES (v_cust, 'Rua da Verificação', '100', 'Centro', 'Niterói', 'RJ', '24020-000', TRUE);
+  SET LOCAL ROLE authenticated;
+  v_j := public.placa_tomador(v_placa);
+  IF jsonb_array_length(v_j->'falta') <> 0 OR (v_j->>'customer_id')::uuid <> v_cust THEN
+    RAISE EXCEPTION 'FALHOU 15: com cadastro completo ainda falta algo (%).', v_j;
+  END IF;
+  PERFORM public.placa_atualizar_tomador(v_placa);
+  IF (SELECT address_id FROM public.sales WHERE id = v_venda) IS NULL THEN
+    RAISE EXCEPTION 'FALHOU 15b: a venda não pegou o endereço do cadastro.';
+  END IF;
+
+  -- 16. Sugestões acham o cliente pelo CNPJ; o mesmo cliente não liga a dois clientes de placas
+  IF NOT EXISTS (SELECT 1 FROM public.placa_cliente_sugestoes(v_cli) x WHERE x.customer_id = v_cust) THEN
+    RAISE EXCEPTION 'FALHOU 16: placa_cliente_sugestoes não achou o cliente pelo CNPJ.';
+  END IF;
+  v_ok := FALSE;
+  BEGIN
+    PERFORM public.placa_cliente_ligar(v_cli2, v_cust);
+  EXCEPTION WHEN unique_violation THEN v_ok := TRUE;
+  END;
+  IF NOT v_ok THEN RAISE EXCEPTION 'FALHOU 16b: o mesmo cliente do cadastro ficou ligado a dois clientes de placas.'; END IF;
+
+  -- 17. Desligar volta a venda (sem nota) para os dados das placas
+  PERFORM public.placa_cliente_ligar(v_cli, NULL);
+  IF (SELECT customer_id FROM public.sales WHERE id = v_venda) IS NOT NULL THEN
+    RAISE EXCEPTION 'FALHOU 17: desligar não refez o cliente da venda.';
+  END IF;
+  RESET ROLE;
+
+  RAISE EXCEPTION 'TUDO CERTO: 17 verificações passaram (nada foi gravado).';
 END
 $verificacao$;

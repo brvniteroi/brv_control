@@ -1882,3 +1882,28 @@ export function receberPlaca(
   if (!USAR_BANCO_PLACAS) return Promise.reject(new Error('O recebimento pela venda só funciona com o banco ligado.'));
   return real.receberPlaca(id, totalCents, pagamentos, data);
 }
+
+// Cadastro completo para a NFS-e (cliente de placas ligado ao cadastro geral): só com o banco ligado
+export type { SugestaoClientePlaca, TomadorPlaca } from '../../services/placas';
+
+export function sugestoesClientePlaca(id: string): Promise<real.SugestaoClientePlaca[]> {
+  return USAR_BANCO_PLACAS ? real.sugestoesClientePlaca(id) : Promise.resolve([]);
+}
+
+export function ligarClientePlaca(id: string, customerId: string | null): Promise<void> {
+  if (!USAR_BANCO_PLACAS) return Promise.reject(new Error('Ligar ao cadastro de Clientes só funciona com o banco ligado.'));
+  return real.ligarClientePlaca(id, customerId);
+}
+
+export function criarCadastroClientePlaca(id: string): Promise<string> {
+  if (!USAR_BANCO_PLACAS) return Promise.reject(new Error('Criar no cadastro de Clientes só funciona com o banco ligado.'));
+  return real.criarCadastroClientePlaca(id);
+}
+
+export function tomadorDaPlaca(placaId: string): Promise<real.TomadorPlaca | null> {
+  return USAR_BANCO_PLACAS ? real.tomadorDaPlaca(placaId) : Promise.resolve(null);
+}
+
+export function atualizarTomadorDaPlaca(placaId: string): Promise<void> {
+  return USAR_BANCO_PLACAS ? real.atualizarTomadorDaPlaca(placaId) : Promise.resolve();
+}

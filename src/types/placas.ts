@@ -59,6 +59,10 @@ export interface BoardClient {
   address: string | null;
   /** Observações internas do cadastro (ex.: condições de parceria, portador habitual). */
   notes: string | null;
+  /** Cliente do cadastro geral ligado a este (CPF/CNPJ, endereço com CEP e e-mail para a NFS-e). */
+  customer_id?: string | null;
+  /** Nome do cliente do cadastro geral ligado. */
+  customer_name?: string | null;
   /** Total de placas vinculadas a este cliente (calculado na listagem). */
   board_count: number;
   /** Data ISO da placa mais recente deste cliente (calculada na listagem). */

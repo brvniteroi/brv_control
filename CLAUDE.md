@@ -408,11 +408,16 @@ valor cobrado em `board_finance` (só o Braulio via), sem caixa nem nota. Agora 
 uma venda valendo por placa) com um item de serviço do catálogo **SRV-PLACA** ("Conserto de placa eletrônica", código fiscal copiado do serviço de manutenção, 14.01.01;
 o nome da linha traz aparelho, marca/modelo, código e número da placa e vai na NFS-e; sem defeito = "Avaliação de placa eletrônica em bancada"); pagamentos por
 `venda_lancar_pagamentos` (caixa/bancos, tarifa, prazo) e a NFS-e sai pela venda. **Decisões do usuário:** gerar venda (não nota direto da placa); Jéssica e Pedro
-podem ver e receber; **sinal de 50% = 1º pagamento** (venda com o total do orçamento, resto a receber até a entrega). Cliente de placas sem cadastro no Control entra só
-com nome/documento/endereço em texto (`customer_id` nulo). `board_finance.charged_amount` passa a ser o total da venda. Tela: seção "Recebimento e nota fiscal" em
+podem ver e receber; **sinal de 50% = 1º pagamento** (venda com o total do orçamento, resto a receber até a entrega). **Cadastro completo para a NFS-e (mesmo dia, decisões do usuário: ligar a Clientes; nada obrigatório, só avisar ao receber):**
+`board_clients.customer_id` (um cliente do cadastro para um cliente de placas) liga o técnico parceiro/cliente final ao cadastro geral; o tomador vem de
+`placa_tomador_dados` (cliente da OS ou o ligado; sem ligação, só nome/documento das placas, `customer_id` nulo); `placa_tomador` diz o que falta
+(cadastro, documento, endereço com CEP); `placa_cliente_ligar`/`placa_cliente_criar_cadastro`/`placa_cliente_sugestoes` e `placa_atualizar_tomador`
+(refaz o cliente da venda enquanto a NFS-e não saiu); `unir_clientes` leva a ligação. Tela: `CadastroNotaClientePlaca.tsx` no painel do cliente de placas
+(selo "Sem cadastro p/ nota" na lista) e na seção de recebimento da placa. Em 2026-12-22 eram 86 clientes de placas, nenhum com CPF/CNPJ ou endereço (15 já em
+Clientes pelo telefone). `board_finance.charged_amount` passa a ser o total da venda. Tela: seção "Recebimento e nota fiscal" em
 `PlacaDetalhes.tsx` (Receber sinal / Receber e gerar venda / Receber saldo / Abrir venda) e o recebimento abre sozinho na entrega, antes do termo; o modal reaproveitado é
 `RegistrarRecebimentoModal` (props `gravar`, `titulo`, `rotuloValor`, `valorMaximo`, `aviso`). Funções `placa_receber` e `placa_venda`. Migration
-`20261222100000_placas_venda_nfse.sql` + verificação `supabase/verificacao/placas_venda_nfse.sql` (passou no ensaio local em PGlite; **falta o usuário colar**; depois,
+`20261222100000_placas_venda_nfse.sql` + verificação `supabase/verificacao/placas_venda_nfse.sql` (17 testes, passou no ensaio local em PGlite; **falta o usuário colar**; depois,
 juntar a branch na `main` e publicar). Ajuda F1: `placas-recebimento`. A competência da NFS-e é a data da venda: com sinal, é o dia do sinal.
 
 **Retirar placa no app de campo (2026-12-03, pedido do usuário):** antes a placa retirada em campo só existia quando o escritório a cadastrava na loja.

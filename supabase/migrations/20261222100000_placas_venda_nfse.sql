@@ -15,6 +15,12 @@
 -- Quem pode: admin/escritório (as placas) com nível financeiro caixa ou completo (os pagamentos).
 -- Venda cancelada (estorno pelo próprio Vendas) libera a placa para gerar outra.
 --
+-- Cadastro completo para a NFS-e (decisão do usuário, mesmo dia): o cliente de placas (técnico parceiro ou cliente final)
+-- passa a apontar para um cliente do cadastro geral (board_clients.customer_id), com CPF/CNPJ, endereço com CEP e e-mail.
+-- A venda da placa usa esse cliente, e a NFS-e sai identificada como nas outras vendas. Nada é obrigatório no cadastro:
+-- a tela avisa o que falta na hora de receber (placa_tomador). Ligar ou completar depois atualiza a venda da placa enquanto
+-- a NFS-e não foi emitida (placa_atualizar_tomador).
+--
 -- Colar no SQL Editor do Supabase (tudo numa transação: se der erro, nada é aplicado).
 -- =====================================================================
 BEGIN;
@@ -49,7 +55,61 @@ UPDATE public.catalog_items c
    AND c.service_code IS NULL AND c.nbs_code IS NULL AND c.operation_indicator IS NULL
    AND public.sem_acento(c.name) ~ '^(reparo em placa|troca de rele da placa|avaliacao de placa)';
 
--- 3. Gera a venda da placa (e recebe o que foi pago agora: sinal, total ou nada)
+-- 3. Cliente de placas ligado ao cadastro geral (um cliente do cadastro para um cliente de placas)
+ALTER TABLE public.board_clients ADD COLUMN IF NOT EXISTS customer_id UUID REFERENCES public.customers (id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS board_clients_customer_key ON public.board_clients (customer_id) WHERE customer_id IS NOT NULL;
+
+-- Quem é o tomador da nota da placa: o cliente do cadastro (placa de campo, ou cliente de placas ligado) ou, sem ligação,
+-- só o nome e o documento do cadastro das placas
+CREATE OR REPLACE FUNCTION public.placa_tomador_dados(p_placa UUID)
+RETURNS TABLE (customer_id UUID, nome TEXT, tipo TEXT, documento TEXT, documento_nota TEXT, address_id UUID, address_text TEXT,
+               cep TEXT, email TEXT, board_client_id UUID)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+#variable_conflict use_column
+DECLARE
+  b public.board_orders%ROWTYPE;
+  k public.board_clients%ROWTYPE;
+  v_cli UUID;
+  v_doc_orc TEXT;
+BEGIN
+  SELECT * INTO b FROM public.board_orders o WHERE o.id = p_placa;
+  IF NOT FOUND THEN RETURN; END IF;
+  IF b.board_client_id IS NOT NULL THEN
+    SELECT * INTO k FROM public.board_clients c WHERE c.id = b.board_client_id;
+  END IF;
+  v_cli := coalesce(b.customer_id, k.customer_id);
+  v_doc_orc := nullif(upper(regexp_replace(coalesce(b.customer_document, ''), '[^0-9A-Za-z]', '', 'g')), '');
+  IF v_cli IS NOT NULL THEN
+    RETURN QUERY
+    SELECT c.id, c.name, CASE WHEN c.person_type = 'PJ' THEN 'PJ' ELSE 'PF' END,
+           nullif(btrim(coalesce(c.document, '')), ''),
+           coalesce(nullif(btrim(coalesce(c.document, '')), ''), v_doc_orc),
+           a.id, a.texto, a.cep, nullif(btrim(coalesce(c.email, '')), ''), b.board_client_id
+      FROM public.customers c
+      LEFT JOIN LATERAL (
+        SELECT e.id,
+               concat_ws(', ', nullif(e.street, ''), nullif(e.number, ''), nullif(e.complement, ''), nullif(e.district, ''), nullif(e.city, '')) AS texto,
+               nullif(regexp_replace(coalesce(e.zip_code, ''), '[^0-9]', '', 'g'), '') AS cep
+          FROM public.customer_addresses e
+         WHERE e.customer_id = c.id AND e.active
+         ORDER BY e.is_primary DESC, e.created_at LIMIT 1) a ON TRUE
+     WHERE c.id = v_cli;
+  ELSE
+    RETURN QUERY
+    SELECT NULL::uuid, coalesce(nullif(btrim(coalesce(k.name, '')), ''), 'Consumidor final'),
+           CASE WHEN b.customer_person_type = 'PJ' THEN 'PJ' ELSE 'PF' END,
+           coalesce(v_doc_orc, nullif(upper(regexp_replace(coalesce(k.document, ''), '[^0-9A-Za-z]', '', 'g')), '')),
+           coalesce(v_doc_orc, nullif(upper(regexp_replace(coalesce(k.document, ''), '[^0-9A-Za-z]', '', 'g')), '')),
+           NULL::uuid,
+           coalesce(nullif(btrim(coalesce(b.customer_address, '')), ''), nullif(btrim(coalesce(k.address, '')), '')),
+           NULL::text, NULL::text, b.board_client_id;
+  END IF;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_tomador_dados(UUID) FROM PUBLIC, anon, authenticated;
+
+-- 4. Gera a venda da placa (e recebe o que foi pago agora: sinal, total ou nada)
 CREATE OR REPLACE FUNCTION public.placa_receber(p_placa UUID, p_total_cents BIGINT, p_pagamentos JSONB, p_data DATE DEFAULT NULL)
 RETURNS UUID
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -59,8 +119,7 @@ DECLARE
   v_cat public.catalog_items%ROWTYPE;
   v_existente TEXT;
   v_id UUID; v_numero TEXT;
-  v_nome TEXT; v_tipo TEXT; v_doc TEXT; v_doc_nota TEXT;
-  v_end UUID; v_end_texto TEXT;
+  t RECORD;
   v_os UUID;
   v_vend UUID; v_vend_nome TEXT;
   v_item TEXT;
@@ -94,26 +153,12 @@ BEGIN
     RAISE EXCEPTION 'Falta no catálogo o serviço SRV-PLACA (Conserto de placa eletrônica).' USING ERRCODE = 'P0002';
   END IF;
 
-  -- Cliente: do Control (placa retirada em campo) ou do cadastro das placas (sem cadastro no Control: só nome e documento)
-  IF b.customer_id IS NOT NULL THEN
-    SELECT c.name, c.person_type, c.document INTO v_nome, v_tipo, v_doc FROM public.customers c WHERE c.id = b.customer_id;
-    SELECT a.id, concat_ws(', ', nullif(a.street, ''), nullif(a.number, ''), nullif(a.complement, ''), nullif(a.district, ''), nullif(a.city, ''))
-      INTO v_end, v_end_texto
-      FROM public.customer_addresses a WHERE a.customer_id = b.customer_id AND a.active
-     ORDER BY a.is_primary DESC, a.created_at LIMIT 1;
-    IF b.service_order_id IS NOT NULL AND EXISTS (SELECT 1 FROM public.service_orders o WHERE o.id = b.service_order_id AND o.customer_id = b.customer_id) THEN
-      v_os := b.service_order_id;
-    END IF;
-    v_doc_nota := coalesce(nullif(btrim(coalesce(b.customer_document, '')), ''), v_doc);
-  ELSE
-    SELECT k.name, k.document, k.address INTO v_nome, v_doc, v_end_texto FROM public.board_clients k WHERE k.id = b.board_client_id;
-    v_tipo := b.customer_person_type;
-    v_doc_nota := coalesce(nullif(btrim(coalesce(b.customer_document, '')), ''), nullif(btrim(coalesce(v_doc, '')), ''));
-    v_doc := v_doc_nota;
-    v_end_texto := coalesce(nullif(btrim(coalesce(b.customer_address, '')), ''), nullif(btrim(coalesce(v_end_texto, '')), ''));
+  -- Tomador: o cliente do cadastro geral (placa de campo ou cliente de placas ligado) ou só nome/documento das placas
+  SELECT * INTO t FROM public.placa_tomador_dados(p_placa);
+  IF b.service_order_id IS NOT NULL AND t.customer_id IS NOT NULL
+     AND EXISTS (SELECT 1 FROM public.service_orders o WHERE o.id = b.service_order_id AND o.customer_id = t.customer_id) THEN
+    v_os := b.service_order_id;
   END IF;
-  v_nome := coalesce(nullif(btrim(coalesce(v_nome, '')), ''), 'Consumidor final');
-  v_tipo := CASE WHEN v_tipo = 'PJ' THEN 'PJ' ELSE 'PF' END;
 
   v_vend := public.meu_funcionario_id();
   SELECT e.name INTO v_vend_nome FROM public.employees e WHERE e.id = v_vend;
@@ -126,8 +171,8 @@ BEGIN
   INSERT INTO public.sales (origin_type, board_order_id, service_order_id, customer_id, customer_name, customer_person_type,
                             customer_document, invoice_document, address_id, address_text, seller_id, seller_name, notes,
                             services_subtotal_cents, total_cents)
-  VALUES ('placa', p_placa, v_os, b.customer_id, v_nome, v_tipo,
-          v_doc, v_doc_nota, v_end, nullif(btrim(coalesce(v_end_texto, '')), ''), v_vend, v_vend_nome,
+  VALUES ('placa', p_placa, v_os, t.customer_id, t.nome, t.tipo,
+          t.documento, t.documento_nota, t.address_id, nullif(btrim(coalesce(t.address_text, '')), ''), v_vend, v_vend_nome,
           'Conserto da placa ' || b.board_number,
           p_total_cents, p_total_cents)
   RETURNING id, number INTO v_id, v_numero;
@@ -157,7 +202,7 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.placa_receber(UUID, BIGINT, JSONB, DATE) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.placa_receber(UUID, BIGINT, JSONB, DATE) TO authenticated;
 
--- 4. A venda valendo da placa (para a tela da placa; quem não é de Vendas não lê a tabela sales)
+-- 5. A venda valendo da placa (para a tela da placa; quem não é de Vendas não lê a tabela sales)
 CREATE OR REPLACE FUNCTION public.placa_venda(p_placa UUID)
 RETURNS JSONB
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
@@ -174,5 +219,217 @@ AS $$
 $$;
 REVOKE EXECUTE ON FUNCTION public.placa_venda(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.placa_venda(UUID) TO authenticated;
+
+-- 6. O que falta para a NFS-e identificar o cliente da placa (a tela avisa na hora de receber)
+CREATE OR REPLACE FUNCTION public.placa_tomador(p_placa UUID)
+RETURNS JSONB
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  t RECORD;
+  v_falta TEXT[] := ARRAY[]::TEXT[];
+BEGIN
+  IF NOT public.eh_escritorio() THEN
+    RAISE EXCEPTION 'Sem permissão.' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO t FROM public.placa_tomador_dados(p_placa);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Placa não encontrada.' USING ERRCODE = 'P0002';
+  END IF;
+  IF t.customer_id IS NULL THEN
+    v_falta := array_append(v_falta, 'cadastro');
+  END IF;
+  IF t.documento_nota IS NULL OR length(t.documento_nota) NOT IN (11, 14) THEN
+    v_falta := array_append(v_falta, 'documento');
+  END IF;
+  IF t.cep IS NULL OR length(t.cep) <> 8 THEN
+    v_falta := array_append(v_falta, 'endereco');
+  END IF;
+  RETURN jsonb_build_object('customer_id', t.customer_id, 'board_client_id', t.board_client_id, 'nome', t.nome,
+                            'documento', t.documento_nota, 'email', t.email, 'falta', to_jsonb(v_falta));
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_tomador(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.placa_tomador(UUID) TO authenticated;
+
+-- Refaz o cliente da venda valendo da placa a partir do cadastro (só antes de emitir a NFS-e)
+CREATE OR REPLACE FUNCTION public.placa_venda_aplica_tomador(p_placa UUID)
+RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_venda UUID;
+BEGIN
+  UPDATE public.sales s
+     SET customer_id = t.customer_id, customer_name = t.nome, customer_person_type = t.tipo,
+         customer_document = t.documento, invoice_document = t.documento_nota,
+         address_id = t.address_id, address_text = nullif(btrim(coalesce(t.address_text, '')), '')
+    FROM public.placa_tomador_dados(p_placa) t
+   WHERE s.board_order_id = p_placa AND s.status = 'ativa'
+     AND NOT EXISTS (SELECT 1 FROM public.sale_documents d WHERE d.sale_id = s.id AND d.status IN ('emitida', 'emitindo'))
+  RETURNING s.id INTO v_venda;
+  IF v_venda IS NOT NULL THEN
+    PERFORM public.venda_atualiza_busca(v_venda);
+  END IF;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_venda_aplica_tomador(UUID) FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.placa_atualizar_tomador(p_placa UUID)
+RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+BEGIN
+  IF NOT public.eh_escritorio() THEN
+    RAISE EXCEPTION 'Sem permissão.' USING ERRCODE = '42501';
+  END IF;
+  PERFORM public.placa_venda_aplica_tomador(p_placa);
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_atualizar_tomador(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.placa_atualizar_tomador(UUID) TO authenticated;
+
+-- 7. Ligar o cliente de placas a um cliente do cadastro (NULL = desligar); as vendas das placas dele ainda sem nota acompanham
+CREATE OR REPLACE FUNCTION public.placa_cliente_ligar(p_cliente_placas UUID, p_customer UUID)
+RETURNS VOID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_outro TEXT;
+  v_placa UUID;
+BEGIN
+  IF NOT public.eh_escritorio() THEN
+    RAISE EXCEPTION 'Sem permissão.' USING ERRCODE = '42501';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.board_clients WHERE id = p_cliente_placas) THEN
+    RAISE EXCEPTION 'Cliente de placas não encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_customer IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM public.customers WHERE id = p_customer) THEN
+      RAISE EXCEPTION 'Cliente não encontrado no cadastro.' USING ERRCODE = 'P0002';
+    END IF;
+    SELECT k.name INTO v_outro FROM public.board_clients k WHERE k.customer_id = p_customer AND k.id <> p_cliente_placas;
+    IF v_outro IS NOT NULL THEN
+      RAISE EXCEPTION 'Este cliente do cadastro já está ligado ao cliente de placas "%".', v_outro USING ERRCODE = '23505';
+    END IF;
+  END IF;
+  UPDATE public.board_clients SET customer_id = p_customer WHERE id = p_cliente_placas;
+  FOR v_placa IN SELECT o.id FROM public.board_orders o WHERE o.board_client_id = p_cliente_placas LOOP
+    PERFORM public.placa_venda_aplica_tomador(v_placa);
+  END LOOP;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_cliente_ligar(UUID, UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.placa_cliente_ligar(UUID, UUID) TO authenticated;
+
+-- Cria o cliente no cadastro geral a partir do cliente de placas (nome, telefone como contato principal, CPF/CNPJ válido) e liga.
+-- Se o CPF/CNPJ já está no cadastro, liga a esse cliente. Devolve o id do cliente (a tela abre o cadastro para completar).
+CREATE OR REPLACE FUNCTION public.placa_cliente_criar_cadastro(p_cliente_placas UUID)
+RETURNS UUID
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  k public.board_clients%ROWTYPE;
+  v_doc TEXT;
+  v_id UUID;
+BEGIN
+  IF NOT public.eh_escritorio() THEN
+    RAISE EXCEPTION 'Sem permissão.' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO k FROM public.board_clients WHERE id = p_cliente_placas FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Cliente de placas não encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF k.customer_id IS NOT NULL THEN
+    RETURN k.customer_id;
+  END IF;
+  v_doc := nullif(upper(regexp_replace(coalesce(k.document, ''), '[^0-9A-Za-z]', '', 'g')), '');
+  IF v_doc IS NOT NULL AND NOT ((k.person_type = 'PF' AND v_doc ~ '^[0-9]{11}$') OR (k.person_type = 'PJ' AND v_doc ~ '^[0-9A-Z]{12}[0-9]{2}$')) THEN
+    v_doc := NULL;   -- documento incompleto não impede criar; completa-se no cadastro
+  END IF;
+  IF v_doc IS NOT NULL THEN
+    SELECT c.id INTO v_id FROM public.customers c WHERE c.document = v_doc;
+  END IF;
+  IF v_id IS NULL THEN
+    INSERT INTO public.customers (person_type, name, document, notes)
+    VALUES (k.person_type, btrim(k.name), v_doc,
+            CASE WHEN k.kind = 'instalador' THEN 'Técnico parceiro das placas (cadastro criado a partir de Placas > Clientes).'
+                 ELSE 'Cliente das placas (cadastro criado a partir de Placas > Clientes).' END)
+    RETURNING id INTO v_id;
+    INSERT INTO public.customer_contacts (customer_id, name, phone, is_primary)
+    VALUES (v_id, btrim(k.name), btrim(k.phone), TRUE);
+  END IF;
+  PERFORM public.placa_cliente_ligar(p_cliente_placas, v_id);
+  RETURN v_id;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_cliente_criar_cadastro(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.placa_cliente_criar_cadastro(UUID) TO authenticated;
+
+-- Clientes do cadastro que podem ser o mesmo (mesmo telefone, mesmo CPF/CNPJ ou mesmo nome), para ligar sem duplicar
+CREATE OR REPLACE FUNCTION public.placa_cliente_sugestoes(p_cliente_placas UUID)
+RETURNS TABLE (customer_id UUID, nome TEXT, telefone TEXT, documento TEXT, endereco TEXT, motivo TEXT)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+#variable_conflict use_column
+DECLARE
+  k public.board_clients%ROWTYPE;
+  v_tel TEXT;
+  v_doc TEXT;
+BEGIN
+  IF NOT public.eh_escritorio() THEN
+    RAISE EXCEPTION 'Sem permissão.' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO k FROM public.board_clients WHERE id = p_cliente_placas;
+  IF NOT FOUND THEN RETURN; END IF;
+  v_tel := right(regexp_replace(coalesce(k.phone, ''), '[^0-9]', '', 'g'), 8);
+  v_doc := nullif(upper(regexp_replace(coalesce(k.document, ''), '[^0-9A-Za-z]', '', 'g')), '');
+  RETURN QUERY
+  WITH achados AS (
+    SELECT c.id, 'mesmo CPF/CNPJ'::text AS motivo, 1 AS ordem FROM public.customers c WHERE v_doc IS NOT NULL AND c.document = v_doc
+    UNION ALL
+    SELECT c.id, 'mesmo telefone', 2 FROM public.customers c
+     WHERE length(v_tel) = 8 AND right(regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g'), 8) = v_tel
+    UNION ALL
+    SELECT ct.customer_id, 'mesmo telefone', 2 FROM public.customer_contacts ct
+     WHERE length(v_tel) = 8 AND right(regexp_replace(coalesce(ct.phone, ''), '[^0-9]', '', 'g'), 8) = v_tel
+    UNION ALL
+    SELECT c.id, 'mesmo nome', 3 FROM public.customers c WHERE c.busca LIKE public.sem_acento(btrim(k.name)) || '%'
+  ), unicos AS (
+    SELECT DISTINCT ON (a.id) a.id, a.motivo, a.ordem FROM achados a ORDER BY a.id, a.ordem
+  )
+  SELECT c.id, c.name, c.phone, c.document,
+         (SELECT concat_ws(', ', nullif(e.street, ''), nullif(e.number, ''), nullif(e.district, ''), nullif(e.city, ''))
+            FROM public.customer_addresses e WHERE e.customer_id = c.id AND e.active ORDER BY e.is_primary DESC, e.created_at LIMIT 1),
+         u.motivo
+    FROM unicos u JOIN public.customers c ON c.id = u.id
+   WHERE c.active
+   ORDER BY u.ordem, c.name
+   LIMIT 10;
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.placa_cliente_sugestoes(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.placa_cliente_sugestoes(UUID) TO authenticated;
+
+-- 8. unir_clientes leva a ligação do cliente de placas para o principal (se o principal ainda não tem uma)
+DO $unir$
+DECLARE
+  v_def TEXT;
+  v_marca TEXT := '    -- orçamentos e vendas do Control';
+BEGIN
+  SELECT pg_get_functiondef(p.oid) INTO v_def FROM pg_proc p
+   WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'unir_clientes';
+  IF v_def IS NULL OR position(v_marca IN v_def) = 0 THEN
+    RAISE EXCEPTION 'unir_clientes não está como o esperado; nada foi alterado.';
+  END IF;
+  IF position('board_clients' IN v_def) = 0 THEN
+    EXECUTE replace(v_def, v_marca,
+      '    UPDATE public.board_clients SET customer_id = p_principal' || E'\n' ||
+      '     WHERE id = (SELECT y.id FROM public.board_clients y WHERE y.customer_id = ANY (p_duplicados) ORDER BY y.created_at LIMIT 1)' || E'\n' ||
+      '       AND NOT EXISTS (SELECT 1 FROM public.board_clients x WHERE x.customer_id = p_principal);' || E'\n' ||
+      '    UPDATE public.board_clients SET customer_id = NULL WHERE customer_id = ANY (p_duplicados);' || E'\n\n' || v_marca);
+  END IF;
+END
+$unir$;
 
 COMMIT;

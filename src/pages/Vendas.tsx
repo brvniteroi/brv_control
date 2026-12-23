@@ -307,6 +307,7 @@ export default function Vendas() {
           <option value="balcao">Balcão</option>
           <option value="orcamento">Orçamento</option>
           <option value="os">Ordem de Serviço</option>
+          <option value="placa">Placa</option>
         </select>
 
         <select

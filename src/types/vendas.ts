@@ -369,7 +369,7 @@ export interface PublicQuoteView {
 // ============================================================================
 
 /** Origem comercial da venda. */
-export type SaleOriginType = 'balcao' | 'orcamento' | 'os';
+export type SaleOriginType = 'balcao' | 'orcamento' | 'os' | 'placa';
 
 /** Situação gravada da venda (`sales.status`). */
 export type SaleBaseStatus = 'ativa' | 'cancelada';

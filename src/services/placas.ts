@@ -608,6 +608,50 @@ export async function registrarReembolso(id: string, dados: BoardRefundInput): P
 }
 
 // ---------------------------------------------------------------------
+// Recebimento pela venda (NFS-e) — migration 20261222100000_placas_venda_nfse.sql
+// ---------------------------------------------------------------------
+
+/** A venda valendo da placa (origem 'placa'): o recebimento passa pelo caixa/bancos e a NFS-e sai por ela. */
+export interface VendaDaPlaca {
+  id: string;
+  number: string;
+  total_cents: number;
+  paid_cents: number;
+  created_at: string;
+  nfse_status: 'nao_emitida' | 'emitindo' | 'emitida' | 'cancelada' | 'erro' | null;
+  nfse_number: string | null;
+}
+
+/** Pagamento no formato de venda_lancar_pagamentos (o mesmo do recebimento das vendas). */
+export interface PagamentoPlaca {
+  method: string;
+  amount_cents: number;
+  tendered_cents?: number | null;
+  account_id?: string | null;
+  card_machine_id?: string | null;
+  installments?: number | null;
+  notes?: string | null;
+}
+
+export async function vendaDaPlaca(id: string): Promise<VendaDaPlaca | null> {
+  const { data, error } = await supabase.rpc('placa_venda', { p_placa: id });
+  falhar(error);
+  return (data as VendaDaPlaca | null) ?? null;
+}
+
+/**
+ * Gera a venda do conserto (total = valor do conserto) e lança o que foi pago agora (sinal, tudo ou parte).
+ * `data` = dia do recebimento (null = hoje). Devolve o id da venda.
+ */
+export async function receberPlaca(id: string, totalCents: number, pagamentos: PagamentoPlaca[], data: string | null): Promise<string> {
+  const { data: venda, error } = await supabase.rpc('placa_receber', {
+    p_placa: id, p_total_cents: totalCents, p_pagamentos: pagamentos, p_data: data,
+  });
+  falhar(error);
+  return venda as string;
+}
+
+// ---------------------------------------------------------------------
 // Arquivar, cancelar, reabrir, link
 // ---------------------------------------------------------------------
 

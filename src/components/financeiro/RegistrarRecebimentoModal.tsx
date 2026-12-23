@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../contexts/useAuth';
 import type {
@@ -6,6 +6,7 @@ import type {
   FinancialAccount,
   FinancialCategory,
   FinancialPaymentMethod,
+  LinhaRecebimentoInput,
   OrigemRecebimentoModal,
 } from '../../types/financeiro';
 import {
@@ -30,6 +31,19 @@ export interface RegistrarRecebimentoModalProps {
   origem: OrigemRecebimentoModal;
   onClose: () => void;
   onRegistrado: () => void;
+  /**
+   * Gravação própria (ex.: a placa, que cria a venda e recebe na mesma função). Recebe os pagamentos (com a
+   * observação em `notes`) e o dia (null = hoje). Sem ela, grava como recebimento da origem (venda, OS ou avulso).
+   */
+  gravar?: (pagamentos: (LinhaRecebimentoInput & { notes: string | null })[], data: string | null) => Promise<void>;
+  /** Título do modal (padrão: "Receber · <número>"). */
+  titulo?: string;
+  /** Rótulo do valor mostrado ao lado da data (padrão: "Saldo a receber"). */
+  rotuloValor?: string;
+  /** Teto da soma das formas (padrão: o valor sugerido). Ex.: sinal sugerido de 50%, mas pode pagar até o total. */
+  valorMaximo?: number;
+  /** Aviso acima das formas de pagamento. */
+  aviso?: ReactNode;
 }
 
 interface LinhaPagamentoEstado {
@@ -62,7 +76,13 @@ export default function RegistrarRecebimentoModal({
   origem,
   onClose,
   onRegistrado,
+  gravar,
+  titulo,
+  rotuloValor,
+  valorMaximo,
+  aviso,
 }: RegistrarRecebimentoModalProps) {
+  const teto = valorMaximo ?? origem.valorSugerido;
   const { profile } = useAuth();
   const atorNome = profile?.full_name || 'Equipe BRV';
   const seqUidRef = useRef(2);
@@ -187,15 +207,25 @@ export default function RegistrarRecebimentoModal({
       return;
     }
 
-    if (origem.valorSugerido > 0 && totalInformado > origem.valorSugerido) {
+    if (teto > 0 && totalInformado > teto) {
       setErro(
-        `A soma das formas (${formatarReais(totalInformado)}) excede o saldo a receber (${formatarReais(origem.valorSugerido)}). Para troco em espécie, use a coluna "Entregue (R$)".`,
+        `A soma das formas (${formatarReais(totalInformado)}) excede o saldo a receber (${formatarReais(teto)}). Para troco em espécie, use a coluna "Entregue (R$)".`,
       );
       return;
     }
 
     setSalvando(true);
     try {
+      if (gravar) {
+        const notas = observacao.trim() || null;
+        await gravar(
+          pagamentos.map((pg) => ({ ...pg, notes: notas })),
+          dataRecebimento === diaLocalFinanceiro() ? null : dataRecebimento,
+        );
+        onRegistrado();
+        onClose();
+        return;
+      }
       await registrarRecebimento(
         {
           origem: {
@@ -218,7 +248,9 @@ export default function RegistrarRecebimentoModal({
     }
   };
 
-  const tituloModal = origem.numero
+  const tituloModal = titulo
+    ? titulo
+    : origem.numero
     ? `Receber · ${origem.numero}`
     : origem.tipo === 'os'
       ? 'Receber Ordem de Serviço'
@@ -278,13 +310,17 @@ export default function RegistrarRecebimentoModal({
             </div>
           ) : (
             <div>
-              <span className="block text-xs font-semibold text-slate-700">Saldo a receber</span>
+              <span className="block text-xs font-semibold text-slate-700">{rotuloValor ?? 'Saldo a receber'}</span>
               <div className="mt-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold tabular-nums text-slate-900">
                 {formatarReais(origem.valorSugerido)}
               </div>
             </div>
           )}
         </div>
+
+        {aviso && (
+          <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-950">{aviso}</div>
+        )}
 
         {/* Tabela compacta de formas de pagamento (Regra 8 do GEMINI.md: uma linha por item, editável na célula) */}
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">

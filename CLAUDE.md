@@ -403,6 +403,18 @@ O valor fica em `board_orders.quote_amount` (a saída já sugere esse valor) e a
 `board_orders_regras`: a marca só vale com a mudança para Pronto, dispensa o orçamento só para Pronto/Entregue, e voltar para Entrada/Diagnóstico a limpa). Verificação com ROLLBACK em `supabase/verificacao/placas_sem_defeito.sql`
 (rodada pelo usuário em 2026-11-12: TUDO CERTO, 10 verificações). Cartão com selo "Sem defeito" (`CartaoPlaca.tsx`); a seção Orçamento some nessa placa. Serviço `marcarSemDefeito` em `services/placas.ts`. Ajuda F1 atualizada (`placas-como-funciona`).
 
+**Placa recebida por venda, para a NFS-e (2026-12-22, pedido do usuário; branch `placas-venda-nfse`, NÃO está na `main`):** antes a entrega só gravava o
+valor cobrado em `board_finance` (só o Braulio via), sem caixa nem nota. Agora o recebimento gera uma **venda** (`sales.origin_type = 'placa'`, `sales.board_order_id`,
+uma venda valendo por placa) com um item de serviço do catálogo **SRV-PLACA** ("Conserto de placa eletrônica", código fiscal copiado do serviço de manutenção, 14.01.01;
+o nome da linha traz aparelho, marca/modelo, código e número da placa e vai na NFS-e; sem defeito = "Avaliação de placa eletrônica em bancada"); pagamentos por
+`venda_lancar_pagamentos` (caixa/bancos, tarifa, prazo) e a NFS-e sai pela venda. **Decisões do usuário:** gerar venda (não nota direto da placa); Jéssica e Pedro
+podem ver e receber; **sinal de 50% = 1º pagamento** (venda com o total do orçamento, resto a receber até a entrega). Cliente de placas sem cadastro no Control entra só
+com nome/documento/endereço em texto (`customer_id` nulo). `board_finance.charged_amount` passa a ser o total da venda. Tela: seção "Recebimento e nota fiscal" em
+`PlacaDetalhes.tsx` (Receber sinal / Receber e gerar venda / Receber saldo / Abrir venda) e o recebimento abre sozinho na entrega, antes do termo; o modal reaproveitado é
+`RegistrarRecebimentoModal` (props `gravar`, `titulo`, `rotuloValor`, `valorMaximo`, `aviso`). Funções `placa_receber` e `placa_venda`. Migration
+`20261222100000_placas_venda_nfse.sql` + verificação `supabase/verificacao/placas_venda_nfse.sql` (passou no ensaio local em PGlite; **falta o usuário colar**; depois,
+juntar a branch na `main` e publicar). Ajuda F1: `placas-recebimento`. A competência da NFS-e é a data da venda: com sinal, é o dia do sinal.
+
 **Retirar placa no app de campo (2026-12-03, pedido do usuário):** antes a placa retirada em campo só existia quando o escritório a cadastrava na loja.
 Agora o técnico registra na atividade (cartão "Levar para a loja", botão **Retirar placa eletrônica**, `components/campo/RetirarPlaca.tsx`, só online, mesmo critério do
 "Recolher equipamento": atividade a caminho/em execução/concluída): tipo, marca e modelo, código da placa, defeito, código de erro, o que foi junto e fotos. Etapa nova

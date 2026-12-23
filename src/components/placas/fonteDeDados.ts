@@ -1863,3 +1863,22 @@ export function consultarCodigoErro(...args: Parameters<typeof consultarCodigoEr
   return USAR_BANCO_PLACAS ? real.consultarCodigoErro(args[0]) : consultarCodigoErroDemo(...args);
 }
 
+
+// ---------------------------------------------------------------------
+// Recebimento pela venda (NFS-e): só com o banco ligado (a demonstração não tem caixa nem vendas)
+// ---------------------------------------------------------------------
+export type { VendaDaPlaca, PagamentoPlaca } from '../../services/placas';
+
+export function vendaDaPlaca(id: string): Promise<real.VendaDaPlaca | null> {
+  return USAR_BANCO_PLACAS ? real.vendaDaPlaca(id) : Promise.resolve(null);
+}
+
+export function receberPlaca(
+  id: string,
+  totalCents: number,
+  pagamentos: real.PagamentoPlaca[],
+  data: string | null,
+): Promise<string> {
+  if (!USAR_BANCO_PLACAS) return Promise.reject(new Error('O recebimento pela venda só funciona com o banco ligado.'));
+  return real.receberPlaca(id, totalCents, pagamentos, data);
+}

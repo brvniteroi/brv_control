@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Archive,
@@ -16,6 +17,7 @@ import {
   Loader2,
   Lock,
   MessageCircle,
+  Receipt,
   RefreshCw,
   RotateCcw,
   Save,
@@ -34,6 +36,9 @@ import type {
 } from '../../types/placas';
 import { useTelaAjuda } from '../../ajuda/contextoAjuda';
 import { podeVerFinanceiroPlacas } from '../../utils/acessoPlacas';
+import { formatarReais } from '../../utils/dinheiro';
+import { useNivelFinanceiro } from '../financeiro/fonteDeDados';
+import RegistrarRecebimentoModal from '../financeiro/RegistrarRecebimentoModal';
 import { documentoValido, formatarDocumento, limparDocumento } from '../../utils/documento';
 import { valorEmReais } from '../../utils/oficina';
 import { formatarData, formatarDataHora } from '../../utils/ordens';
@@ -62,6 +67,9 @@ import {
   registrarOrcamento,
   registrarReembolso,
   registrarRespostaOrcamento,
+  receberPlaca,
+  vendaDaPlaca,
+  type VendaDaPlaca,
 } from './fonteDeDados';
 import FotosPlaca from './FotosPlaca';
 import HistoricoPlaca from './HistoricoPlaca';
@@ -73,6 +81,7 @@ import {
   SUGESTOES_TIPO_EQUIPAMENTO_PLACA,
   calcularValidadeGarantia,
   ehEscritorioOuAdminPlaca,
+  exigeSinalPlaca,
   ehEtapaFinalPlaca,
   garantiaVigente,
   linkPublicoPlaca,
@@ -120,6 +129,18 @@ export default function PlacaDetalhes({
   const atorNome = perfil?.full_name || 'Usuário BRV';
   const ehEscritorioOuAdmin = ehEscritorioOuAdminPlaca(papel);
   const temFinanceiro = podeVerFinanceiroPlacas(perfil);
+  const navigate = useNavigate();
+  // Recebimento pela venda (NFS-e): quem tem acesso ao caixa (nível caixa ou completo) recebe
+  const { nivel: nivelFinanceiro } = useNivelFinanceiro(perfil);
+  const podeReceber = ehEscritorioOuAdmin && (nivelFinanceiro === 'caixa' || nivelFinanceiro === 'completo');
+  const [venda, setVenda] = useState<VendaDaPlaca | null>(null);
+  const [valorVendaTexto, setValorVendaTexto] = useState('');
+  // Modal de recebimento: sinal (venda nova com o total do orçamento), total (venda nova) ou saldo (venda existente)
+  const [recebimento, setRecebimento] = useState<
+    { modo: 'sinal' | 'total' | 'saldo'; totalCents: number; sugeridoCents: number } | null
+  >(null);
+  // Na entrega, o termo de garantia abre depois do recebimento
+  const [termoDepoisDoRecebimento, setTermoDepoisDoRecebimento] = useState(false);
 
   const [placa, setPlaca] = useState<BoardOrder | null>(null);
   const [fotos, setFotos] = useState<BoardPhoto[]>([]);
@@ -291,8 +312,25 @@ export default function PlacaDetalhes({
     };
   }, [placaId, recargaChave]);
 
+  // Venda da placa (recebimento e NFS-e)
+  useEffect(() => {
+    if (!placaId || !ehEscritorioOuAdmin) return;
+    let cancelado = false;
+    vendaDaPlaca(placaId)
+      .then((v) => {
+        if (!cancelado) setVenda(v);
+      })
+      .catch(() => {
+        if (!cancelado) setVenda(null);
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [placaId, recargaChave, ehEscritorioOuAdmin]);
+
   // Fecha com Esc apenas quando não há submodal aberto por cima
   const temSubmodalAberto =
+    recebimento !== null ||
     verComprovante ||
     verOrcamentoDoc ||
     verTermoGarantia ||
@@ -673,7 +711,7 @@ export default function PlacaDetalhes({
     e.preventDefault();
     if (!placa) return;
     const cobradoNum =
-      temFinanceiro && cobradoNaEntregaTexto.trim()
+      (temFinanceiro || (podeReceber && !venda)) && cobradoNaEntregaTexto.trim()
         ? Number.parseFloat(cobradoNaEntregaTexto.replace(',', '.'))
         : undefined;
 
@@ -684,7 +722,7 @@ export default function PlacaDetalhes({
         'entregue',
         {
           finished_at: dataSaidaEntrega,
-          charged_amount: Number.isFinite(cobradoNum) ? cobradoNum : undefined,
+          charged_amount: temFinanceiro && Number.isFinite(cobradoNum) ? cobradoNum : undefined,
         },
         { papel, atorNome },
       );
@@ -693,8 +731,19 @@ export default function PlacaDetalhes({
         atualizada,
         'Placa marcada como Entregue / Faturado! Garantia legal de 90 dias iniciada.',
       );
-      // O termo é impresso no ato da entrega, antes de entregar a placa ao cliente: abre já pronto para imprimir
-      setVerTermoGarantia(true);
+      // Recebimento na entrega (gera a venda ou recebe o saldo dela); o termo de garantia abre em seguida.
+      // O termo é impresso no ato da entrega, antes de entregar a placa ao cliente.
+      const saldoVenda = venda ? venda.total_cents - venda.paid_cents : 0;
+      const totalNovo = cobradoNum !== undefined && Number.isFinite(cobradoNum) ? Math.round(cobradoNum * 100) : 0;
+      if (podeReceber && venda && saldoVenda > 0) {
+        setRecebimento({ modo: 'saldo', totalCents: venda.total_cents, sugeridoCents: saldoVenda });
+        setTermoDepoisDoRecebimento(true);
+      } else if (podeReceber && !venda && totalNovo > 0) {
+        setRecebimento({ modo: 'total', totalCents: totalNovo, sugeridoCents: totalNovo });
+        setTermoDepoisDoRecebimento(true);
+      } else {
+        setVerTermoGarantia(true);
+      }
     } catch (err) {
       notificarErro(err instanceof Error ? err.message : 'Erro ao registrar entrega.');
     } finally {
@@ -1559,6 +1608,144 @@ export default function PlacaDetalhes({
                   </section>
                 )}
 
+                {/* Recebimento e nota fiscal: a placa gera uma venda (caixa/bancos) e a NFS-e sai por ela */}
+                {ehEscritorioOuAdmin && !placa.cancelled_entry && (venda || podeReceber) && (
+                  <section className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Receipt size={16} className="text-emerald-700" aria-hidden="true" />
+                      <h3 className="text-sm font-bold text-slate-900">Recebimento e nota fiscal</h3>
+                    </div>
+
+                    {venda ? (
+                      <>
+                        <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <p className="text-slate-500">Venda</p>
+                            <p className="font-mono font-bold text-slate-900">{venda.number}</p>
+                          </div>
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <p className="text-slate-500">Total</p>
+                            <p className="font-bold tabular-nums text-slate-900">{formatarReais(venda.total_cents)}</p>
+                          </div>
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <p className="text-slate-500">Recebido</p>
+                            <p className="font-bold tabular-nums text-emerald-800">{formatarReais(venda.paid_cents)}</p>
+                          </div>
+                          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <p className="text-slate-500">Falta</p>
+                            <p
+                              className={`font-bold tabular-nums ${
+                                venda.total_cents - venda.paid_cents > 0 ? 'text-amber-700' : 'text-slate-500'
+                              }`}
+                            >
+                              {formatarReais(venda.total_cents - venda.paid_cents)}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-xs text-slate-600">
+                          {venda.nfse_status === 'emitida'
+                            ? `NFS-e nº ${venda.nfse_number ?? ''} emitida.`
+                            : venda.nfse_status === 'emitindo'
+                              ? 'NFS-e em processamento.'
+                              : venda.nfse_status === 'erro'
+                                ? 'A NFS-e deu erro: abra a venda para ver o motivo.'
+                                : venda.total_cents - venda.paid_cents > 0
+                                  ? 'NFS-e ainda não emitida: emita pela venda depois de receber o saldo.'
+                                  : 'NFS-e ainda não emitida: abra a venda e emita em "Notas fiscais".'}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {podeReceber && venda.total_cents - venda.paid_cents > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRecebimento({
+                                  modo: 'saldo',
+                                  totalCents: venda.total_cents,
+                                  sugeridoCents: venda.total_cents - venda.paid_cents,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              <DollarSign size={14} aria-hidden="true" />
+                              <span>Receber saldo ({formatarReais(venda.total_cents - venda.paid_cents)})</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/vendas?venda=${venda.id}`)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            <ExternalLink size={14} aria-hidden="true" />
+                            <span>Abrir venda (nota fiscal)</span>
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs text-slate-600">
+                          Ao receber, o sistema gera uma venda desta placa: o dinheiro entra no caixa ou no banco certo e a
+                          NFS-e sai pela venda, como nas outras vendas.
+                        </p>
+                        {placa.quote_status === 'aprovado' &&
+                          exigeSinalPlaca(placa.quote_amount) &&
+                          placa.status !== 'entregue' &&
+                          placa.quote_amount != null && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const total = Math.round(Number(placa.quote_amount) * 100);
+                                setRecebimento({ modo: 'sinal', totalCents: total, sugeridoCents: Math.round(total / 2) });
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              <DollarSign size={14} aria-hidden="true" />
+                              <span>
+                                Receber sinal de 50% ({formatarReais(Math.round(Number(placa.quote_amount) * 50))})
+                              </span>
+                            </button>
+                          )}
+                        <div className="flex flex-wrap items-end gap-2.5">
+                          <div className="min-w-[160px] flex-1">
+                            <label
+                              htmlFor={`${idBase}-venda-valor`}
+                              className="mb-1 block text-xs font-semibold text-slate-700"
+                            >
+                              Valor do conserto (R$)
+                            </label>
+                            <input
+                              id={`${idBase}-venda-valor`}
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              value={valorVendaTexto}
+                              onChange={(e) => setValorVendaTexto(e.target.value)}
+                              placeholder={placa.quote_amount != null ? `Orçamento: ${placa.quote_amount}` : 'Ex.: 250.00'}
+                              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const texto = valorVendaTexto.trim() || String(placa.quote_amount ?? '');
+                              const num = Number.parseFloat(texto.replace(',', '.'));
+                              if (!Number.isFinite(num) || num <= 0) {
+                                notificarErro('Informe o valor do conserto.');
+                                return;
+                              }
+                              const total = Math.round(num * 100);
+                              setRecebimento({ modo: 'total', totalCents: total, sugeridoCents: total });
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                          >
+                            <Receipt size={14} aria-hidden="true" />
+                            <span>Receber e gerar venda</span>
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </section>
+                )}
+
                 {/* 5. Garantia (exibida quando é retorno em garantia ou quando foi entregue) */}
                 {(placa.is_warranty || placa.status === 'entregue') && (
                   <section className="rounded-2xl border border-violet-200 bg-white p-4 sm:p-5 shadow-2xs space-y-3">
@@ -1642,7 +1829,12 @@ export default function PlacaDetalhes({
                       )}
                     </div>
 
-                    {!somenteLeitura && (
+                    {venda && (
+                      <p className="text-xs text-slate-600">
+                        O valor cobrado vem da venda {venda.number}. Para mudar, cancele a venda em Vendas e receba de novo.
+                      </p>
+                    )}
+                    {!somenteLeitura && !venda && (
                       <div className="flex flex-wrap items-end gap-2.5">
                         <div className="min-w-[180px] flex-1">
                           <label
@@ -2170,6 +2362,68 @@ export default function PlacaDetalhes({
         </div>
       </ModalDialogoPlacas>
 
+      {/* Recebimento pela venda (sinal, total ou saldo) */}
+      {recebimento && placa && (
+        <RegistrarRecebimentoModal
+          origem={
+            recebimento.modo === 'saldo' && venda
+              ? {
+                  tipo: 'venda',
+                  id: venda.id,
+                  numero: venda.number,
+                  clienteNome: placa.customer_name,
+                  valorSugerido: recebimento.sugeridoCents,
+                }
+              : { tipo: 'venda', clienteNome: placa.customer_name, valorSugerido: recebimento.sugeridoCents }
+          }
+          titulo={
+            recebimento.modo === 'saldo' && venda
+              ? `Receber saldo · ${venda.number} · placa ${placa.board_number}`
+              : recebimento.modo === 'sinal'
+                ? `Receber sinal · placa ${placa.board_number}`
+                : `Receber · placa ${placa.board_number}`
+          }
+          rotuloValor={recebimento.modo === 'sinal' ? 'Sinal (50%)' : recebimento.modo === 'total' ? 'Valor do conserto' : undefined}
+          valorMaximo={recebimento.modo === 'sinal' ? recebimento.totalCents : undefined}
+          aviso={
+            recebimento.modo === 'saldo' ? undefined : (
+              <>
+                Gera a venda da placa com o total de <strong>{formatarReais(recebimento.totalCents)}</strong>
+                {recebimento.modo === 'sinal'
+                  ? '; o sinal é o primeiro pagamento e o resto fica a receber até a entrega.'
+                  : '. Se receber menos, o resto fica a receber na venda.'}{' '}
+                A NFS-e sai pela venda.
+              </>
+            )
+          }
+          gravar={
+            recebimento.modo === 'saldo'
+              ? undefined
+              : async (pagamentos, data) => {
+                  await receberPlaca(placa.id, recebimento.totalCents, pagamentos, data);
+                }
+          }
+          onClose={() => {
+            setRecebimento(null);
+            if (termoDepoisDoRecebimento) {
+              setTermoDepoisDoRecebimento(false);
+              setVerTermoGarantia(true);
+            }
+          }}
+          onRegistrado={() => {
+            setValorVendaTexto('');
+            void vendaDaPlaca(placa.id).then(setVenda).catch(() => undefined);
+            void recarregarHistorico(placa.id);
+            onListaAlterada();
+            notificarSucesso(
+              recebimento.modo === 'saldo'
+                ? 'Saldo recebido. Emita a NFS-e pela venda.'
+                : 'Venda da placa gerada e recebimento registrado.',
+            );
+          }}
+        />
+      )}
+
       {/* Modal: Finalizar como Entregue / Faturado */}
       <ModalDialogoPlacas
         aberto={modalEntregarAberto}
@@ -2197,13 +2451,22 @@ export default function PlacaDetalhes({
             />
           </div>
 
-          {temFinanceiro && (
+          {venda && podeReceber && (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
+              Venda {venda.number}:{' '}
+              {venda.total_cents - venda.paid_cents > 0
+                ? `falta receber ${formatarReais(venda.total_cents - venda.paid_cents)}. Ao confirmar, abre o recebimento do saldo.`
+                : 'já está paga. Emita a NFS-e pela venda.'}
+            </p>
+          )}
+
+          {(temFinanceiro || (podeReceber && !venda)) && (
             <div>
               <label
                 htmlFor={`${idBase}-ent-cob`}
                 className="mb-1 block text-xs font-semibold text-slate-700"
               >
-                Valor efetivamente cobrado (R$)
+                {podeReceber && !venda ? 'Valor do conserto (R$)' : 'Valor efetivamente cobrado (R$)'}
               </label>
               <input
                 id={`${idBase}-ent-cob`}
@@ -2214,6 +2477,11 @@ export default function PlacaDetalhes({
                 onChange={(e) => setCobradoNaEntregaTexto(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               />
+              {podeReceber && !venda && (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Ao confirmar, abre o recebimento: o sistema gera a venda da placa e a NFS-e sai por ela.
+                </p>
+              )}
             </div>
           )}
 

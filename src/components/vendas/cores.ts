@@ -153,6 +153,7 @@ export const ROTULO_ORIGEM_VENDA: Record<SaleOriginType, string> = {
   balcao: 'Balcão',
   orcamento: 'Orçamento',
   os: 'Ordem de Serviço',
+  placa: 'Placa',
 };
 
 export const ORIGENS_MERCADORIA: readonly { valor: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; rotulo: string }[] = [

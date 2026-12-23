@@ -608,6 +608,50 @@ export async function registrarReembolso(id: string, dados: BoardRefundInput): P
 }
 
 // ---------------------------------------------------------------------
+// Recebimento pela venda (NFS-e) — migration 20261222100000_placas_venda_nfse.sql
+// ---------------------------------------------------------------------
+
+/** A venda valendo da placa (origem 'placa'): o recebimento passa pelo caixa/bancos e a NFS-e sai por ela. */
+export interface VendaDaPlaca {
+  id: string;
+  number: string;
+  total_cents: number;
+  paid_cents: number;
+  created_at: string;
+  nfse_status: 'nao_emitida' | 'emitindo' | 'emitida' | 'cancelada' | 'erro' | null;
+  nfse_number: string | null;
+}
+
+/** Pagamento no formato de venda_lancar_pagamentos (o mesmo do recebimento das vendas). */
+export interface PagamentoPlaca {
+  method: string;
+  amount_cents: number;
+  tendered_cents?: number | null;
+  account_id?: string | null;
+  card_machine_id?: string | null;
+  installments?: number | null;
+  notes?: string | null;
+}
+
+export async function vendaDaPlaca(id: string): Promise<VendaDaPlaca | null> {
+  const { data, error } = await supabase.rpc('placa_venda', { p_placa: id });
+  falhar(error);
+  return (data as VendaDaPlaca | null) ?? null;
+}
+
+/**
+ * Gera a venda do conserto (total = valor do conserto) e lança o que foi pago agora (sinal, tudo ou parte).
+ * `data` = dia do recebimento (null = hoje). Devolve o id da venda.
+ */
+export async function receberPlaca(id: string, totalCents: number, pagamentos: PagamentoPlaca[], data: string | null): Promise<string> {
+  const { data: venda, error } = await supabase.rpc('placa_receber', {
+    p_placa: id, p_total_cents: totalCents, p_pagamentos: pagamentos, p_data: data,
+  });
+  falhar(error);
+  return venda as string;
+}
+
+// ---------------------------------------------------------------------
 // Arquivar, cancelar, reabrir, link
 // ---------------------------------------------------------------------
 
@@ -781,6 +825,8 @@ interface LinhaCliente {
   person_type: PersonType;
   address: string | null;
   notes: string | null;
+  customer_id: string | null;
+  customer?: { name: string } | null;
   created_at: string;
   updated_at: string;
 }
@@ -796,6 +842,8 @@ function paraCliente(l: LinhaCliente, contagem?: { total: number; ultima: string
     person_type: l.person_type,
     address: l.address,
     notes: l.notes,
+    customer_id: l.customer_id ?? null,
+    customer_name: l.customer?.name ?? null,
     board_count: contagem?.total ?? 0,
     last_board_at: contagem?.ultima ?? null,
     created_at: l.created_at,
@@ -804,7 +852,7 @@ function paraCliente(l: LinhaCliente, contagem?: { total: number; ultima: string
 }
 
 export async function listarClientesPlacas(filtro: { busca?: string; tipo?: 'todos' | BoardCustomerKind } = {}): Promise<BoardClient[]> {
-  let consulta = supabase.from('board_clients').select('*').order('name', { ascending: true });
+  let consulta = supabase.from('board_clients').select(SELECT_CLIENTE).order('name', { ascending: true });
   const termo = semAcento((filtro.busca ?? '').trim());
   if (termo) consulta = consulta.ilike('busca', `%${termo}%`);
   if (filtro.tipo && filtro.tipo !== 'todos') consulta = consulta.eq('kind', filtro.tipo);
@@ -838,10 +886,64 @@ export async function salvarClientePlaca(dados: BoardClientInput): Promise<Board
   const consulta = dados.id
     ? supabase.from('board_clients').update(linha).eq('id', dados.id)
     : supabase.from('board_clients').insert(linha);
-  const { data, error } = await consulta.select('*').single();
+  const { data, error } = await consulta.select(SELECT_CLIENTE).single();
   falhar(error);
   const { count } = await supabase.from('board_orders').select('id', { count: 'exact', head: true }).eq('board_client_id', data.id);
   return paraCliente(data as LinhaCliente, { total: count ?? 0, ultima: null });
+}
+
+// Cadastro completo para a NFS-e: o cliente de placas aponta para um cliente do cadastro geral (migration 20261222100000)
+const SELECT_CLIENTE = '*, customer:customers(name)';
+
+export interface SugestaoClientePlaca {
+  customer_id: string;
+  nome: string;
+  telefone: string | null;
+  documento: string | null;
+  endereco: string | null;
+  motivo: string;
+}
+
+/** Clientes do cadastro que podem ser o mesmo (mesmo CPF/CNPJ, telefone ou nome). */
+export async function sugestoesClientePlaca(clientePlacasId: string): Promise<SugestaoClientePlaca[]> {
+  const { data, error } = await supabase.rpc('placa_cliente_sugestoes', { p_cliente_placas: clientePlacasId });
+  falhar(error);
+  return (data ?? []) as SugestaoClientePlaca[];
+}
+
+/** Liga (ou, com null, desliga) o cliente de placas a um cliente do cadastro; a venda das placas sem nota acompanha. */
+export async function ligarClientePlaca(clientePlacasId: string, customerId: string | null): Promise<void> {
+  const { error } = await supabase.rpc('placa_cliente_ligar', { p_cliente_placas: clientePlacasId, p_customer: customerId });
+  falhar(error);
+}
+
+/** Cria o cliente no cadastro geral com nome, telefone e CPF/CNPJ do cliente de placas e liga. Devolve o id. */
+export async function criarCadastroClientePlaca(clientePlacasId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('placa_cliente_criar_cadastro', { p_cliente_placas: clientePlacasId });
+  falhar(error);
+  return data as string;
+}
+
+/** O que falta para a NFS-e da placa identificar o cliente: 'cadastro', 'documento' e/ou 'endereco'. */
+export interface TomadorPlaca {
+  customer_id: string | null;
+  board_client_id: string | null;
+  nome: string;
+  documento: string | null;
+  email: string | null;
+  falta: ('cadastro' | 'documento' | 'endereco')[];
+}
+
+export async function tomadorDaPlaca(placaId: string): Promise<TomadorPlaca> {
+  const { data, error } = await supabase.rpc('placa_tomador', { p_placa: placaId });
+  falhar(error);
+  return data as TomadorPlaca;
+}
+
+/** Refaz o cliente da venda da placa a partir do cadastro (só antes de emitir a NFS-e). */
+export async function atualizarTomadorDaPlaca(placaId: string): Promise<void> {
+  const { error } = await supabase.rpc('placa_atualizar_tomador', { p_placa: placaId });
+  falhar(error);
 }
 
 export async function excluirClientePlaca(id: string): Promise<void> {

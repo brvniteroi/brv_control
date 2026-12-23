@@ -1088,7 +1088,7 @@ O orçamento da placa é feito aqui no sistema (diferente dos equipamentos, que 
     palavras: 'entregue faturado sem conserto devolvido arquivar cancelar reabrir pronto saida',
     texto: `
 No rodapé da placa:
-- **Entregue / Faturado**: só com a placa em **Pronto**. Informe a data de saída (hoje, por padrão; dá para escolher um dia anterior, desde a entrada da placa, mas não um dia futuro). A garantia de 90 dias conta daqui.
+- **Entregue / Faturado**: só com a placa em **Pronto**. Informe a data de saída (hoje, por padrão; dá para escolher um dia anterior, desde a entrada da placa, mas não um dia futuro). A garantia de 90 dias conta daqui. Quem tem acesso ao caixa informa também o **Valor do conserto (R$)**: ao confirmar, abre o recebimento, que gera a venda da placa (veja "Receber a placa e emitir a NFS-e"); depois abre o termo de garantia.
 - **Sem Conserto / Devolvido**: o cliente recusou o orçamento ou não há conserto. Informe o **motivo**. Sem conserto **não gera reembolso**.
 - **Arquivar**: tira da lista sem apagar o histórico.
 - **Cancelar entrada**: registro feito por engano. Informe o motivo.
@@ -1096,6 +1096,25 @@ No rodapé da placa:
 - Placa finalizada fica só para consulta.
 > Na aba **Finalizadas** há filtro por desfecho (**Entregue / Faturado**, **Sem Conserto / Devolvido**) e por **Ano**.
 `,
+  },
+  {
+    id: 'placas-recebimento',
+    titulo: 'Receber a placa e emitir a NFS-e (venda da placa)',
+    secao: 'Placas',
+    telas: ['placa'],
+    palavras: 'receber pagamento sinal 50% venda nota fiscal nfse servico caixa pix cartao saldo a receber faturar',
+    texto: `
+O conserto da placa é recebido por uma **venda**: o dinheiro entra no caixa ou no banco certo (PIX, cartão, dinheiro) e a **NFS-e** sai pela venda, como nas outras vendas. Fica na seção **Recebimento e nota fiscal** da placa, para quem tem acesso ao caixa (nível caixa ou completo).
+- **Receber sinal de 50%**: aparece com o orçamento **aprovado** acima de R$ 250. Gera a venda com o **total do orçamento** e o sinal como primeiro pagamento (dá para receber mais que 50%, até o total). O resto fica **a receber** até a entrega.
+- **Receber e gerar venda**: informe o **Valor do conserto (R$)** (em branco, vale o do orçamento) e as formas de pagamento. Se receber menos que o total, o resto fica a receber na venda.
+- Na **entrega**, o recebimento abre sozinho: gera a venda (se ainda não há) ou recebe o **saldo** da venda do sinal.
+- Com a venda feita, a seção mostra **Venda**, **Total**, **Recebido**, **Falta** e a situação da NFS-e, com **Receber saldo** e **Abrir venda (nota fiscal)**. Emita a NFS-e na venda, em **Notas fiscais**, depois de receber tudo.
+- A linha da venda sai como "Conserto de placa eletrônica - <aparelho> <marca e modelo>, código <código> (placa OS-...)"; na placa sem defeito, "Avaliação de placa eletrônica em bancada". É esse texto que vai na nota, com o código de serviço do item **SRV-PLACA** do catálogo (não excluir nem trocar o código dele).
+- O cliente da nota é o do **cadastro de Clientes** ligado ao cliente de placas (ou o da OS, na placa retirada em campo), com CPF/CNPJ, endereço com CEP e e-mail. A seção avisa o que falta (**ligar ao cadastro de Clientes**, **CPF/CNPJ**, **endereço com CEP**) e deixa ligar, criar ou completar o cadastro ali mesmo (veja "Clientes de placas"). Dá para receber assim mesmo: sem ligação, vale o nome e o CPF/CNPJ do cadastro das placas; sem CPF/CNPJ, a nota sai com o tomador não identificado.
+! Uma placa tem **uma venda valendo**. Valor errado: cancele a venda em **Vendas** (o recebimento é estornado) e receba de novo pela placa.
+> A venda aparece na lista de Vendas com a origem **Placa**, e o valor cobrado do Financeiro das placas passa a ser o total dela.
+`,
+    veja: ['placas-finalizar', 'venda-notas', 'nfse-emitir', 'venda-receber-cancelar'],
   },
   {
     id: 'placas-garantia',
@@ -1155,7 +1174,13 @@ Cadastro **à parte** dos clientes do sistema, para os instaladores parceiros e 
 - **Novo cliente**: nome, telefone, tipo, cidade, CPF/CNPJ, endereço e observações. **Cadastrar cliente** salva; **Salvar alterações** grava a edição.
 - **Ver placas** mostra todas as placas do cliente; **Abrir placa** leva ao detalhe.
 - **Excluir cadastro** só funciona se o cliente não tiver nenhuma placa.
-> A mesma pessoa pode estar aqui e em **Clientes**; os dois cadastros não se misturam.
+## Cadastro para a nota fiscal
+Para a NFS-e sair com CPF/CNPJ, endereço com CEP e e-mail, o cliente de placas (técnico parceiro ou cliente final) é **ligado a um cliente de Clientes**, onde ficam esses dados. Na lista, quem ainda não está ligado tem o selo **Sem cadastro p/ nota**.
+- Clique no nome do cliente. Em **Cadastro para a nota fiscal**, o sistema mostra quem **pode ser o mesmo** no cadastro (mesmo CPF/CNPJ, telefone ou nome): clique em **Ligar**.
+- Não achou? **Buscar no cadastro de Clientes** (nome, telefone ou CPF/CNPJ) e **Ligar**, ou **Criar no cadastro de Clientes**: cria o cliente com o nome, o telefone e o CPF/CNPJ daqui e abre o cadastro para completar o **endereço com CEP** e o **e-mail**.
+- Ligado: **Abrir cadastro (endereço, CPF/CNPJ, e-mail)** para corrigir os dados; **Desligar** desfaz a ligação.
+- Um cliente de Clientes liga a um só cliente de placas.
+> Nada é obrigatório no cadastro: a placa avisa o que falta na hora de receber. Ligar ou completar depois atualiza a venda da placa enquanto a NFS-e não foi emitida.
 `,
   },
   {
@@ -1172,7 +1197,7 @@ Só quem tem acesso ao financeiro das placas vê esta parte (hoje, só o Braulio
 - O gráfico mostra o faturamento mês a mês; clique num mês e **Ver placas** para ver as placas entregues e os reembolsos daquele mês.
 - Rankings das **marcas** e dos **defeitos** mais comuns.
 ## Na placa
-- **Valor efetivamente cobrado (R$)** e **Salvar valor cobrado**: é o que entra no faturamento (sem ele vale o valor do orçamento).
+- **Valor efetivamente cobrado (R$)** e **Salvar valor cobrado**: é o que entra no faturamento (sem ele vale o valor do orçamento). Quando a placa tem venda (veja "Receber a placa e emitir a NFS-e"), o valor cobrado é o total da venda e não se edita aqui.
 - **Reembolsada (desconta do faturamento líquido)**: marque e informe **Valor reembolsado (R$)**, **Data do reembolso** e **Motivo do reembolso**; clique em **Salvar reembolso**.
 ! Reembolso é a devolução do dinheiro que o cliente pagou. **Sem conserto não gera reembolso.**
 `,
@@ -1710,7 +1735,7 @@ Quando o cliente aprova o orçamento pelo link, todo vendedor (e o administrador
     telas: ['vendas'],
     palavras: 'lista vendas filtro periodo a receber canceladas situacao forma origem nota',
     texto: `
-- Abas **Todas**, **A receber** e **Canceladas**; filtros por situação, forma de pagamento, origem, notas e **Período**.
+- Abas **Todas**, **A receber** e **Canceladas**; filtros por situação, forma de pagamento, origem, notas e **Período**. A origem **Placa** é a venda gerada pelo recebimento de uma placa (Placas > placa > Recebimento e nota fiscal).
 - A busca acha por número, cliente, vendedor, item, orçamento, OS ou número da nota.
 - A numeração vai de **VND-30001** em diante.
 - As vendas feitas no SicWeb não entram nesta lista: ficam na aba **Vendas** do cadastro do cliente.

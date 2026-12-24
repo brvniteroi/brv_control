@@ -1204,3 +1204,71 @@ export async function consultarCodigoErro(dados: ConsultaCodigoErroInput): Promi
     consultado_em: new Date().toISOString(),
   };
 }
+
+// ---------------------------------------------------------------------
+// Atendimento de campo de onde a placa veio (fotos e relato do técnico)
+// ---------------------------------------------------------------------
+
+export interface FotoAtendimentoCampo {
+  id: string;
+  url: string;
+  categoria: string;
+  criada_em: string;
+}
+
+export interface AtendimentoCampoPlaca {
+  os_number: number;
+  solicitacao: string | null;
+  tecnico: string | null;
+  inicio: string | null;
+  fim: string | null;
+  relato: string | null;
+  fotos: FotoAtendimentoCampo[];
+}
+
+/**
+ * O que o técnico registrou na OS de onde a placa saiu: relato e fotos tiradas pela atividade
+ * (as do campo "Fotos da placa" da retirada já são fotos da própria placa). Só leitura.
+ */
+export async function atendimentoDeCampo(serviceOrderId: string): Promise<AtendimentoCampoPlaca | null> {
+  const [os, atividades, anexos] = await Promise.all([
+    supabase.from('service_orders').select('number, description').eq('id', serviceOrderId).maybeSingle(),
+    supabase
+      .from('tasks')
+      .select('started_at, finished_at, scheduled_start, technician_notes, employee:employees(name)')
+      .eq('service_order_id', serviceOrderId)
+      .neq('status', 'cancelada')
+      .order('scheduled_start', { ascending: false, nullsFirst: false }),
+    supabase
+      .from('attachments')
+      .select('id, public_url, mime_type, category, created_at')
+      .eq('service_order_id', serviceOrderId)
+      .is('workshop_order_id', null)
+      .neq('category', 'assinatura')
+      .order('created_at', { ascending: true }),
+  ]);
+  falhar(os.error);
+  falhar(atividades.error);
+  falhar(anexos.error);
+  if (!os.data) return null;
+  const lista = (atividades.data ?? []) as unknown as {
+    started_at: string | null;
+    finished_at: string | null;
+    scheduled_start: string | null;
+    technician_notes: string | null;
+    employee: { name: string } | null;
+  }[];
+  const ultima = lista[0];
+  const relatos = lista.map((a) => a.technician_notes?.trim()).filter((t): t is string => Boolean(t));
+  return {
+    os_number: os.data.number as number,
+    solicitacao: (os.data.description as string | null)?.trim() || null,
+    tecnico: ultima?.employee?.name ?? null,
+    inicio: ultima?.started_at ?? ultima?.scheduled_start ?? null,
+    fim: ultima?.finished_at ?? null,
+    relato: relatos.length ? relatos.join('\n\n') : null,
+    fotos: ((anexos.data ?? []) as { id: string; public_url: string | null; mime_type: string | null; category: string; created_at: string }[])
+      .filter((a) => a.public_url && (a.mime_type ?? '').startsWith('image/'))
+      .map((a) => ({ id: a.id, url: a.public_url as string, categoria: a.category, criada_em: a.created_at })),
+  };
+}

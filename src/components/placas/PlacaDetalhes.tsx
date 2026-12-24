@@ -77,6 +77,7 @@ import {
   type VendaDaPlaca,
 } from './fonteDeDados';
 import FotosPlaca from './FotosPlaca';
+import AtendimentoCampoPlaca from './AtendimentoCampoPlaca';
 import HistoricoPlaca from './HistoricoPlaca';
 import ModalDialogoPlacas from './ModalDialogoPlacas';
 import OrcamentoPlacaDocumento from './OrcamentoPlacaDocumento';
@@ -2105,6 +2106,9 @@ export default function PlacaDetalhes({
                     )}
                   </div>
                 </section>
+
+                {/* Registro do técnico de campo (placa retirada numa OS do Control) */}
+                {placa.service_order_id && <AtendimentoCampoPlaca serviceOrderId={placa.service_order_id} />}
 
                 {/* 8. Fotos */}
                 <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">

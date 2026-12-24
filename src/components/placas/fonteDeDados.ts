@@ -1907,3 +1907,9 @@ export function tomadorDaPlaca(placaId: string): Promise<real.TomadorPlaca | nul
 export function atualizarTomadorDaPlaca(placaId: string): Promise<void> {
   return USAR_BANCO_PLACAS ? real.atualizarTomadorDaPlaca(placaId) : Promise.resolve();
 }
+
+export type { AtendimentoCampoPlaca, FotoAtendimentoCampo } from '../../services/placas';
+
+export function atendimentoDeCampo(serviceOrderId: string): Promise<real.AtendimentoCampoPlaca | null> {
+  return USAR_BANCO_PLACAS ? real.atendimentoDeCampo(serviceOrderId) : Promise.resolve(null);
+}

@@ -1021,7 +1021,7 @@ A placa vai **direto para Pronto**, sem orçamento e sem aprovação do cliente,
     titulo: 'Placa retirada pelo técnico (Em trânsito)',
     secao: 'Placas',
     telas: ['placas', 'placa'],
-    palavras: 'em transito retirada campo tecnico app chegou chegada confirmar retirar placa caminho loja',
+    palavras: 'em transito retirada campo tecnico app chegou chegada confirmar retirar placa caminho loja fotos atendimento relato visita',
     texto: `
 Quando o técnico tira uma placa eletrônica no cliente, ele registra no app, na atividade: **Retirar placa eletrônica** (marca e modelo do aparelho, código da placa, defeito, código de erro, o que foi junto e fotos).
 - A placa aparece na hora na coluna **Em trânsito**, já com o número próprio (OS-DDMMAA-NNN), ligada à OS e ao cliente da atividade. O cartão mostra **Com <técnico>**.
@@ -1029,6 +1029,7 @@ Quando o técnico tira uma placa eletrônica no cliente, ele registra no app, na
 - De **Em trânsito** a placa só vai para **Entrada**. Nenhuma placa volta para **Em trânsito**.
 - Registrada por engano? Abra a placa e cancele a entrada, com o motivo.
 - Os dias da placa (e o selo **Encalhada**) contam desde a retirada: placa esquecida no carro aparece no quadro.
+- No detalhe da placa, a seção **Atendimento de campo · OS N** mostra o que o técnico registrou na visita: técnico, horário, solicitação do cliente, **relato** e as **fotos tiradas pela atividade** (Antes, Depois, Placa, Outros). Clique numa foto para ver em tamanho real. Vale para toda placa ligada a uma OS do Control, também as cadastradas pela loja.
 > O técnico só anexa fotos enquanto a placa está **Em trânsito**. Depois, as fotos são do laboratório.
 `,
     veja: ['placas-como-funciona', 'placas-nova-entrada'],

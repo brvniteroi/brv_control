@@ -18,7 +18,7 @@ import OrdemDetalhes from '../components/ordens/OrdemDetalhes';
 import { useAuth } from '../contexts/useAuth';
 import { useLinhaDoTempo, type AtividadeLinha } from '../hooks/useLinhaDoTempo';
 import { usePosicoesTecnicos } from '../hooks/usePosicoesTecnicos';
-import { MINUTOS_ONLINE, usePresencasTecnicos } from '../hooks/usePresencasTecnicos';
+import { MINUTOS_ONLINE, recarregarPresencas, usePresencasTecnicos } from '../hooks/usePresencasTecnicos';
 import { mapasConfigurados } from '../services/googleMaps';
 import type { PosicaoTecnico } from '../services/mapa';
 import { alertasAparelhos, type AlertaAparelhos } from '../services/aparelho';
@@ -319,6 +319,7 @@ function MapaEscritorio() {
             onClick={() => {
               t.recarregar();
               recarregarPosicoes();
+              recarregarPresencas();
             }}
             disabled={t.carregando}
             className={BOTAO}

@@ -9,6 +9,7 @@ import {
 import type { Task } from '../types/fsm';
 import { atividadesEmConflito, horarioRealDoArraste, limitesDoDia, podeMover, podeTrocarTecnico } from '../utils/linhaDoTempo';
 import { useOrdensDasAtividades } from './useOrdensDasAtividades';
+import { recarregarPresencas } from './usePresencasTecnicos';
 import { useRealtimeTable } from './useRealtimeTable';
 
 export interface AtividadeLinha extends Task {
@@ -101,6 +102,7 @@ export function useLinhaDoTempo(dia: string) {
     /** Botão "Atualizar": recarrega tudo do banco. */
     recarregar: () => {
       carregarTecnicos();
+      recarregarPresencas();
       recarregarOrdens();
       void doDia.recarregar();
     },

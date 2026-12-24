@@ -586,7 +586,7 @@ marcada como produto no catálogo (o usuário corrige o tipo em Vendas > Catálo
 `profiles.sales_access` + `pode_vender()` (a migration troca `eh_escritorio()` por `pode_vender()` no texto das 18 funções `orcamento_*`/`venda_*` e nas
 políticas; **se refizer uma dessas funções em migration nova, usar `pode_vender()`**). Tela `/vendas/vendedores` (`pages/Vendedores.tsx`, só admin, botão na tela
 de Vendas) marca o vendedor e o nível caixa/completo (`vendedor_salvar`); sem funcionário ligado ao login, cria um "administrativo". "Vendedor(a)" lista só vendedores
-(`vendas_vendedores()`). Iniciais: Braulio completo (nome de vendedor só "Braulio": o funcionário inativo "Braulio Rodrigues Valente" é o técnico das placas,
+(`vendas_vendedores()`). Iniciais: Braulio completo (nome de vendedor só "Braulio": o funcionário "Braulio Rodrigues Valente" é o técnico das placas (reativado em 2026-12-23 com o login de técnico `braulio@brvniteroi.com.br`, para o usuário atender pelo app de campo; o login `brv@` segue de escritório),
 reconhecido pelo nome em `ehTecnicoBancadaPlacas`; não criar outro com "Braulio ... Valente"), Jéssica e Pedro caixa. Na tela: `utils/acessoVendas.ts`,
 `RotaRestrita.tsx`. **Modelos** (`quote_templates`/`quote_template_items`, `modelo_salvar`, `services/modelosOrcamento.ts`, `ModelosItens.tsx`,
 `linhasModelo.ts`): botões no orçamento e na venda; preço atual do catálogo, quantidade em branco (só a mão de obra preenchida), Enter pula para a próxima em

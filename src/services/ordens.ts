@@ -229,6 +229,40 @@ export async function salvarOrdem(d: SalvarOrdemInput): Promise<string> {
   return data.id as string;
 }
 
+/**
+ * Por que o cliente desta OS não pode ser trocado (null = pode). Só OS agendada, com a atividade ainda não iniciada
+ * e sem nada de outro módulo ligado ao cliente atual (oficina, placas, PMOC, orçamento, venda, equipamentos).
+ */
+export async function motivoClienteTravado(o: OrdemDetalhe): Promise<string | null> {
+  if (o.status !== 'agendada') return 'Só dá para trocar o cliente de OS agendada.';
+  const iniciada = o.tasks.some((t) => (t.status !== 'agendada' && t.status !== 'cancelada') || t.started_at);
+  if (iniciada) return 'A atividade desta OS já foi iniciada.';
+  const contar = async (tabela: string, coluna: string, extra?: [string, string]) => {
+    let q = supabase.from(tabela).select(coluna, { count: 'exact', head: true }).eq(coluna, o.id);
+    if (extra) q = q.eq(extra[0], extra[1]);
+    const { count, error } = await q;
+    if (error) return 0; // sem permissão de leitura na tabela: não trava
+    return count ?? 0;
+  };
+  const [equipamentos, oficina, placas, pmoc, orcamentos, vendas] = await Promise.all([
+    contar('service_order_equipments', 'service_order_id'),
+    contar('workshop_orders', 'service_order_id'),
+    contar('board_orders', 'service_order_id'),
+    contar('pmoc_executions', 'service_order_id'),
+    contar('quotes', 'converted_service_order_id'),
+    contar('sales', 'service_order_id', ['status', 'ativa']),
+  ]);
+  const ligados = [
+    equipamentos && 'equipamentos do cliente',
+    oficina && 'item na Oficina',
+    placas && 'placa eletrônica',
+    pmoc && 'PMOC',
+    orcamentos && 'orçamento',
+    vendas && 'venda',
+  ].filter(Boolean);
+  return ligados.length ? `A OS está ligada a: ${ligados.join(', ')}. Para outro cliente, crie uma OS nova.` : null;
+}
+
 /** Só a solicitação do cliente e as observações internas (nova atividade em OS que já existe). */
 export async function atualizarTextosOrdem(id: string, description: string, internalNotes: string): Promise<void> {
   const { error } = await supabase

@@ -393,6 +393,22 @@ Pela lista de OS:
     veja: ['agendar', 'situacao-os'],
   },
   {
+    id: 'os-trocar-cliente',
+    titulo: 'Trocar o cliente de uma OS',
+    secao: 'Ordens de serviço',
+    telas: ['os'],
+    palavras: 'trocar mudar cliente errado os agendada corrigir nome',
+    texto: `
+Abriu a OS no cliente errado? Enquanto ela estiver **agendada** e o técnico **não tiver iniciado** a atividade, dá para trocar:
+1. Abra a OS e, no campo **Cliente**, escolha o cliente certo.
+2. O **Endereço do atendimento** passa para o endereço principal do novo cliente. Confira e mude se for outro.
+3. Clique em **Salvar**. A atividade continua agendada, com o mesmo técnico e horário, agora no novo cliente.
+- O campo fica travado (com o motivo embaixo) quando a OS já começou, foi concluída ou cancelada, ou está ligada a equipamentos do cliente, item da Oficina, placa, PMOC, orçamento ou venda. Nesses casos, crie uma OS nova para o cliente certo.
+> Se a atividade é de hoje, avise o técnico: o nome e o endereço mudam no app dele quando a agenda atualiza, mas ele não recebe notificação.
+`,
+    veja: ['criar-os', 'situacao-os'],
+  },
+  {
     id: 'buscar-os',
     titulo: 'Encontrar uma OS',
     secao: 'Ordens de serviço',

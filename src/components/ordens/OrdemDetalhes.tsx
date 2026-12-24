@@ -6,6 +6,7 @@ import {
   listarEnderecosDoCliente,
   listarTecnicos,
   listarTipos,
+  motivoClienteTravado,
   salvarOrdem,
   type OrdemDetalhe,
 } from '../../services/ordens';
@@ -75,6 +76,8 @@ export default function OrdemDetalhes({ ordemId, onFechar, onSalvo }: OrdemDetal
   const [etiquetas, setEtiquetas] = useState<Tag[]>([]);
   const [seletorEtiquetasAberto, setSeletorEtiquetasAberto] = useState(false);
   const [historicoAberto, setHistoricoAberto] = useState(false);
+  // OS existente: por que o cliente não pode ser trocado ('carregando' enquanto confere; null = pode trocar)
+  const [travaCliente, setTravaCliente] = useState<string | null>('carregando');
 
   const tecnicosPorTask = useMemo(() => {
     const mapa: Record<string, string> = {};
@@ -136,8 +139,21 @@ export default function OrdemDetalhes({ ordemId, onFechar, onSalvo }: OrdemDetal
     };
   }, [ordemId, nova, preencher]);
 
+  // Troca do cliente: só OS agendada, não iniciada e sem vínculo com outros módulos
+  useEffect(() => {
+    if (nova || !ordem) return;
+    let ativo = true;
+    motivoClienteTravado(ordem)
+      .then((m) => ativo && setTravaCliente(m))
+      .catch(() => ativo && setTravaCliente('Não foi possível conferir se o cliente pode ser trocado.'));
+    return () => {
+      ativo = false;
+    };
+  }, [nova, ordem]);
+
   // Endereços do cliente escolhido
   const clienteId = cliente?.id ?? null;
+  const clienteTrocado = !nova && !!ordem && clienteId !== ordem.customer_id;
   useEffect(() => {
     // Ao limpar o cliente, escolherCliente() já esvazia a lista de endereços
     if (!clienteId) return;
@@ -146,14 +162,14 @@ export default function OrdemDetalhes({ ordemId, onFechar, onSalvo }: OrdemDetal
       .then((lista) => {
         if (!ativo) return;
         setEnderecos(lista);
-        // Cliente novo na OS: já sugere o endereço principal
-        setEnderecoId((atual) => atual || (nova ? (lista.find((e) => e.is_primary)?.id ?? '') : ''));
+        // Cliente novo na OS (ou trocado): já sugere o endereço principal
+        setEnderecoId((atual) => atual || (nova || clienteTrocado ? (lista.find((e) => e.is_primary)?.id ?? '') : ''));
       })
       .catch((e: unknown) => console.error('Erro ao buscar endereços:', e));
     return () => {
       ativo = false;
     };
-  }, [clienteId, nova]);
+  }, [clienteId, nova, clienteTrocado]);
 
   // Cliente sem e-mail não recebe o pedido de avaliação automático: aviso para o escritório pedir o e-mail.
   // Confere de novo ao fechar o cadastro do cliente (o contato é gravado lá na hora).
@@ -367,8 +383,16 @@ export default function OrdemDetalhes({ ordemId, onFechar, onSalvo }: OrdemDetal
                   </button>
                 )}
               </div>
-              {/* Trocar o cliente de uma OS existente deixaria atividades e fotos com o cliente errado */}
-              <SeletorCliente valor={cliente} onChange={escolherCliente} desabilitado={!nova} />
+              {/* OS existente: só troca o cliente se estiver agendada, sem atividade iniciada e sem vínculo com outros módulos */}
+              <SeletorCliente valor={cliente} onChange={escolherCliente} desabilitado={!nova && travaCliente !== null} />
+              {!nova && travaCliente && travaCliente !== 'carregando' && ordem?.status === 'agendada' && (
+                <p className="mt-1 text-xs text-slate-500">Cliente não pode ser trocado: {travaCliente}</p>
+              )}
+              {clienteTrocado && (
+                <p className="mt-1 text-xs font-medium text-amber-700">
+                  Cliente trocado (antes: {ordem?.customer?.name ?? 'sem nome'}). Confira o endereço e clique em Salvar.
+                </p>
+              )}
             </div>
 
             <div>

@@ -27,6 +27,7 @@ import AcessoPortal from './AcessoPortal';
 import { EMPRESA, temModulo } from '../../config/instalacao';
 import AtendimentosCliente from './AtendimentosCliente';
 import VendasCliente from './VendasCliente';
+import { OrcamentosControlCliente, VendasControlCliente } from '../vendas/ComercialLigado';
 import OrcamentosSicweb from './OrcamentosSicweb';
 import { podeVender } from '../../utils/acessoVendas';
 import { useAuth } from '../../contexts/useAuth';
@@ -60,9 +61,9 @@ const ABAS: AbaItem[] = [
   { id: 'modelos', rotulo: 'Modelos' },
 ];
 
-/** O histórico de vendas do SicWeb só o admin lê (RLS das tabelas sicweb_*): a aba só aparece para ele, entre Atendimento e Modelos. */
+/** Vendas do Control (quem vende) e, abaixo, o histórico do SicWeb (só o admin lê: RLS das tabelas sicweb_*). */
 const ABA_VENDAS: AbaItem = { id: 'vendas', rotulo: 'Vendas' };
-/** Orçamentos antigos do SicWeb: quem vende (vendedores e admin). */
+/** Orçamentos do Control e os antigos do SicWeb: quem vende (vendedores e admin). */
 const ABA_ORCAMENTOS: AbaItem = { id: 'orcamentos', rotulo: 'Orçamentos' };
 
 /** Rótulos oferecidos no cadastro de contato (os mesmos das opções do formulário). */
@@ -78,7 +79,7 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
       : [
           ABAS[0],
           ABAS[1],
-          ...(profile?.role === 'admin' && temModulo('vendas') ? [ABA_VENDAS] : []),
+          ...(veOrcamentos ? [ABA_VENDAS] : []),
           ...(veOrcamentos ? [ABA_ORCAMENTOS] : []),
           ABAS[2],
         ];
@@ -970,12 +971,20 @@ export default function ClienteDetalhes({ clienteId, onFechar, onSalvo, nomeInic
         </>
       )}
 
-      {abaAtiva === 'vendas' && profile?.role === 'admin' && <VendasCliente clienteId={clienteId} />}
+      {abaAtiva === 'vendas' && veOrcamentos && clienteId !== 'novo' && (
+        <>
+          <VendasControlCliente key={`vd-${versaoAtendimentos}`} clienteId={clienteId} onAbrirOrdem={setOrdemAberta} />
+          {profile?.role === 'admin' && <VendasCliente clienteId={clienteId} />}
+        </>
+      )}
 
       {abaAtiva === 'orcamentos' && veOrcamentos && clienteId !== 'novo' && (
+        <>
+          <OrcamentosControlCliente key={`oc-${versaoAtendimentos}`} clienteId={clienteId} onAbrirOrdem={setOrdemAberta} />
         <div className="mx-6 mt-6">
           <OrcamentosSicweb clienteId={clienteId} />
         </div>
+        </>
       )}
 
       {/* OS aberta pela aba Atendimento: por cima do cadastro; fechar volta para o cliente */}

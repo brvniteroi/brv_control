@@ -333,17 +333,22 @@ No fim do Dashboard, o administrador vê o cartão **Backup do sistema**:
   },
   {
     id: 'vendas-cliente',
-    titulo: 'Ver as vendas de um cliente (SicWeb)',
+    titulo: 'Ver as vendas e os orçamentos de um cliente',
     secao: 'Clientes',
     telas: ['cliente'],
-    palavras: 'vendas compras historico sicweb comprou produtos valor pagamento balcao',
+    palavras: 'vendas compras historico sicweb comprou produtos valor pagamento balcao orcamentos notas fiscais a receber',
     texto: `
-1. Abra o cadastro do cliente.
-2. Clique na aba **Vendas**. Ela só aparece para o **administrador**.
-3. Aparecem as vendas feitas no SicWeb até 24/11/2026: data, tipo, nota, valor, quanto foi pago e se foi cancelada. No alto está o total vendido e a data da última venda.
-4. Clique em uma venda para ver os **itens** (produto ou serviço, quantidade e valor) e a **forma de pagamento**.
-5. Se o cliente tem mais de um endereço (casa e consultório, por exemplo), a lista mostra em qual **endereço** cada venda foi feita.
-! Vendas antigas não têm a forma de pagamento registrada: aparecem só com os itens.
+As abas **Vendas** e **Orçamentos** do cadastro aparecem para os **vendedores** e o administrador.
+- **Vendas**, no alto: as vendas feitas no sistema, com valor, situação, quanto falta receber, as **notas fiscais** (com o PDF) e a OS e o orçamento de origem. O total vendido e o que está a receber ficam logo abaixo do título.
+- **Orçamentos**, no alto: os orçamentos feitos no sistema, com a situação e a OS e a venda que geraram.
+- Clique no número da venda ou do orçamento para abrir numa **aba nova**; clique na **OS** para abrir por cima do cadastro.
+
+**Histórico do SicWeb** (abaixo dos do sistema):
+1. Na aba **Vendas**, só o **administrador** vê as vendas feitas no SicWeb até 24/11/2026: data, tipo, nota, valor, quanto foi pago e se foi cancelada.
+2. Clique em uma venda para ver os **itens** (produto ou serviço, quantidade e valor) e a **forma de pagamento**.
+3. Se o cliente tem mais de um endereço (casa e consultório, por exemplo), a lista mostra em qual **endereço** cada venda foi feita.
+4. Na aba **Orçamentos**, os orçamentos antigos do SicWeb (veja "Consultar orçamentos antigos").
+! Vendas antigas do SicWeb não têm a forma de pagamento registrada: aparecem só com os itens.
 > As vendas de balcão (cliente avulso) ficam no cadastro **Cliente Balcão**, que está arquivado: abra Clientes > Arquivados. Ele mostra só as 300 vendas mais recentes.
 `,
   },
@@ -407,6 +412,22 @@ Abriu a OS no cliente errado? Enquanto ela estiver **agendada** e o técnico **n
 > Se a atividade é de hoje, avise o técnico: o nome e o endereço mudam no app dele quando a agenda atualiza, mas ele não recebe notificação.
 `,
     veja: ['criar-os', 'situacao-os'],
+  },
+  {
+    id: 'os-venda-notas',
+    titulo: 'Orçamento, venda e notas da OS',
+    secao: 'Ordens de serviço',
+    telas: ['os'],
+    palavras: 'venda cobrada paga a receber nota fiscal nfse nfce orcamento faturado cobrar pagamento os',
+    texto: `
+Quando a OS veio de um orçamento ou tem uma venda ligada, aparece o quadro **Orçamento, venda e notas**. Só os vendedores e o administrador veem.
+- **Venda**: número, data, valor, situação (**Paga**, **Parcial**, **Aberta** ou **Cancelada**), quanto **falta** receber e as **notas fiscais**: cada nota mostra o modelo (NFS-e, NFC-e, NF-e), o número e a situação (**Pendente**, **Emitida**, **Cancelada**...), com o **PDF** quando houver. Nota de teste aparece com "(teste)".
+- **Orçamento**: número, valor e situação.
+- Clique no número da venda ou do orçamento para abrir numa **aba nova** (a OS continua aberta).
+- Se o quadro mostra o orçamento mas avisa que **não há venda**, o serviço ainda não foi cobrado pelo sistema: abra o orçamento e clique em **Converter em venda**.
+> As OS antigas, cobradas no SicWeb, não têm o quadro.
+`,
+    veja: ['orcamento-converter', 'venda-notas'],
   },
   {
     id: 'buscar-os',
@@ -2059,7 +2080,7 @@ Ajuste e contagem são só do acesso financeiro **completo**.
     palavras: 'orcamento antigo sicweb consulta historico numero itens preco anterior',
     texto: `
 Os orçamentos feitos no SicWeb de **24/11/2025 a 24/11/2026**, só para consulta. Quem vê: **vendedores** e administradores.
-- **De um cliente**: abra o cadastro e clique na aba **Orçamentos**.
+- **De um cliente**: abra o cadastro e clique na aba **Orçamentos** (os antigos ficam abaixo dos feitos no sistema).
 - **Todos**: em **Orçamentos**, clique em **Antigos (SicWeb)** e procure pelo número, nome ou contato.
 - Clique no orçamento para ver os **itens**, os preços da época e as observações.
 - **ligado pelo nome**: no SicWeb o orçamento não tinha cliente; foi ligado porque há um único cliente com o mesmo nome. Confira antes de usar.
@@ -2278,6 +2299,7 @@ const MODULO_DA_SECAO: Record<string, Modulo> = {
 /** Tópicos de um módulo que estão em outra seção. Tópico novo de módulo fora da seção dele: incluir aqui. */
 const MODULO_DO_TOPICO: Record<string, Modulo> = {
   'vendas-cliente': 'vendas',
+  'os-venda-notas': 'vendas',
   'relatorio-vendas': 'vendas',
   'calor-vendas': 'vendas',
   'relatorio-produtos': 'vendas',

@@ -34,6 +34,8 @@ import AvaliacaoOS from '../avaliacoes/AvaliacaoOS';
 import SeletorCliente from './SeletorCliente';
 import FormulariosDaOrdem from '../formularios/FormulariosDaOrdem';
 import NaOficinaOS from '../oficina/NaOficinaOS';
+import { ComercialDaOS } from '../vendas/ComercialLigado';
+import { podeVender } from '../../utils/acessoVendas';
 import { temModulo } from '../../config/instalacao';
 import { useTelaAjuda } from '../../ajuda/contextoAjuda';
 
@@ -489,6 +491,7 @@ export default function OrdemDetalhes({ ordemId, onFechar, onSalvo }: OrdemDetal
                 clienteNome={ordem.customer?.name}
                 tecnicosNomesPorTask={tecnicosPorTask}
               />
+              {podeVender(profile) && <ComercialDaOS ordemId={ordem.id} />}
               <AnexosOS ordemId={ordem.id} anexos={ordem.attachments} onAlterado={recarregar} />
               <ComentariosOS ordemId={ordem.id} />
               <AvaliacaoOS

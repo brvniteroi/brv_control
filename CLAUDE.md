@@ -639,4 +639,6 @@ Função `roteiro-tempos` publicada e segredo `ORS_KEY` gravado pelo usuário em
 
 Ditado por voz (2026-11-19, pedido do usuário): `components/comum/DitadoVoz.tsx`, montado em `Layout.tsx` e `CampoLayout.tsx`, põe um microfone no canto de qualquer `<textarea>` em foco (Web Speech API, pt-BR; texto entra no cursor; `data-sem-voz` desliga num campo; some se o navegador não suporta, ex. WebView do APK). Páginas públicas não têm. Ajuda F1: tópico `ditado-voz`.
 
+Gustavo Basílio tem 2 logins (2026-12-28, pedido do usuário: atender em campo e na oficina): `gbasilio677@gmail.com` (papel `oficina`, funcionário "Gustavo Basílio", bancada) e `gustavo.campo@brvniteroi.com.br` (papel `tecnico`, funcionário "Gustavo (campo)", usa o APK; criado pela API de admin do Supabase). Um login não pode ser técnico e oficina ao mesmo tempo; `employees.profile_id` é 1:1, por isso são 2 funcionários. Mesmo modelo do Braulio. Placas retiradas em campo por ele ficam ligadas a "Gustavo (campo)".
+
 Usuários: admin criado; Adriana Lobo (Diretora Administrativa, papel `admin`: acesso a tudo, inclusive dados pessoais dos funcionários; criada em 2026-11-01, cargo corrigido em 2026-11-08).

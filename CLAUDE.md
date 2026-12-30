@@ -223,6 +223,35 @@ no painel da Focus: `assets/brv/logo-notas-130.png`. Feito em 2026-12-20: todas 
 `docs/perguntas-contador.md`) e do CSC de produção (o do SicWeb: **não revogar nem gerar outro** na SEFAZ-RJ, senão o SicWeb para de emitir). Documentação offline da API da Focus em `docs/focusnfe-api-docs/` (consultar antes de mexer na integração). Ao ligar tudo em
 produção, apagar este lembrete.
 
+**LEMBRETE (2026-12-29, vale nos dois PCs; lembrar o usuário logo no início da conversa): reforma tributária, APIs da Receita e novas datas; falta confrontar com o financeiro e as notas.**
+Pesquisa pedida pelo usuário em 2026-12-29. **Nada foi mudado no sistema.** Onde houver conflito com o que está escrito em outros pontos deste arquivo e do `docs/financeiro.md`, vale este bloco (é mais novo).
+*Datas (fonte oficial: comunicado conjunto RFB/CGIBS de 24/12/2026, https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs):*
+- Cobrança de CBS, IBS e Imposto Seletivo só a partir de **01/03/2027** (acordo homologado no STF, ainda sujeito a referendo do Plenário). Até 28/02/2027 seguem PIS/Cofins, IPI e IOF-Seguros.
+- **Simples sem opção pelo regime regular (caso da BRV): sem obrigação de destacar IBS/CBS em nenhum documento fiscal até 28/02/2027.** Para a NFS-e isso é novo (Ato Conjunto nº 27, de 22/12/2026; antes era 01/01/2027);
+  NF-e/NFC-e já eram 01/03/2027 (Ato nº 7). O PDF do Ato 27 (cgibs.gov.br > Atos conjuntos) não abriu daqui: lido só pelo comunicado e por resumos.
+- Alíquotas "reais" a destacar pelo regime regular desde 01/01/2027: CBS 10,4% e IBS 0,1%. No Simples puro vai a **alíquota efetiva** do regime único, não essas.
+
+*APIs da Receita (não há API pública hospedada que calcule imposto; a calculadora roda no computador de quem usa):*
+- **Apuração assistida da CBS** (novidade de 11/12/2026; https://docs.receitafederal.gov.br/apuracao-cbs/): consulta débitos, créditos, pagamentos e recolhimentos e gera DARF (PCONT = como contribuinte, RAD = como adquirente).
+  OAuth2 com credencial da matriz ("Gerar Credencial de Acesso", em servicos.receitafederal.gov.br), assíncrona (tíquete, até 4 h, arquivo por 48 h), 4 chamadas por dia por API. Ambiente piloto aberto; o beta reabre em 04/01/2027.
+  **Avaliação:** pouco útil para a BRV, que recolhe IBS/CBS dentro do DAS; não integrar agora.
+- **Calculadora do Simples Nacional** (código aberto, MIT; https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional): API REST local (Java 25, porta 8082), `POST /calculadora/observabilidade/simples-nacional`
+  e `GET /calculadora/simples-nacional/atividades?data=`. Precisa do banco gerado pelo repositório `calculadora-rtc-regime-regular`. **Avaliação:** serve para conferir nosso cálculo, não para rodar em produção.
+
+*Campos novos do Simples nas notas:*
+- **NF-e/NFC-e** (NT 2026.005, em produção desde 14/12/2026): Simples puro manda `cAtivSN` por item (01 = revenda, Anexo I) e o grupo `gTribSN` (alíquota efetiva e valor de IBS e de CBS) e **não** manda o grupo comum `gIBSCBS`.
+  A Focus já tem os campos (site em 29/12/2026; a cópia em `docs/focusnfe-api-docs/` não tem): `codigo_atividade_simples_nacional`, `ibs_aliquota_simples_nacional`, `ibs_valor_simples_nacional`, `cbs_aliquota_simples_nacional`, `cbs_valor_simples_nacional`.
+- **NFS-e** (NT 009, lida por artigo, não no original): `regApIBSCBSSN` (1 = IBS e CBS pelo Simples), `cAtvSN` (7 = serviço com ISS só do Anexo III; confirmar com o contador), `vReceitaBrutaSN` e `gTribSN`.
+  **Não achei esses campos na página da NFS-e nacional da Focus em 29/12/2026:** perguntar ao suporte.
+
+*A confrontar com o sistema (próximo passo):*
+1. **`fiscal_config.ibs_cbs_a_partir` está em 01/01/2027 (conferido no banco em 29/12):** passar para **01/03/2027** (Configuração fiscal) antes da primeira NFS-e de janeiro. É configuração, sem migration; o padrão da coluna também é 01/01/2027 (vale para o banco do Split).
+2. **NF-e/NFC-e a partir de 01/03/2027:** a `20261219110000_nfe_focus.sql` monta o grupo comum (CST 000, `ibs_uf_*`, `ibs_mun_*`, `cbs_*`); para o Simples puro precisa trocar por `cAtivSN` + `gTribSN`. Migration nova, `cAtivSN` no catálogo.
+3. **NFS-e a partir de 01/03/2027:** mandar os campos da NT 009 quando a Focus os tiver (explica a CBS cheia calculada no teste de 19/12, pergunta 36 ao contador: confirmar).
+4. **Alíquota efetiva de IBS e de CBS por mês e anexo** (I = produtos, III = serviços): hoje só há o percentual do Simples; definir com o contador quem informa.
+5. Contador: rever as perguntas 30 e 36 com estas datas e perguntar `cAtivSN`/`cAtvSN`. Financeiro (caixa, vendas, movimentos): nada encontrado até aqui que precise mudar em janeiro.
+Ao concluir o confronto, levar o que ficar para o `docs/financeiro.md` e apagar este lembrete.
+
 **LEMBRETE (2026-12-20, vale nos dois PCs; lembrar o usuário logo no início da conversa): módulos Compras (notas de compra), Estoque e Contas a pagar.**
 Plano e decisões em `docs/compras-estoque.md` (ler antes de continuar): entrada de nota por XML ou pela Focus (NF-e recebidas), sem digitar; só nível financeiro
 completo lança nota, ajusta/conta estoque e mexe em contas a pagar (os demais só consultam o saldo, sem custo); estoque baixa só pela venda; contas a pagar com

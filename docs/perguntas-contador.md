@@ -261,3 +261,53 @@ alíquotas vêm do Sistema Nacional. Para o Simples Nacional, esses valores são
 barra) e cobradas num valor total. Na nota de produto (NFC-e/NF-e) ele vai com o NCM **7318.12.00** (o mesmo dos nossos kits de parafusos). Pode ser
 assim, com um NCM só para o item genérico, ou precisamos lançar cada peça separada com o seu NCM?
 - *No sistema:* o NCM já está gravado no item; se o contador pedir outro jeito, troca-se no Catálogo.
+
+## Mensagens de 29/12/2026: IBS/CBS a partir de 01/03/2027 (a enviar)
+
+Escritas depois do comunicado da Receita e do Comitê Gestor do IBS de 24/12/2026 (resumo no `CLAUDE.md`). Atualizam as perguntas 30 e 36.
+Ao receber as respostas, registrar aqui.
+
+### Para o contador
+
+**Assunto: IBS/CBS nas notas da BRV a partir de 01/03/2027**
+
+Olá, tudo bem?
+
+A Receita e o Comitê Gestor do IBS informaram, em comunicado de 24/12/2026, que as empresas do Simples que não optaram pelo regime regular não precisam destacar IBS e CBS nas notas até 28/02/2027. A BRV não fez essa opção. Por isso, ajustamos nosso sistema para informar IBS/CBS somente a partir de 01/03/2027, inclusive na NFS-e.
+
+Para prepararmos as notas de março, preciso da sua ajuda:
+
+1. Você confirma que a BRV pode emitir todas as notas de janeiro e fevereiro sem IBS/CBS?
+2. Nas NF-e e NFC-e, qual código de atividade do Simples (cAtivSN) devemos usar? Entendemos que é o 01, revenda de mercadorias (Anexo I), para todos os produtos. Está certo?
+3. Na NFS-e, qual código de atividade (cAtvSN) devemos usar para instalação (14.06.01) e para manutenção (14.01.01)? Entendemos que é o 7, serviços com ISS tributados pelo Anexo III. Está certo?
+4. As notas vão pedir a alíquota efetiva do IBS e a da CBS dentro do Simples. Você pode nos enviar as duas todo mês, separadas para produtos (Anexo I) e serviços (Anexo III)? Até que dia do mês conseguimos recebê-las?
+5. O CST 000 e o cClassTrib 000001 continuam corretos para os nossos produtos e serviços?
+
+Se puder, me responda até o fim de janeiro, para termos fevereiro para os testes.
+
+Obrigado,
+BRV Niterói
+
+### Para o suporte da Focus NFe
+
+**Assunto: Campos do Simples Nacional (IBS/CBS) na NFS-e Nacional e na NF-e/NFC-e**
+
+Olá,
+
+Somos uma empresa do Simples Nacional (ME/EPP), sem opção pelo regime regular do IBS/CBS, e usamos a API de vocês para NFS-e Nacional, NF-e e NFC-e. Estamos nos preparando para a obrigatoriedade de 01/03/2027 e temos estas dúvidas:
+
+**NFS-e Nacional (NT 009)**
+
+1. Não encontramos na documentação os campos `regApIBSCBSSN`, `cAtvSN`, `vReceitaBrutaSN` e o grupo `gTribSN`. Eles já são aceitos pela API? Se sim, com quais nomes? Se não, qual é a previsão, em homologação e em produção?
+2. A alíquota efetiva e os valores de IBS e CBS do Simples deverão ser enviados por nós ou serão calculados por vocês ou pelo Sistema Nacional?
+
+**NF-e e NFC-e (NT 2026.005)**
+
+3. Para o nosso caso, basta enviar em cada item `codigo_atividade_simples_nacional`, `ibs_aliquota_simples_nacional`, `ibs_valor_simples_nacional`, `cbs_aliquota_simples_nacional` e `cbs_valor_simples_nacional`, sem os campos do grupo comum (`gIBSCBS`)?
+4. Nesse caso, `ibs_cbs_situacao_tributaria` e `ibs_cbs_classificacao_tributaria` continuam sendo enviados?
+5. Esses campos já podem ser testados em homologação, tanto na NF-e quanto na NFC-e?
+
+Se tiverem um exemplo de JSON de cada documento para o Simples Nacional, ajudaria muito.
+
+Obrigado,
+BRV Niterói

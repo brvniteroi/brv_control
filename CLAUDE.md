@@ -265,6 +265,10 @@ ajuda F1 (seção Estoque, `contas-pagar`, `relatorio-despesas`); a venda baixa 
 excedente R$ 0,11 por nota; confirmado em 2026-12-20). Ao concluir, apagar este lembrete.
 
 **LEMBRETE (atualizado em 2026-11-25, vale nos dois PCs): continuar Vendas e Financeiro** (lembrar o usuário logo no início da conversa).
+**IMPORTAÇÃO DA VIRADA FEITA em 2026-12-31** (PC da empresa, `.bak` de 12:44, última venda 12:19; antes, backup do Control às 13:00): clientes (1 novo), vendas (21.961;
+itens 67.603; pagamentos 14.435), produtos (nada novo, nenhum preço mudou) e orçamentos (728). Venda feita no SicWeb depois das 12:44 só entra com `.bak` novo (rodar de novo
+os 4 importadores). **Falta:** informar o saldo inicial dos bancos (o Control soma ao saldo inicial o que já foi lançado em dezembro: Itaú = extrato − 3.150,00; Nubank =
+extrato − 180,00; somar os cartões do SicWeb ainda não creditados), decidir a VND-30015 (R$ 508,75, ativa e sem pagamento) e abrir o Caixa com o valor contado ("saldo da virada").
 **Data da virada: 01/01/2027** (decidida pelo usuário em 2026-12-19; antes 10/01/2027 e 05/12/2026): backup do SICNET e importação **no fim do dia 31/12/2026** (PC da empresa),
 vendas e caixa no Control a partir de 01/01/2027 (sexta, feriado: o primeiro dia de loja aberta é o primeiro dia de uso). Notas em janeiro: NFS-e pelo Control quando a Focus estiver
 em produção (até lá, Emissor Nacional à mão + "Registrar nota" na venda); NFC-e/NF-e pelo Control quando a fase 2 estiver testada (até lá, SicWeb só para emitir). IBS/CBS na NFC-e/NF-e
